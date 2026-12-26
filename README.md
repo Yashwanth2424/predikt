@@ -4,6 +4,8 @@ A phone app for trick-taking card games with Wizards and Jesters. You use it nex
 game with real cards. It tracks every card, suggests a prediction and a card to play, and
 keeps the score.
 
+[![Check and publish](https://github.com/Yashwanth2424/trick-helper/actions/workflows/publish.yml/badge.svg)](https://github.com/Yashwanth2424/trick-helper/actions/workflows/publish.yml)
+
 **Live:** https://yashwanth2424.github.io/trick-helper/
 
 ## What it does
@@ -42,8 +44,13 @@ React, TypeScript and Vite. Tests with Vitest.
 npm install
 npm run dev      # start locally
 npm test         # run the tests
-npm run deploy   # build and publish to GitHub Pages
+npm run build    # build the site into dist
 ```
+
+## Publishing
+
+Every push to `main` runs the format check, lint, tests and build on GitHub Actions. The live
+site is only updated if all of them pass.
 
 ## Project structure
 

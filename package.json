@@ -11,8 +11,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@fontsource/grenze-gotisch": "^6.0.0",
@@ -28,7 +27,6 @@
     "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "gh-pages": "^6.3.0",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",
