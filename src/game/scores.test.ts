@@ -1,14 +1,23 @@
 import { expect, it } from 'vitest';
-import { points, scoreProblem, totals } from './scores';
+import { explainPoints, points, scoreProblem, totals } from './scores';
 
 it('gives 20 points plus 10 per trick for an exact prediction', () => {
   expect(points(0, 0)).toBe(20);
+  expect(points(2, 2)).toBe(40);
   expect(points(3, 3)).toBe(50);
 });
 
 it('takes 10 points for every trick off', () => {
+  expect(points(3, 4)).toBe(-10);
+  expect(points(5, 1)).toBe(-40);
   expect(points(4, 3)).toBe(-10);
   expect(points(1, 4)).toBe(-30);
+});
+
+it('explains how the points come together', () => {
+  expect(explainPoints(2, 2)).toContain('2 × 10');
+  expect(explainPoints(3, 4)).toMatch(/^1 trick away/);
+  expect(explainPoints(5, 1)).toMatch(/^4 tricks away/);
 });
 
 it('adds up the points of all rounds', () => {

@@ -276,6 +276,8 @@
 
 .points small {
   display: block;
+  padding: 0 14px;
+  text-wrap: balance;
   font:
     500 16px/1.4 var(--f),
     sans-serif;

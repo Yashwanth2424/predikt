@@ -13,6 +13,7 @@ keeps the score.
 - Suggests how many tricks to predict and which card to play, with a short reason
 - Blocks things the rules don't allow, such as a fifth Wizard
 - Adds up the points, shows every round and lets you fix mistakes
+- Works without internet after the first visit, and keeps the screen on during a round
 - Saves the game in the browser. There is no server and no account
 
 ## How the suggestions work

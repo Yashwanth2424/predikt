@@ -12,6 +12,7 @@ import { reducer, type AppState } from './game/reducer';
 import { loadGame, saveGame } from './game/storage';
 import { animateCards, rememberCards } from './hooks/cardMotion';
 import { applyLook } from './hooks/switchLook';
+import { useScreenAwake } from './hooks/useScreenAwake';
 import { AppContext } from './hooks/useApp';
 import { CardsScreen } from './screens/CardsScreen';
 import { EntryScreen } from './screens/EntryScreen';
@@ -90,6 +91,7 @@ export function App() {
   }, [view]);
 
   useCardMotion(state);
+  useScreenAwake(game.step !== 'players');
 
   useEffect(() => saveGame(game), [game]);
 

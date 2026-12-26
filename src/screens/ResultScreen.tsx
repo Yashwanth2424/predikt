@@ -7,7 +7,7 @@ import {
   range,
   replay,
 } from '../game/game';
-import { points, signed } from '../game/scores';
+import { explainPoints, points, signed } from '../game/scores';
 import { useApp } from '../hooks/useApp';
 
 export function ResultScreen() {
@@ -29,6 +29,7 @@ export function ResultScreen() {
       <div className="points">
         {signed(mine)}
         <small>points for you this round</small>
+        <small>{explainPoints(said(0), wins[0])}</small>
       </div>
       <table className="results">
         <thead>

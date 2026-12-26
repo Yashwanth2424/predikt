@@ -9,6 +9,13 @@ export const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
 export const points = (said: number, won: number) =>
   said === won ? 20 + 10 * said : -10 * Math.abs(said - won);
 
+export function explainPoints(said: number, won: number) {
+  if (said === 0 && won === 0) return '20 for being right';
+  if (said === won) return `20 for being right + ${won} × 10 for your tricks`;
+  const off = Math.abs(said - won);
+  return `${off} ${off === 1 ? 'trick' : 'tricks'} away from your prediction, 10 off for each`;
+}
+
 export const totals = (scores: RoundScore[], players: number) =>
   Array.from({ length: players }, (_, p) =>
     sum(scores.map((s) => points(s.said[p], s.won[p]))),

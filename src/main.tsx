@@ -13,7 +13,16 @@ import './styles/table.css';
 import './styles/scores.css';
 
 applyCardArt();
-void document.fonts?.load("700 30px 'Grenze Gotisch'");
+document.fonts?.load("700 30px 'Grenze Gotisch'", '7').catch(() => {});
+
+// iPhones only show the pressed style when the page listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

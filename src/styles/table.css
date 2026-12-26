@@ -133,10 +133,6 @@
   box-shadow: 0 2px 6px #0006;
 }
 
-.chair:active b {
-  transform: scale(0.92);
-}
-
 .chair.selected-chair b {
   border-color: var(--rim);
 }
