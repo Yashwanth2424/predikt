@@ -30,6 +30,15 @@ export const PersonIcon = () => (
   </svg>
 );
 
+export const LookIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2.5a7.5 7.5 0 0 1 0 15z"
+      fillRule="evenodd"
+    />
+  </svg>
+);
+
 export const CrownIcon = () => (
   <svg className="crown" viewBox="0 0 24 24" role="img" aria-label="Leader">
     <path d="M2 6l5.5 5L12 3l4.5 8L22 6l-2 13H4z" />

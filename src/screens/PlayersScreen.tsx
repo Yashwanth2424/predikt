@@ -53,13 +53,6 @@ export function PlayersScreen() {
           </label>
         ))}
       </div>
-      <button
-        type="button"
-        className="link centred"
-        onClick={() => dispatch({ type: 'switchLook' })}
-      >
-        Look: {game.look === 'blue' ? 'Blue' : 'White'}
-      </button>
       <p className="note" role="status">
         {note}
       </p>

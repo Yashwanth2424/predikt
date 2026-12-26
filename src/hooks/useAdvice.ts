@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { adviseInBackground, type Advice } from '../game/advisor';
+import type { Advice } from '../game/advisor';
 import { replay, type Game } from '../game/game';
+import { requestAdvice } from './adviceWorker';
 
 export function useAdvice(game: Game, enabled: boolean) {
   const { players, round, hand, turnedUp, dealersChoice, starter, predictions, played } =
@@ -23,7 +24,7 @@ export function useAdvice(game: Game, enabled: boolean) {
 
   useEffect(() => {
     if (!enabled) return;
-    return adviseInBackground(replay(game), (advice) =>
+    return requestAdvice(replay(game), (advice) =>
       setResult({ key: situationKey, advice }),
     );
     // The key covers every part of the game that changes the advice.

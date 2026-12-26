@@ -1,4 +1,6 @@
+import { LookIcon } from './Icons';
 import { furthestStep, STEPS, type Step } from '../game/game';
+import { switchLookSmoothly } from '../hooks/switchLook';
 import { useApp } from '../hooks/useApp';
 
 const STAGES: { step: Step; label: string }[] = [
@@ -41,6 +43,14 @@ export function Header() {
             </button>
           ))}
       </nav>
+      <button
+        type="button"
+        className="small-button look-button"
+        aria-label={`Change the look to ${game.look === 'blue' ? 'white' : 'blue'}`}
+        onClick={() => switchLookSmoothly(() => dispatch({ type: 'switchLook' }))}
+      >
+        <LookIcon />
+      </button>
       <button
         type="button"
         className="small-button"

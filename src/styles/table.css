@@ -98,6 +98,17 @@
   background: radial-gradient(circle at 35% 28%, #fff9, #fff0 52%), var(--k);
   border: 4px solid #fff;
   box-shadow: 0 5px 12px #0007;
+  position: relative;
+}
+
+.chair b::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px #ffffff73;
+  opacity: 0;
+  will-change: opacity, transform;
   animation: ring 2.4s ease-in-out infinite;
   animation-delay: calc(var(--seat) * 0.4s);
 }
@@ -158,14 +169,12 @@
   0%,
   60%,
   100% {
-    box-shadow:
-      0 5px 12px #0007,
-      0 0 0 0 #fff0;
+    opacity: 0;
+    transform: scale(0.9);
   }
   25% {
-    box-shadow:
-      0 5px 12px #0007,
-      0 0 0 8px #ffffff73;
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -352,12 +361,14 @@
 }
 
 .seat.current b {
+  box-shadow: 0 0 0 4px #ffffff59;
+  will-change: transform;
   animation: turn 1.3s ease-in-out infinite;
 }
 
 @keyframes turn {
   50% {
-    box-shadow: 0 0 0 7px #ffffff59;
+    transform: scale(1.08);
   }
 }
 

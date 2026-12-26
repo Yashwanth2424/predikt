@@ -69,8 +69,7 @@ export function Fan({ cards, emptySlots = 0, small = false, renderCard }: Props)
                   style={{
                     width,
                     height,
-                    marginLeft: left,
-                    transform: `translateY(${drop}px) rotate(${angle}deg)`,
+                    transform: `translate(${left}px, ${drop}px) rotate(${angle}deg)`,
                   }}
                 >
                   {card ? renderCard(card) : <i className="slot" aria-hidden="true" />}

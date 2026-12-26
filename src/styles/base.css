@@ -173,9 +173,29 @@ nav .current i {
   font-weight: 500;
 }
 
+.look-button {
+  width: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.look-button svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
 main {
   flex: 1;
   padding: 12px 16px 18px;
+  animation: appear 0.24s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 .numbers {

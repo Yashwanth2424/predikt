@@ -11,6 +11,7 @@ import type { Step } from './game/game';
 import { reducer, type AppState } from './game/reducer';
 import { loadGame, saveGame } from './game/storage';
 import { animateCards, rememberCards } from './hooks/cardMotion';
+import { applyLook } from './hooks/switchLook';
 import { AppContext } from './hooks/useApp';
 import { CardsScreen } from './screens/CardsScreen';
 import { EntryScreen } from './screens/EntryScreen';
@@ -80,18 +81,17 @@ export function App() {
   const app = useMemo(() => ({ ...state, dispatch }), [state]);
   const view = `${panel?.type ?? game.step}-${game.played.length}-${game.predictions.filter((p) => p !== null).length}`;
 
-  useCardMotion(state);
+  useLayoutEffect(() => applyLook(game.look), [game.look]);
 
-  useEffect(() => saveGame(game), [game]);
-
-  useEffect(() => {
-    document.documentElement.dataset.look = game.look;
-  }, [game.look]);
-
-  useEffect(() => {
+  // Runs before the card motion, which measures where everything ends up.
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
     document.querySelector('h1')?.focus({ preventScroll: true });
   }, [view]);
+
+  useCardMotion(state);
+
+  useEffect(() => saveGame(game), [game]);
 
   return (
     <AppContext.Provider value={app}>

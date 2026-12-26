@@ -13,6 +13,7 @@ import './styles/table.css';
 import './styles/scores.css';
 
 applyCardArt();
+void document.fonts?.load("700 30px 'Grenze Gotisch'");
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

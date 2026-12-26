@@ -20,7 +20,7 @@ keeps the score.
 The app deals the unseen cards to the other players at random, many times. It respects what
 is already known: who has run out of a colour and how many tricks each person predicted. For
 every possible card it plays the round to the end and picks the card with the best average
-points. This runs in short slices, so the page stays responsive.
+points. This runs in a web worker, so the page stays responsive.
 
 It is an estimate, not a guarantee. The simulated players follow simple rules, so real people
 will surprise it.

@@ -8,7 +8,6 @@ interface Snapshot {
   element: HTMLElement;
   card: Card;
   transform: string;
-  marginLeft: string;
   x: number;
   y: number;
   width: number;
@@ -32,21 +31,22 @@ const movingCards = () => document.querySelectorAll<HTMLElement>('[data-motion]'
 const idOf = (element: HTMLElement) => element.dataset.motion ?? '';
 const isInHand = (id: string) => id.startsWith('hand');
 
+// Positions are measured from the top of the page, so scrolling doesn't change them.
 const centre = (element: Element) => {
   const box = element.getBoundingClientRect();
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 + window.scrollY };
 };
 
 export function rememberCards(tapped: Element) {
   before = new Map();
   origin = centre(tapped);
+  origin.y -= window.scrollY;
   movingCards().forEach((element) => {
-    const { transform, marginLeft } = getComputedStyle(element);
+    const { transform } = getComputedStyle(element);
     before.set(idOf(element), {
       element,
       card: element.dataset.card as Card,
       transform,
-      marginLeft,
       ...centre(element),
       width: element.offsetWidth,
       height: element.offsetHeight,
@@ -77,7 +77,7 @@ function flyBack(old: Snapshot, delay: number) {
   Object.assign(face.style, { width: `${old.width}px`, height: `${old.height}px` });
   Object.assign(ghost.style, {
     left: `${old.x - old.width / 2}px`,
-    top: `${old.y - old.height / 2}px`,
+    top: `${old.y - old.height / 2 - window.scrollY}px`,
   });
   ghost.append(face);
   document.body.append(ghost);
@@ -110,20 +110,35 @@ function flyIn(element: HTMLElement, from: Point) {
       },
       { transform: `translate(0, 0) scale(1) ${end}`, zIndex: 9 },
     ],
-    { duration: TRAVEL, easing: EASING },
+    { duration: TRAVEL, easing: EASING, fill: 'backwards' },
   );
 }
 
+// Cards turn around the middle of their bottom edge, which also moves their centre.
+const turnOffset = (matrix: DOMMatrix, height: number) => ({
+  x: (-matrix.c * height) / 2,
+  y: (-matrix.d * height) / 2,
+});
+
 function slideOver(element: HTMLElement, old: Snapshot) {
-  const { transform, marginLeft } = getComputedStyle(element);
-  if (transform === old.transform && marginLeft === old.marginLeft) return;
-  element.animate(
-    [
-      { transform: old.transform, marginLeft: old.marginLeft },
-      { transform, marginLeft },
-    ],
-    { duration: SHIFT, easing: 'ease-in-out' },
-  );
+  const { transform } = getComputedStyle(element);
+  const now = centre(element);
+  const height = element.offsetHeight;
+  const scale = old.width / element.offsetWidth;
+  const hasMoved = Math.hypot(old.x - now.x, old.y - now.y) > 0.5;
+  if (!hasMoved && transform === old.transform && scale === 1) return;
+
+  const end = new DOMMatrix(transform);
+  const start = new DOMMatrix(old.transform).scale(scale);
+  const endTurn = turnOffset(end, height);
+  const startTurn = turnOffset(start, height);
+  start.e = old.x - now.x + end.e + endTurn.x - startTurn.x;
+  start.f = old.y - now.y + end.f + endTurn.y - startTurn.y;
+  element.animate([{ transform: start.toString() }, { transform: end.toString() }], {
+    duration: SHIFT,
+    easing: EASING,
+    fill: 'backwards',
+  });
 }
 
 export function animateCards({
@@ -133,11 +148,15 @@ export function animateCards({
   goingBack: boolean;
   playing: boolean;
 }) {
-  const tapped = origin;
+  if (!origin || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const tapped = { x: origin.x, y: origin.y + window.scrollY };
   origin = null;
-  if (!tapped || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const current = new Map([...movingCards()].map((element) => [idOf(element), element]));
+  // A quick second tap can come while cards still move. Measure where they will rest.
+  current.forEach((element) =>
+    element.getAnimations().forEach((animation) => animation.cancel()),
+  );
   const returned = new Map<Card, Point>();
   if (goingBack) {
     let delay = 0;

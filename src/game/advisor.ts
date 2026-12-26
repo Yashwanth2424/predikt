@@ -267,7 +267,7 @@ export function adviseInBackground(
   const candidates = startCandidates(situation);
   const deadline = performance.now() + TIME_BUDGET;
   let deals = 0;
-  let timer = 0;
+  let timer: ReturnType<typeof setTimeout>;
 
   const run = () => {
     const sliceEnd = performance.now() + SLICE;
@@ -275,11 +275,11 @@ export function adviseInBackground(
       simulateOnce(situation, candidates);
       deals++;
     } while (deals < MAX_DEALS && performance.now() < sliceEnd);
-    if (deals < MAX_DEALS && performance.now() < deadline) timer = window.setTimeout(run);
+    if (deals < MAX_DEALS && performance.now() < deadline) timer = setTimeout(run);
     else onDone(bestOf(candidates));
   };
-  timer = window.setTimeout(run);
-  return () => window.clearTimeout(timer);
+  timer = setTimeout(run);
+  return () => clearTimeout(timer);
 }
 
 export function isSureWin({ trick, trump, players, unseen }: Situation, card: number) {
