@@ -12,11 +12,17 @@
       content="A phone app for trick-taking card games: track every card, get a suggested move and keep the score."
     />
     <meta name="theme-color" content="#1d3fc4" />
+    <script>
+      try {
+        const { look } = JSON.parse(localStorage.getItem('trick-helper'));
+        if (look === 'white') document.documentElement.dataset.look = look;
+      } catch {}
+    </script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <script type="module" crossorigin src="./assets/index-BDJmqhxa.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BAqxbKm9.css">
+    <script type="module" crossorigin src="./assets/index-C8FXhze6.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B8olXBwr.css">
   </head>
   <body>
     <div id="root"></div>
