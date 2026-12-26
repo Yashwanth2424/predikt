@@ -1,6 +1,7 @@
 {
   "name": "Trick helper",
   "short_name": "Trick helper",
+  "description": "Track every card, get a suggested move and keep the score.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#1d3fc4",

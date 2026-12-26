@@ -1,6 +1,6 @@
 import type { Plugin } from 'vite';
 
-const PUBLIC_FILES = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-180.png'];
+const PUBLIC_FILES = ['manifest.webmanifest', 'icon.svg', 'icon-180.png'];
 const isNeeded = (file: string) =>
   file !== 'index.html' && (!file.endsWith('.woff2') || file.includes('-latin-'));
 
@@ -56,8 +56,19 @@ export function offline(): Plugin {
     async generateBundle(_, bundle) {
       const page = bundle['index.html'];
       if (page?.type !== 'asset') this.error('index.html is missing from the build');
-      const files = [...PUBLIC_FILES, ...Object.keys(bundle).filter(isNeeded).sort()];
-      const version = await shortHash(files.join() + String(page.source));
+      const files = [
+        './',
+        ...PUBLIC_FILES,
+        ...Object.keys(bundle).filter(isNeeded).sort(),
+      ];
+      const publicContents = await Promise.all(
+        PUBLIC_FILES.map((file) =>
+          this.fs.readFile(`public/${file}`, { encoding: 'utf8' }),
+        ),
+      );
+      const version = await shortHash(
+        [...files, page.source, ...publicContents].join('\n'),
+      );
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
