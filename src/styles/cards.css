@@ -277,7 +277,7 @@
   padding: 18px 16px 4px;
 }
 
-.ghost {
+.ghost.ghost {
   display: block;
   position: fixed;
   z-index: 30;
@@ -287,6 +287,10 @@
   background: none;
   transform: none;
   pointer-events: none;
+}
+
+.ghost .card {
+  animation: none;
 }
 
 .ghost .fan-card {

@@ -1,24 +1,23 @@
 import { useEffect, useState } from 'react';
-import type { RoundState, TableCard } from '../game/game';
+import type { RoundState } from '../game/game';
+import { collectTrick } from './cardMotion';
 
-const SHOW_FOR = 2200;
+export const SHOW_FOR = 2200;
 
-// Keeps a finished trick on the table for a moment, so everyone can see the last card.
-export function useLastTrick({
-  table,
-  lastTrick,
-  tricksDone,
-}: RoundState): TableCard[] | null {
+// Keeps a finished trick on the table for a moment, then the winner collects it.
+export function useLastTrick({ table, lastTrick, lastWinner, tricksDone }: RoundState) {
   const [clearedTricks, setClearedTricks] = useState(tricksDone);
+  const isNew = tricksDone > clearedTricks;
+  const isShown = isNew && table.length === 0;
 
   useEffect(() => {
-    const isNew = tricksDone > clearedTricks;
-    const timer = window.setTimeout(
-      () => setClearedTricks(tricksDone),
-      isNew ? SHOW_FOR : 0,
-    );
+    const clear = () => {
+      if (isShown) collectTrick();
+      setClearedTricks(tricksDone);
+    };
+    const timer = window.setTimeout(clear, isShown ? SHOW_FOR : 0);
     return () => window.clearTimeout(timer);
-  }, [tricksDone, clearedTricks]);
+  }, [tricksDone, isShown]);
 
-  return tricksDone > clearedTricks && table.length === 0 ? lastTrick : null;
+  return isShown ? { cards: lastTrick, winner: lastWinner?.player } : null;
 }

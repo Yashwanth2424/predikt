@@ -4,7 +4,7 @@ import { cardName, colourOf, faceOf, type Card } from '../game/cards';
 interface Props {
   card: Card;
   text?: 'face' | 'name';
-  state?: 'picked' | 'blocked' | 'hint';
+  state?: 'picked' | 'blocked' | 'hint' | 'winner' | 'beaten';
   label?: string;
   motionId?: string;
   children?: ReactNode;

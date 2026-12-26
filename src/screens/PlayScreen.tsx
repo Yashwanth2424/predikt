@@ -125,12 +125,19 @@ function OthersTurn({ state }: { state: RoundState }) {
   );
 }
 
-export function PlayScreen() {
+interface Props {
+  isEnding?: boolean;
+  onShowResult?: () => void;
+}
+
+export function PlayScreen({ isEnding = false, onShowResult }: Props) {
   const { game, dispatch } = useApp();
   const state = replay(game);
-  const isMyTurn = state.turn === 0;
+  const isMyTurn = !isEnding && state.turn === 0;
   const advice = useAdvice(game, isMyTurn);
-  const table = useLastTrick(state) ?? state.table;
+  const lastTrick = useLastTrick(state);
+  const table = lastTrick?.cards ?? state.table;
+  const winner = lastTrick?.winner;
   const trump = trumpOf(game);
 
   const nextLabel = () => {
@@ -142,14 +149,20 @@ export function PlayScreen() {
     <Screen
       className="play-screen"
       back={{ label: 'Undo', onClick: () => dispatch({ type: 'undo' }) }}
-      next={{
-        label: nextLabel(),
-        onClick: () => advice && dispatch({ type: 'play', card: fromCode(advice.pick) }),
-        disabled: !isMyTurn || !advice,
-      }}
+      next={
+        isEnding
+          ? { label: 'Show the points', onClick: onShowResult }
+          : {
+              label: nextLabel(),
+              onClick: () =>
+                advice && dispatch({ type: 'play', card: fromCode(advice.pick) }),
+              disabled: !isMyTurn || !advice,
+            }
+      }
     >
       <Table
-        current={state.turn}
+        current={isEnding || lastTrick ? null : state.turn}
+        winner={winner}
         slot={(p) => {
           const played = table.find((c) => c.player === p);
           return played ? (
@@ -157,6 +170,9 @@ export function PlayScreen() {
               key={played.index}
               card={played.card}
               text="name"
+              state={
+                winner === undefined ? undefined : p === winner ? 'winner' : 'beaten'
+              }
               motionId={`table-${played.index}`}
             />
           ) : null;
@@ -180,7 +196,15 @@ export function PlayScreen() {
           )}
         </span>
       </Table>
-      {isMyTurn ? <MyTurn state={state} advice={advice} /> : <OthersTurn state={state} />}
+      {isEnding ? (
+        <h1 className="question" tabIndex={-1}>
+          {winnerText(game, state)}
+        </h1>
+      ) : isMyTurn ? (
+        <MyTurn state={state} advice={advice} />
+      ) : (
+        <OthersTurn state={state} />
+      )}
     </Screen>
   );
 }

@@ -9,12 +9,13 @@ export function seatAngle(player: number, players: number) {
 
 interface Props {
   current: number | null;
+  winner?: number;
   slot: (player: number) => ReactNode;
   tally?: (player: number) => string | null;
   children: ReactNode;
 }
 
-export function Table({ current, slot, tally, children }: Props) {
+export function Table({ current, winner, slot, tally, children }: Props) {
   const { game } = useApp();
   const { players } = game;
   const spread = players > 4 ? 37 : 38;
@@ -27,7 +28,7 @@ export function Table({ current, slot, tally, children }: Props) {
         return (
           <div
             key={p}
-            className={`seat player-${p}${p === current ? ' current' : ''}`}
+            className={`seat player-${p}${p === current ? ' current' : ''}${p === winner ? ' won' : ''}`}
             style={{
               left: `${50 + spread * Math.cos(angle)}%`,
               top: `${50 + 33 * Math.sin(angle)}%`,

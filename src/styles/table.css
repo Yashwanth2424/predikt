@@ -391,6 +391,47 @@
   padding: 4px 20px;
 }
 
+.seat .winner {
+  z-index: 1;
+  scale: 1.14;
+  box-shadow:
+    0 0 0 4px var(--rim, #ffcf45),
+    0 0 24px 6px var(--rim, #ffcf45);
+  animation: win 0.45s 0.75s ease-out backwards;
+}
+
+.seat .beaten {
+  opacity: 0.6;
+  animation: lose 0.45s 0.75s backwards;
+}
+
+.seat.won {
+  z-index: 1;
+}
+
+.seat.won b {
+  animation: pop 0.5s 0.8s ease-out;
+}
+
+@keyframes win {
+  from {
+    scale: 1;
+    box-shadow: 0 0 0 0 #fff0;
+  }
+}
+
+@keyframes lose {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.2);
+  }
+}
+
 .table-centre {
   position: absolute;
   inset: 0;

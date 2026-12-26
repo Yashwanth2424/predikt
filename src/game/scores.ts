@@ -36,3 +36,8 @@ export function scoreProblem({ round, said, won }: RoundScore) {
 
 export const signed = (value: number) =>
   value === 0 ? '0' : `${value > 0 ? '+' : '−'}${Math.abs(value)}`;
+
+export const plainScore = (value: number) => (value < 0 ? signed(value) : String(value));
+
+export const rankPlayers = (scores: number[]) =>
+  scores.map((_, p) => p).sort((a, b) => scores[b] - scores[a] || a - b);

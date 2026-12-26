@@ -12,7 +12,7 @@ keeps the score.
 - Enter your hand, everyone's predictions and each card that is played
 - Suggests how many tricks to predict and which card to play, with a short reason
 - Blocks things the rules don't allow, such as a fifth Wizard
-- Adds up the points, shows every round and lets you fix mistakes
+- Adds up the points after every round, shows who moved up and lets you fix mistakes
 - Works without internet after the first visit, and keeps the screen on during a round
 - Saves the game in the browser. There is no server and no account
 
