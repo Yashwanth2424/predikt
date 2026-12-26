@@ -1,0 +1,61 @@
+# Trick helper
+
+A phone app for trick-taking card games with Wizards and Jesters. You use it next to a real
+game with real cards. It tracks every card, suggests a prediction and a card to play, and
+keeps the score.
+
+**Live:** https://yashwanth2424.github.io/trick-helper/
+
+## What it does
+
+- Works for 3 to 6 players
+- Enter your hand, everyone's predictions and each card that is played
+- Suggests how many tricks to predict and which card to play, with a short reason
+- Blocks things the rules don't allow, such as a fifth Wizard
+- Adds up the points, shows every round and lets you fix mistakes
+- Saves the game in the browser. There is no server and no account
+
+## How the suggestions work
+
+The app deals the unseen cards to the other players at random, many times. It respects what
+is already known: who has run out of a colour and how many tricks each person predicted. For
+every possible card it plays the round to the end and picks the card with the best average
+points. This runs in short slices, so the page stays responsive.
+
+It is an estimate, not a guarantee. The simulated players follow simple rules, so real people
+will surprise it.
+
+## Rules it uses
+
+- Follow the led colour if you can. Wizards and Jesters are always allowed
+- House rule: after a Wizard, any card may be played
+- The last round has no trump
+- Predictions may not add up to the number of tricks
+- Exact prediction: 20 points plus 10 per trick. Otherwise minus 10 for each trick off
+
+## Built with
+
+React, TypeScript and Vite. Tests with Vitest.
+
+```bash
+npm install
+npm run dev      # start locally
+npm test         # run the tests
+npm run deploy   # build and publish to GitHub Pages
+```
+
+## Project structure
+
+- `src/game` – rules, app state, scores and the suggestions, without any React
+- `src/screens` – one file per screen
+- `src/components` – shared parts such as the cards, the fan and the table
+- `src/hooks` – suggestions in the background and card movement
+- `src/art` – the card pictures, drawn as SVG
+
+## Known limits
+
+- The game is only saved on one device
+- The suggestions don't learn how your friends play
+
+This is a private student project. It is not connected to the makers of any card game, and
+all card pictures are original.

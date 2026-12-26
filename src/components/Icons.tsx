@@ -1,0 +1,37 @@
+import type { Tab } from '../game/reducer';
+
+export function SuitIcon({ suit }: { suit: Tab }) {
+  return (
+    <svg className={`suit-${suit}`} viewBox="0 0 24 24" aria-hidden="true">
+      {suit === 'r' && (
+        <path
+          d="M8 1h8v3h-1v4l6 10c1.5 3-.5 5-3 5H6c-2.5 0-4.5-2-3-5l6-10V4H8zM8.5 14h7l-2.5-4.2V4h-2v5.8z"
+          fillRule="evenodd"
+        />
+      )}
+      {suit === 'y' && (
+        <path d="M12 .8l3.3 7.3 7.9.8-5.9 5.3 1.7 7.8-7-4-7 4 1.7-7.8L.8 8.9l7.9-.8z" />
+      )}
+      {suit === 'g' && (
+        <path d="M7 2h10l5.5 7L12 23 1.5 9zM7.5 10.5h9L12 19z" fillRule="evenodd" />
+      )}
+      {suit === 'b' && <path d="M14.5 1a11 11 0 1 0 8.3 15.2A9.5 9.5 0 0 1 14.5 1z" />}
+      {suit === 'special' && (
+        <path d="M13 1l5 15c3 .5 5 1.5 5 3 0 2-5 3.5-11 3.5S1 21 1 19c0-1.5 2-2.5 5-3z" />
+      )}
+    </svg>
+  );
+}
+
+export const PersonIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="7.5" r="4.7" />
+    <path d="M2.5 22.5c0-6 4-9 9.5-9s9.5 3 9.5 9z" />
+  </svg>
+);
+
+export const CrownIcon = () => (
+  <svg className="crown" viewBox="0 0 24 24" role="img" aria-label="Leader">
+    <path d="M2 6l5.5 5L12 3l4.5 8L22 6l-2 13H4z" />
+  </svg>
+);

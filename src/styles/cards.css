@@ -1,0 +1,296 @@
+.tray {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.card.picked {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6px var(--go) !important;
+  opacity: 0.55;
+}
+
+.card.blocked {
+  opacity: 0.2;
+}
+
+.tray-special,
+.tray-colours {
+  grid-template-columns: 1fr 1fr;
+}
+
+.tray small {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.peek {
+  height: 84px;
+  overflow: hidden;
+  opacity: 0.6;
+  margin: 8px -16px -18px;
+}
+
+.peek .fan {
+  background: none;
+  margin: 0;
+  padding: 6px 16px 0;
+  pointer-events: none;
+}
+
+.advice {
+  background: var(--go);
+  color: var(--on);
+  border-radius: var(--rad);
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 98px;
+  margin-top: 8px;
+}
+
+.advice p {
+  color: var(--on);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.advice b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.1;
+  margin-bottom: 3px;
+  font-weight: 700;
+}
+
+.card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  font:
+    700 31px/0.9 'Grenze Gotisch',
+    Georgia,
+    serif;
+  color: #fffbea;
+  border: 3px solid #fbf3df;
+  border-radius: 7px;
+  background:
+    linear-gradient(118deg, #ffffff3d 0 18%, #fff0 42%),
+    var(--art) center/cover;
+  box-shadow:
+    inset 0 0 0 1px #0007,
+    0 1px 0 #b9a67c,
+    0 3px 7px #0008;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000,
+    0 0 7px #000a;
+}
+
+.card-r {
+  --art: var(--art-r);
+}
+
+.card-y {
+  --art: var(--art-y);
+}
+
+.card-g {
+  --art: var(--art-g);
+}
+
+.card-b {
+  --art: var(--art-b);
+}
+
+.card-W {
+  --art: var(--art-W);
+}
+
+.card-J {
+  --art: var(--art-J);
+}
+
+.tray .card {
+  min-height: 56px;
+  font-size: 30px;
+}
+
+.tray-special .card {
+  gap: 8px;
+  min-height: 119px;
+  font-size: 28px;
+  align-content: space-between;
+  justify-content: start;
+  justify-items: start;
+  text-align: left;
+  padding: 10px 0 10px 11px;
+  background-size: auto, contain;
+  background-position:
+    0 0,
+    100% 50%;
+  background-repeat: no-repeat;
+  background-color: #35127a;
+}
+
+.tray-special .card small {
+  font-family: var(--f), sans-serif;
+  width: 66px;
+  line-height: 1.25;
+}
+
+.tray-special .card.blocked {
+  opacity: 0.45;
+  filter: saturate(0.4);
+}
+
+.tray-special .card-J {
+  background-color: #8c1a5e;
+}
+
+.tray-colours .card {
+  font-family: var(--f), sans-serif;
+  min-height: 128px;
+  gap: 8px;
+  font-size: 28px;
+}
+
+.advice .card {
+  width: 68px;
+  height: 95px;
+  font-size: 44px;
+}
+
+.advice .card-W,
+.advice .card-J {
+  font-size: 20px;
+  place-content: end center;
+  padding-bottom: 6px;
+}
+
+.fan {
+  overflow-x: clip;
+  margin: 10px -16px 0;
+  padding: 20px 16px 12px;
+  position: relative;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 60% 62% at 50% 50%,
+    color-mix(in srgb, var(--go) 45%, var(--felt)),
+    var(--felt) 45%,
+    #0000 100%
+  );
+}
+
+.fan-row {
+  position: relative;
+  isolation: isolate;
+}
+
+.fan-card.empty {
+  z-index: -1;
+}
+
+.fan-row + .fan-row {
+  margin-top: -52px;
+}
+
+.fan-small .fan-row + .fan-row {
+  margin-top: -40px;
+}
+
+.fan-small .card {
+  font-size: 25px !important;
+}
+
+.fan-small .card::after {
+  font-size: 15px !important;
+}
+
+.fan-card {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  transform-origin: 50% 100%;
+}
+
+.fan-row .card,
+.fan-row .slot {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 9px;
+}
+
+.fan-row .card {
+  place-content: start;
+  justify-items: start;
+  padding: 4px 0 0 4px;
+  font-size: 30px;
+  box-shadow:
+    inset 0 0 0 1px #0007,
+    0 1px 0 #b9a67c,
+    -4px 4px 10px #0009;
+}
+
+.fan-row .card::after {
+  content: attr(data-n);
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  transform: rotate(180deg);
+  font-size: 20px;
+}
+
+.fan-row .slot {
+  border: 2px dashed var(--ink);
+  background: color-mix(in srgb, var(--panel) 80%, #0000);
+  opacity: 0.75;
+}
+
+.fan-large .card {
+  font-size: 38px;
+}
+
+.fan-row .hint {
+  transform: translateY(-14px);
+  box-shadow:
+    0 0 0 4px var(--go),
+    0 8px 16px #0009 !important;
+}
+
+.fan-row .card.blocked {
+  opacity: 1;
+  filter: brightness(0.42) saturate(0.5);
+}
+
+.play-screen .fan {
+  margin-top: 10px;
+  padding: 18px 16px 4px;
+}
+
+.ghost {
+  display: block;
+  position: fixed;
+  z-index: 30;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  transform: none;
+  pointer-events: none;
+}
+
+.ghost .fan-card {
+  display: block;
+  position: static;
+  transform-origin: 50% 50%;
+}

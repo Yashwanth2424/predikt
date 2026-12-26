@@ -1,0 +1,180 @@
+import type { Special, Suit } from '../game/cards';
+
+// Original card pictures, 100 x 140 each. They are set as CSS variables,
+// so every card can use them as a background image.
+
+const pointOn = (x: number, y: number, r: number, a: number) =>
+  [(x + r * Math.cos(a)).toFixed(1), (y + r * Math.sin(a)).toFixed(1)].join();
+const dots = (list: number[][], fill: string) =>
+  list
+    .map(
+      ([x, y, r, o = 1]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" opacity="${o}"/>`,
+    )
+    .join('');
+const sparkle = (x: number, y: number, r: number, f = '#fff') =>
+  `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}" fill="${f}"/>`;
+type Stop = [number, string, number?];
+const radialGradient = (id: string, cx: number, cy: number, r: number, ...c: Stop[]) =>
+  `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}">${c.map(([o, k, a = 1]) => `<stop offset="${o}" stop-color="${k}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
+const linearGradient = (
+  id: string,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  ...c: Stop[]
+) =>
+  `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${c.map(([o, k, a = 1]) => `<stop offset="${o}" stop-color="${k}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
+const rays = (x: number, y: number, n: number, c: string, o: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = (i * 2 * Math.PI) / n;
+    return `<path d="M${x} ${y}L${pointOn(x, y, 150, a)}L${pointOn(x, y, 150, a + Math.PI / n)}z" fill="${c}" opacity="${o}"/>`;
+  }).join('');
+const star = (x: number, y: number, R: number, q: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const p = (k: number) =>
+      pointOn(x, y, k % 2 ? R * q : R, -Math.PI / 2 + (k * Math.PI) / 5);
+    return `<path d="M${x} ${y}L${p(i)}L${p(i + 1)}z" fill="${['#fff3b0', '#e98a00', '#ffd84a', '#c96a00', '#ffe27a', '#b95a00', '#f5a50f', '#ffcf3d', '#d87a00', '#ffe88c'][i]}"/>`;
+  }).join('');
+const crystal = (x: number, y: number, w: number, h: number, lean: number) => {
+  const t = x + lean;
+  return `<path d="M${x - w} ${y}L${t - w} ${y - h * 0.72}L${t - w * 0.2} ${y - h}L${x - w * 0.2} ${y}z" fill="url(#g1)"/><path d="M${x - w * 0.2} ${y}L${t - w * 0.2} ${y - h}L${t + w} ${y - h * 0.7}L${x + w} ${y}z" fill="url(#g2)"/><path d="M${t - w} ${y - h * 0.72}L${t - w * 0.2} ${y - h}L${t + w} ${y - h * 0.7}L${t} ${y - h * 0.6}z" fill="#eaffd8" opacity=".75"/><path d="M${t - w * 0.75} ${y - h * 0.6}L${x - w * 0.75} ${y - 4}" stroke="#fff" stroke-width="1.200" opacity=".6"/>`;
+};
+const cloud = (y: number, f: string, o: number) =>
+  `<path d="M-5 ${y + 40}V${y + 8}q8-12 20-6 8-14 24-5 12-9 22 1 14-8 22 4 12-4 22 6v${32}z" fill="${f}" opacity="${o}"/>`;
+const SCENES: Record<Suit | Special, string> = {
+  r: `<defs>${radialGradient('a', 50, 88, 95, [0, '#ffb35c'], [0.35, '#d8361f'], [1, '#3a0610'])}${radialGradient('b', 44, 80, 38, [0, '#fff0a0'], [0.35, '#ff8a2a'], [1, '#a80f1c'])}${linearGradient('c', 0, 112, 0, 140, [0, '#7a3018'], [1, '#240608'])}</defs>
+<rect width="100" height="140" fill="url(#a)"/>${rays(50, 88, 14, '#ffd08a', 0.08)}
+<path d="M0 113h100v27H0z" fill="url(#c)"/><path d="M0 113h100v2H0z" fill="#d97b42"/><path d="M0 125h100M0 134h100" stroke="#1d0405" opacity=".5"/>
+<path d="M50 40c-10-8 8-14-2-24s6-12 2-20M57 42c8-8-4-14 4-22" stroke="#ffe2b8" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/>
+<ellipse cx="52" cy="119" rx="34" ry="5" fill="#160203" opacity=".6"/>
+<path d="M42 44h16v20a29 29 0 1 1-16 0z" fill="#ffd9c0" opacity=".28"/><path d="M23 84q14-7 27 0t28 0a28 28 0 1 1-55 0z" fill="url(#b)"/>
+<path d="M42 48v16a29 29 0 1 0 16 0V48" fill="none" stroke="#ffe9d6" stroke-width="2" opacity=".85"/>
+<path d="M29 82a23 23 0 0 1 10-13" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M72 100a24 24 0 0 1-12 12" stroke="#ffd29a" stroke-width="2.500" fill="none" stroke-linecap="round" opacity=".8"/>
+<rect x="39" y="43" width="22" height="6" rx="3" fill="#f6d9c4"/><path d="M43 31h14l-1.500 12h-11z" fill="#a9683a"/><path d="M51 31h6l-1.500 12H51z" fill="#6e3b1c"/>
+${dots(
+  [
+    [42, 96, 3.5, 0.8],
+    [56, 103, 2.5, 0.8],
+    [61, 93, 4, 0.6],
+    [48, 107, 2, 0.8],
+    [36, 103, 2, 0.7],
+  ],
+  '#fff0b0',
+)}${dots(
+    [
+      [14, 70, 1.5, 0.9],
+      [84, 62, 2, 0.9],
+      [20, 46, 1.2, 0.8],
+      [76, 34, 1.5, 0.8],
+      [88, 96, 1.3, 0.9],
+    ],
+    '#ffd27a',
+  )}`,
+  y: `<defs>${radialGradient('a', 50, 78, 100, [0, '#fff6bd'], [0.4, '#ffb81f'], [1, '#8a3d00'])}${radialGradient('b', 50, 78, 50, [0, '#fff', 0.95], [1, '#fff', 0])}</defs>
+<rect width="100" height="140" fill="url(#a)"/>${rays(50, 78, 18, '#fff6c8', 0.28)}<circle cx="50" cy="78" r="50" fill="url(#b)"/>
+<circle cx="50" cy="78" r="42" fill="none" stroke="#8a4300" stroke-width="1.500" opacity=".55"/><circle cx="50" cy="78" r="38.500" fill="none" stroke="#8a4300" stroke-width=".7" opacity=".55"/>
+<g transform="translate(2 4)" opacity=".35"><path d="M50 42L60 66 85 68 66 84 72 108 50 95 28 108 34 84 15 68 40 66z" fill="#5a2600"/></g>${star(50, 78, 36, 0.42)}
+${cloud(112, '#ffe6a0', 0.75)}${cloud(121, '#e08a10', 0.85)}${cloud(130, '#8a4300', 0.9)}${sparkle(17, 48, 7)}${sparkle(85, 54, 5)}${sparkle(80, 104, 6)}${sparkle(68, 30, 4)}`,
+  g: `<defs>${radialGradient('a', 50, 86, 90, [0, '#c9ff9a'], [0.3, '#2f9e57'], [0.75, '#0a4a35'], [1, '#03201c'])}${linearGradient('g1', 0, 50, 0, 120, [0, '#b6ff9c'], [1, '#1f9e55'])}${linearGradient('g2', 0, 50, 0, 120, [0, '#4fd07a'], [1, '#07573a'])}</defs>
+<rect width="100" height="140" fill="url(#a)"/>${rays(50, 96, 16, '#dfffc0', 0.09)}
+<path d="M0 0h100v52l-7-16-6 10-8-28-7 14-8-24-9 12-10-10-8 22-8-14-8 26-9-8-6 20-6-6z" fill="#03201c" opacity=".88"/>
+${crystal(26, 118, 7, 40, -8)}${crystal(76, 118, 8, 48, 8)}${crystal(38, 120, 9, 62, -4)}${crystal(62, 120, 8, 56, 5)}${crystal(50, 123, 11, 80, 0)}
+<path d="M0 140v-20l12-6 10 5 12-3 14 6 16-6 12 4 12-7 12 6v21z" fill="#06302a"/><path d="M0 121l12-7 10 5 12-3 14 6 16-6 12 4 12-7 12 6" fill="none" stroke="#6fdc92" stroke-width="1.200" opacity=".7"/>
+${sparkle(30, 62, 5, '#f2ffd9')}${sparkle(72, 54, 6, '#f2ffd9')}${sparkle(86, 92, 4, '#f2ffd9')}${dots(
+    [
+      [14, 84, 1.3],
+      [58, 34, 1.2],
+      [90, 72, 1.2],
+      [20, 100, 1.1],
+    ],
+    '#dfffc0',
+  )}`,
+  b: `<defs>${linearGradient('a', 0, 0, 0, 140, [0, '#0a1450'], [0.55, '#2563d8'], [1, '#8fd0ff'])}${radialGradient('b', 52, 64, 52, [0, '#dff2ff', 0.9], [1, '#7db8ff', 0])}${radialGradient('m', 44, 54, 36, [0, '#ffffff'], [0.6, '#dcecff'], [1, '#8fb2e6'])}</defs>
+<rect width="100" height="140" fill="url(#a)"/>${dots(
+    [
+      [12, 44, 1],
+      [24, 60, 0.8],
+      [88, 36, 1.2],
+      [80, 20, 0.9],
+      [62, 16, 1],
+      [40, 22, 0.8],
+      [92, 66, 0.9],
+      [10, 78, 1],
+      [72, 30, 0.7],
+      [52, 28, 0.7],
+    ],
+    '#fff',
+  )}
+<circle cx="52" cy="66" r="52" fill="url(#b)"/><circle cx="52" cy="66" r="26" fill="url(#m)"/>
+${dots(
+  [
+    [44, 58, 5, 0.5],
+    [60, 72, 6.5, 0.5],
+    [62, 54, 3, 0.5],
+    [47, 78, 3.5, 0.5],
+    [54, 62, 2, 0.5],
+  ],
+  '#8aa9d8',
+)}
+<path d="M0 118l16-20 10 12 14-24 16 26 12-16 12 12 20-22v54H0z" fill="#173a8f"/><path d="M40 86l6 10-6 4-5-6zM100 86l-9 10 5 4 4-3zM16 98l5 6-5 3-5-3z" fill="#d8ecff" opacity=".9"/>
+<path d="M0 118h100v22H0z" fill="#0e2468"/><path d="M36 122h34M42 127h22M46 132h14M50 137h6" stroke="#cfe8ff" stroke-width="1.800" stroke-linecap="round" opacity=".85"/>
+<path d="M-4 104q16-10 30-2 14-7 26 1 16-7 52-1v8q-30-5-52 1-14-7-26 1-14-6-30 0z" fill="#e6f4ff" opacity=".4"/>${sparkle(20, 34, 5)}${sparkle(84, 50, 4)}`,
+  W: `<defs>${radialGradient('a', 50, 80, 95, [0, '#e7a8ff'], [0.35, '#7a35d6'], [1, '#150636'])}${linearGradient('h', 24, 0, 78, 0, [0, '#9a66ff'], [0.5, '#5a25c0'], [1, '#26095e'])}${linearGradient('k', 10, 0, 90, 0, [0, '#8a55f2'], [1, '#1e064c'])}</defs>
+<rect width="100" height="140" fill="url(#a)"/>${rays(50, 84, 16, '#f3d0ff', 0.1)}
+<circle cx="50" cy="80" r="44" fill="none" stroke="#ffe9a0" stroke-width="1" opacity=".6" stroke-dasharray="1 4"/><circle cx="50" cy="80" r="39" fill="none" stroke="#ffe9a0" stroke-width="1" opacity=".5"/>
+<ellipse cx="50" cy="118" rx="42" ry="8" fill="#0c0224" opacity=".6"/><ellipse cx="50" cy="110" rx="42" ry="11" fill="url(#k)"/><ellipse cx="50" cy="107" rx="30" ry="6" fill="#16043c"/>
+<path d="M22 107C32 84 36 60 48 40c5-8 16-12 26-7-8 1-11 6-10 14 3 22 8 42 14 60-14 8-42 8-56 0z" fill="url(#h)"/>
+<path d="M25 100q25 10 51 0l3 8q-28 11-57 0z" fill="#f0b429"/><path d="M42 101h15v11H42z" fill="#fff0b5"/><path d="M45.500 104h8v5h-8z" fill="#8a4a00"/>
+<path d="M34 92C40 74 44 58 52 44" stroke="#d9c0ff" stroke-width="2.500" fill="none" opacity=".6" stroke-linecap="round"/>
+${sparkle(54, 70, 7, '#ffe27a')}${sparkle(43, 86, 4, '#ffe27a')}${sparkle(64, 90, 4, '#ffe27a')}${sparkle(76, 33, 6, '#fff6c8')}${sparkle(16, 62, 6)}${sparkle(88, 68, 5)}${sparkle(24, 36, 4)}${dots(
+    [
+      [86, 100, 1.3],
+      [12, 92, 1.3],
+      [34, 50, 1],
+      [82, 50, 1.2],
+      [60, 24, 1.2],
+    ],
+    '#fff',
+  )}`,
+  J: `<defs>${radialGradient('v', 50, 74, 90, [0, '#fff', 0.35], [0.4, '#fff', 0], [1, '#200012', 0.75])}${linearGradient('p', 14, 0, 52, 0, [0, '#ffd75a'], [1, '#d98200'])}${linearGradient('q', 48, 0, 88, 0, [0, '#38c6c0'], [1, '#0a5f76'])}</defs>
+<rect width="100" height="140" fill="#c22a78"/>${Array.from({ length: 40 }, (_, i) => {
+    const x = (i % 5) * 25,
+      y = Math.floor(i / 5) * 20;
+    return (i + Math.floor(i / 5)) % 2
+      ? `<path d="M${x + 12.5} ${y - 20}l12.500 20-12.500 20-12.500-20z" fill="#7d1257"/>`
+      : '';
+  }).join('')}<rect width="100" height="140" fill="url(#v)"/>
+<ellipse cx="50" cy="121" rx="34" ry="6" fill="#200012" opacity=".6"/>
+<path d="M24 106C26 80 20 66 8 70c2-18 26-18 36 6l6 30z" fill="url(#p)"/><path d="M76 106c-2-26 4-40 16-36-2-18-26-18-36 6l-6 30z" fill="url(#q)"/>
+<path d="M32 106C34 80 38 56 50 38c12 18 16 42 18 68z" fill="#f3f0ff"/><path d="M50 38c12 18 16 42 18 68H50z" fill="#e2367f"/>
+<path d="M22 102q28 9 56 0v14q-28 9-56 0z" fill="#ffcf3d"/><path d="M22 112q28 9 56 0v4q-28 9-56 0z" fill="#b86a00"/>${dots(
+    [
+      [32, 110, 2.5],
+      [50, 112.5, 2.5],
+      [68, 110, 2.5],
+    ],
+    '#c2185b',
+  )}
+${[
+  [8, 73],
+  [92, 73],
+  [50, 36],
+]
+  .map(
+    ([x, y]) =>
+      `<circle cx="${x}" cy="${y}" r="6" fill="#e39a10"/><circle cx="${x - 1.5}" cy="${y - 1.5}" r="3.600" fill="#fff0a8"/><path d="M${x - 3} ${y + 2.5}h6" stroke="#6a3500" stroke-width="1.300"/>`,
+  )
+  .join('')}${sparkle(22, 42, 5, '#fff3b8')}${sparkle(80, 44, 5, '#fff3b8')}`,
+};
+
+export function applyCardArt() {
+  for (const [name, scene] of Object.entries(SCENES)) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140">${scene}</svg>`;
+    document.documentElement.style.setProperty(
+      `--art-${name}`,
+      `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+    );
+  }
+}

@@ -1,0 +1,283 @@
+.results {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 18px;
+  font-size: 17px;
+}
+
+.results th {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--soft);
+  text-align: right;
+  padding: 0 4px 6px;
+}
+
+.results td {
+  border-top: 1px solid var(--line);
+  padding: 9px 4px;
+  text-align: right;
+  font-weight: 700;
+}
+
+.results th:first-child,
+.results td:first-child {
+  text-align: left;
+}
+
+.results i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--k);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #0004;
+  margin-right: 9px;
+  vertical-align: -1px;
+}
+
+.results .player-0 {
+  --k: var(--go);
+}
+
+.avatar {
+  --k: var(--go);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff9, #fff0 52%), var(--k);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px #0005;
+  color: #1a1238;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 16px;
+  flex: none;
+}
+
+.avatar.player-1 {
+  --k: #ff8d78;
+}
+
+.avatar.player-2 {
+  --k: #46d8c3;
+}
+
+.avatar.player-3 {
+  --k: #b9a0ff;
+}
+
+.avatar.player-4 {
+  --k: #ff97c6;
+}
+
+.avatar.player-5 {
+  --k: #9bdc5c;
+}
+
+.avatar svg {
+  width: 18px;
+  height: 18px;
+  fill: #1a1238;
+}
+
+[data-look='white'] .avatar.player-0 svg {
+  fill: #fff;
+}
+
+.ranking {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.ranking li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 9px 16px 9px 13px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ranking em {
+  font-style: normal;
+  width: 15px;
+  text-align: center;
+  font-size: 15px;
+  opacity: 0.75;
+}
+
+.ranking span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking b {
+  margin-left: auto;
+  font-size: 24px;
+}
+
+.ranking .leader {
+  background: var(--go);
+  color: var(--on);
+  padding-block: 13px;
+}
+
+.ranking .leader b {
+  font-size: 32px;
+}
+
+.crown {
+  width: 25px;
+  height: 25px;
+  fill: currentColor;
+  flex: none;
+}
+
+.sheet-hint {
+  font-size: 14px;
+  margin: 2px 0 8px;
+}
+
+.sheet > * {
+  display: grid;
+  grid-template-columns: 26px repeat(var(--players), minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  gap: 3px;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.sheet .avatar {
+  margin: auto;
+}
+
+.sheet button {
+  background: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.sheet strong {
+  font-size: 15px;
+  color: var(--soft);
+}
+
+.sheet small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.sheet .exact {
+  background: color-mix(in srgb, var(--felt) 85%, #fff);
+  border-radius: 8px;
+  padding: 3px 0;
+}
+
+.sheet .missed {
+  opacity: 0.72;
+  padding: 3px 0;
+}
+
+.entry {
+  margin-top: 12px;
+}
+
+.entry-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.entry-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 106px 106px;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--soft);
+  text-align: center;
+  padding-bottom: 6px;
+}
+
+.entry span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.entry-head span {
+  font-weight: 500;
+}
+
+.counter {
+  display: grid;
+  grid-template-columns: 40px 26px 40px;
+  align-items: center;
+  text-align: center;
+}
+
+.counter button {
+  min-height: 44px;
+  font-size: 22px;
+  padding: 0;
+  border-radius: 11px;
+}
+
+.counter button:disabled {
+  opacity: 0.35;
+}
+
+.counter b {
+  font-size: 20px;
+}
+
+.check {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.check.correct {
+  background: var(--go);
+  color: var(--on);
+}
+
+.points {
+  font:
+    700 72px/1 var(--h),
+    sans-serif;
+  background: var(--felt);
+  border-radius: calc(var(--rad) * 1.6);
+  padding: 22px 0 18px;
+  text-align: center;
+  margin-top: 14px;
+}
+
+.points small {
+  display: block;
+  font:
+    500 16px/1.4 var(--f),
+    sans-serif;
+  margin-top: 6px;
+}
