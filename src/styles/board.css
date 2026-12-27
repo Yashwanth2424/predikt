@@ -1,9 +1,10 @@
 .board {
-  --board-h: 300px;
-  --card-h: 92px;
+  --board-h: 310px;
+  --card-h: 74px;
   --card-w: calc(var(--card-h) * 0.72);
-  --trump-h: 124px;
+  --trump-h: 104px;
   --person: 66px;
+  --avatar: 42px;
   --rim: var(--go);
   position: relative;
   display: flex;
@@ -27,18 +28,18 @@
 }
 
 .board[data-players='5'] {
-  --card-h: 76px;
+  --card-h: 64px;
 }
 
 .board.has-top {
-  --card-h: 72px;
-  --trump-h: 104px;
+  --card-h: 60px;
+  --trump-h: 86px;
 }
 
 .place {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 12px;
 }
 
 .board > .place:is(.left, .right) {
@@ -71,6 +72,7 @@
 .person {
   position: relative;
   z-index: 2;
+  isolation: isolate;
   width: var(--person);
 }
 
@@ -80,8 +82,8 @@
 }
 
 .place .avatar {
-  width: 42px;
-  height: 42px;
+  width: var(--avatar);
+  height: var(--avatar);
   font-size: 21px;
 }
 
@@ -217,6 +219,11 @@
     sans-serif;
 }
 
+.place.won .person {
+  z-index: auto;
+  isolation: auto;
+}
+
 .me .person {
   width: auto;
   margin-top: -9px;
@@ -227,6 +234,7 @@
 }
 
 .me b {
+  z-index: 2;
   max-width: none;
   margin-top: 0;
   padding: 3px 14px;
@@ -236,7 +244,8 @@
 .me em {
   left: 100%;
   top: 3px;
-  margin-left: -6px;
+  z-index: 3;
+  margin-left: -4px;
 }
 
 .trump {
@@ -284,10 +293,8 @@
 
 .place .winner {
   z-index: 1;
-  scale: 1.2;
-  box-shadow:
-    0 0 0 4px var(--rim),
-    0 0 30px 10px var(--rim);
+  scale: 1.12;
+  box-shadow: 0 0 0 4px var(--rim);
   animation: board-win 0.6s 0.75s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
 }
 
@@ -299,13 +306,14 @@
 .rays {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 210px;
-  height: 210px;
-  margin: -105px;
+  top: calc(var(--avatar) / 2);
+  z-index: -1;
+  width: 170px;
+  height: 170px;
+  margin: -85px;
   border-radius: 50%;
   background: repeating-conic-gradient(#ffc53d 0 9deg, #0000 9deg 24deg);
-  mask: radial-gradient(#000 25%, #0000 68%);
+  mask: radial-gradient(#000 30%, #0000 69%);
   animation:
     rays-in 0.5s 0.8s ease-out backwards,
     rays-turn 9s linear infinite;
@@ -313,7 +321,7 @@
 
 .place .crown {
   position: absolute;
-  top: -15px;
+  top: -24px;
   z-index: 2;
   width: 32px;
   height: 32px;
@@ -321,6 +329,28 @@
   stroke: #1a1238;
   stroke-width: 1.2;
   animation: crown-drop 0.5s 0.95s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+.me .rays {
+  top: 50%;
+}
+
+.me .winner {
+  transform-origin: 50% 100%;
+}
+
+.place.won .avatar {
+  scale: 1.2;
+  box-shadow:
+    0 0 0 4px var(--rim),
+    0 0 22px 8px var(--rim);
+  animation: board-win 0.6s 0.75s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+}
+
+.me.won b {
+  scale: 1.15;
+  box-shadow: 0 0 22px 8px var(--rim);
+  animation: board-win 0.6s 0.75s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
 }
 
 .place.won b {
@@ -582,39 +612,38 @@
 @media (max-height: 700px) {
   .board {
     --board-h: 268px;
-    --card-h: 84px;
-    --trump-h: 112px;
+    --card-h: 66px;
+    --trump-h: 92px;
   }
 
   .board[data-players='5'] {
-    --card-h: 70px;
+    --card-h: 56px;
   }
 
   .board.has-top {
-    --card-h: 64px;
-    --trump-h: 92px;
+    --card-h: 54px;
+    --trump-h: 76px;
   }
 }
 
 @media (max-height: 620px) {
   .board {
-    --board-h: 228px;
-    --card-h: 66px;
-    --trump-h: 98px;
+    --avatar: 34px;
+    --board-h: 232px;
+    --card-h: 54px;
+    --trump-h: 80px;
   }
 
   .board[data-players='5'] {
-    --card-h: 60px;
+    --card-h: 48px;
   }
 
   .board.has-top {
-    --card-h: 54px;
-    --trump-h: 78px;
+    --card-h: 46px;
+    --trump-h: 64px;
   }
 
   .place .avatar {
-    width: 34px;
-    height: 34px;
     font-size: 17px;
   }
 }
