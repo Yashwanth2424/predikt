@@ -23,7 +23,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((names) => names.filter((name) => name.startsWith('trick-helper-') && name !== CACHE))
+      .then((names) => names.filter((name) => /^(predikt|trick-helper)-/.test(name) && name !== CACHE))
       .then((old) => Promise.all(old.slice(0, -1).map((name) => caches.delete(name))))
       .then(() => self.clients.claim()),
   );
@@ -72,7 +72,7 @@ export function offline(): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
-        source: serviceWorker(`trick-helper-${version}`, files).trimStart(),
+        source: serviceWorker(`predikt-${version}`, files).trimStart(),
       });
     },
   };

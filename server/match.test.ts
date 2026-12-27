@@ -160,7 +160,7 @@ it('waits less for someone who let the time run out, until they play again', () 
 });
 
 it("never shows another person's cards", () => {
-  const match = playing({});
+  const match = playing({ turnedUp: 'b12' });
   const view = matchFor(match, 1, here, 0);
   expect(view.hand).toEqual(['r9', 'b1']);
   expect(view.players[0].name).toBe('P1');

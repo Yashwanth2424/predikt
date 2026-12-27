@@ -1,4 +1,4 @@
-# Trick helper
+# Predikt
 
 A browser card game with Wizards and Jesters. Predict your tricks, then win exactly that many.
 No download and no sign-up. It has two sections:
@@ -7,9 +7,9 @@ No download and no sign-up. It has two sections:
 - **Trick helper** – used next to a real game with real cards. It tracks every card, suggests
   a prediction and a card to play, and keeps the score
 
-[![Check and publish](https://github.com/Yashwanth2424/trick-helper/actions/workflows/publish.yml/badge.svg)](https://github.com/Yashwanth2424/trick-helper/actions/workflows/publish.yml)
+[![Check and publish](https://github.com/Yashwanth2424/predikt/actions/workflows/publish.yml/badge.svg)](https://github.com/Yashwanth2424/predikt/actions/workflows/publish.yml)
 
-**Live:** https://yashwanth2424.github.io/trick-helper/
+**Live:** https://yashwanth2424.github.io/predikt/
 
 ## What the helper does
 

@@ -19,7 +19,7 @@ interface Props {
 
 async function invite(code: string) {
   const url = linkTo({ page: 'room', code });
-  const text = `Join my card game. Room code: ${code}`;
+  const text = `Join my Predikt game. Room code: ${code}`;
   if (navigator.share) {
     await navigator.share({ text, url }).catch(() => {});
     return '';

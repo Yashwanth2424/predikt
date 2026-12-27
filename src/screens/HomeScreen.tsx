@@ -7,11 +7,10 @@ export function HomeScreen() {
     <div className="app">
       <TopBar />
       <main className="home">
-        <h1 tabIndex={-1}>
-          Call your tricks.
-          <br />
-          Win the table.
-        </h1>
+        <div className="brand">
+          <h1 tabIndex={-1}>Predikt</h1>
+          <p>Call your tricks. Win the table.</p>
+        </div>
         <button
           type="button"
           className="choice featured"

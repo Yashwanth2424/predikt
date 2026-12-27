@@ -1,9 +1,9 @@
 {
-  "name": "trick-helper",
+  "name": "predikt",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "homepage": "https://yashwanth2424.github.io/trick-helper/",
+  "homepage": "https://yashwanth2424.github.io/predikt/",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && tsc -p server && vite build",
