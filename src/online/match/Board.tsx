@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { CrownIcon, SuitIcon } from '../../components/Icons';
 import { PlayingCard } from '../../components/PlayingCard';
 import { SUIT_NAMES } from '../../game/cards';
-import { sum } from '../../game/scores';
 import type { MatchView } from '../protocol';
 import { namesOf } from './texts';
 
@@ -36,7 +35,14 @@ function Spot({ match, player }: { match: MatchView; player: number }) {
   );
 }
 
-function Place({ match, player }: { match: MatchView; player: number }) {
+interface PlaceProps {
+  match: MatchView;
+  player: number;
+  side: Side | 'me';
+  style?: CSSProperties;
+}
+
+function Place({ match, player, side, style }: PlaceProps) {
   const { players, turn, winner, dealer, wins, predictions, phase } = match;
   const name = namesOf(match)[player];
   const isWinner = player === winner;
@@ -44,13 +50,14 @@ function Place({ match, player }: { match: MatchView; player: number }) {
   const isAway = players[player].status !== 'here';
   const className = [
     'place',
+    side,
     `player-${player}`,
     isTurn && 'current',
     isWinner && 'won',
     isAway && 'away',
   ];
   return (
-    <div className={className.filter(Boolean).join(' ')}>
+    <div className={className.filter(Boolean).join(' ')} style={style}>
       <div className="person">
         {isWinner && <CrownIcon label="Trick winner" />}
         <Avatar player={player} name={name} />
@@ -73,48 +80,65 @@ function Place({ match, player }: { match: MatchView; player: number }) {
 }
 
 function TrumpCard({ match: { turnedUp, trump, phase } }: { match: MatchView }) {
-  const label = trump ? `${SUIT_NAMES[trump]} trump` : 'No trump';
   return (
     <div className="trump">
       {turnedUp ? <PlayingCard card={turnedUp} text="name" /> : <i className="spot" />}
       <span className="trump-name">
         {trump && <SuitIcon suit={trump} />}
-        {phase === 'trump' ? 'Trump open' : label}
+        {trump && <span className="visually-hidden">{SUIT_NAMES[trump]}</span>}
+        {trump ? 'Trump' : phase === 'trump' ? 'Trump open' : 'No trump'}
       </span>
     </div>
   );
 }
 
-const Tally = ({ children, label }: { children: ReactNode; label: string }) => (
-  <div className="tally">
-    <strong>{children}</strong>
-    {label}
-  </div>
-);
+type Side = 'left' | 'top' | 'right';
 
-// The others sit at the top in playing order, from my left to my right.
+// Clockwise from my left, with the height on the oval in percent.
+const SEATS: Record<number, [Side, number][]> = {
+  3: [
+    ['left', 42],
+    ['right', 42],
+  ],
+  4: [
+    ['left', 50],
+    ['top', 0],
+    ['right', 50],
+  ],
+  5: [
+    ['left', 70],
+    ['left', 28],
+    ['right', 28],
+    ['right', 70],
+  ],
+  6: [
+    ['left', 71],
+    ['left', 30],
+    ['top', 0],
+    ['right', 30],
+    ['right', 71],
+  ],
+};
+
+// How far the oval has curved away from its widest point, from 0 to 1.
+const curveAt = (height: number) => 1 - Math.sqrt(1 - ((height - 50) / 50) ** 2);
+
 export function Board({ match }: { match: MatchView }) {
-  const { players, predictions, wins, round } = match;
+  const seats = SEATS[match.players.length];
+  const hasTop = seats.some(([side]) => side === 'top');
   return (
-    <div className="board" data-players={players.length}>
-      <div className="rivals">
-        {players.slice(1).map((_, i) => (
-          <Place key={i} match={match} player={i + 1} />
-        ))}
-      </div>
-      <div className="my-side">
-        <TrumpCard match={match} />
-        <Place match={match} player={0} />
-        {isBidding(match) ? (
-          <Tally label="tricks predicted">
-            {sum(predictions.map((p) => p ?? 0))} of {round}
-          </Tally>
-        ) : (
-          <Tally label="tricks won">
-            {wins[0]} of {predictions[0]}
-          </Tally>
-        )}
-      </div>
+    <div className={hasTop ? 'board has-top' : 'board'} data-players={seats.length + 1}>
+      {seats.map(([side, height], i) => (
+        <Place
+          key={i}
+          match={match}
+          player={i + 1}
+          side={side}
+          style={{ '--y': `${height}%`, '--curve': curveAt(height) } as CSSProperties}
+        />
+      ))}
+      <TrumpCard match={match} />
+      <Place match={match} player={0} side="me" />
     </div>
   );
 }

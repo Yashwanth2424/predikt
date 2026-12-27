@@ -10,7 +10,7 @@ import { useScreenAwake } from '../../hooks/useScreenAwake';
 import { Confirm } from '../Confirm';
 import { MIN_PLAYERS, type ClientMessage, type MatchView } from '../protocol';
 import { TableScreen } from './TableScreen';
-import { namesOf } from './texts';
+import { namesOf, predictedText } from './texts';
 
 interface Props {
   match: MatchView;
@@ -62,6 +62,7 @@ export function MatchScreen({
   const scores = totals(match.scores, names.length);
   const isOver = match.phase === 'over';
   const isMyTurn = isMyMove(match);
+  const predicted = predictedText(match);
 
   useLayoutEffect(() => animateTable(), [match]);
   useEffect(() => {
@@ -133,6 +134,7 @@ export function MatchScreen({
         start={
           <p className="round-title" role="status">
             {isConnected ? `Round ${match.round} of ${match.rounds}` : 'Reconnecting…'}
+            {isConnected && predicted && <small>{predicted}</small>}
           </p>
         }
       >

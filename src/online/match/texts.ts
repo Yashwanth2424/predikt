@@ -1,4 +1,5 @@
 import { cardName, isSpecial, SUIT_NAMES, type Card, type Suit } from '../../game/cards';
+import { sum } from '../../game/scores';
 import type { MatchView } from '../protocol';
 
 export const namesOf = (match: MatchView) =>
@@ -39,4 +40,9 @@ export function statusText(match: MatchView) {
     return card ? `${name} with ${withCard(card)}` : name;
   }
   return turn === 0 ? myText(match) : waitingText(match);
+}
+
+export function predictedText({ phase, predictions, round }: MatchView) {
+  if (phase !== 'predict') return '';
+  return `${sum(predictions.map((p) => p ?? 0))} of ${round} predicted`;
 }

@@ -12,6 +12,7 @@ interface Snapshot {
   y: number;
   width: number;
   height: number;
+  fontSize: string;
   frame: string;
 }
 
@@ -40,10 +41,12 @@ const centre = (element: Element) => {
 };
 
 function snapshot(element: HTMLElement): Snapshot {
+  const { transform, fontSize } = getComputedStyle(element);
   return {
     element,
     card: element.dataset.card as Card,
-    transform: getComputedStyle(element).transform,
+    transform,
+    fontSize,
     ...centre(element),
     width: element.offsetWidth,
     height: element.offsetHeight,
@@ -70,7 +73,11 @@ function ghostOf(old: Snapshot) {
   const face = old.element.cloneNode(true) as HTMLElement;
   face.removeAttribute('data-motion');
   face.removeAttribute('style');
-  Object.assign(face.style, { width: `${old.width}px`, height: `${old.height}px` });
+  Object.assign(face.style, {
+    width: `${old.width}px`,
+    height: `${old.height}px`,
+    fontSize: old.fontSize,
+  });
   Object.assign(ghost.style, {
     left: `${old.x - old.width / 2}px`,
     top: `${old.y - old.height / 2 - window.scrollY}px`,

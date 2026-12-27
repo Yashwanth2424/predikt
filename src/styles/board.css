@@ -1,44 +1,69 @@
 .board {
-  --card-h: 88px;
+  --board-h: 300px;
+  --card-h: 92px;
   --card-w: calc(var(--card-h) * 0.72);
+  --trump-h: 124px;
+  --person: 66px;
   --rim: var(--go);
   position: relative;
-  display: grid;
-  gap: 8px;
-  padding: 12px 8px;
-  border-radius: 30px;
-  background: radial-gradient(circle at 50% 30%, #3b53d6, #1a2a91 85%);
-  box-shadow: inset 0 0 0 2px #ffffff24;
-  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--board-h);
   z-index: 2;
 }
 
 [data-look='white'] .board {
   --rim: #ffc53d;
-  background: radial-gradient(circle at 50% 30%, #6a48ee, #3c1fae 85%);
 }
 
-.board[data-players='6'] {
-  --card-w: min(calc(var(--card-h) * 0.72), calc((100vw - 48px) / 5 - 6px));
+.board::before {
+  content: '';
+  position: absolute;
+  inset: 14px calc(var(--person) / 2);
+  border: 3px solid var(--line);
+  border-radius: 50%;
 }
 
-.rivals {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+.board[data-players='5'] {
+  --card-h: 76px;
 }
 
-.my-side {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: end;
-  gap: 6px;
+.board.has-top {
+  --card-h: 72px;
+  --trump-h: 104px;
 }
 
-.place,
+.place {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.board > .place:is(.left, .right) {
+  --inset: calc((50% - var(--person) / 2) * var(--curve));
+  position: absolute;
+  top: var(--y);
+  transform: translateY(-50%);
+}
+
+.board > .place.left {
+  left: var(--inset);
+}
+
+.board > .place.right {
+  right: var(--inset);
+  flex-direction: row-reverse;
+}
+
+.place.me {
+  flex-direction: column-reverse;
+  gap: 0;
+}
+
 .person,
-.trump,
-.tally {
+.trump {
   display: grid;
   justify-items: center;
 }
@@ -46,7 +71,12 @@
 .person {
   position: relative;
   z-index: 2;
-  max-width: 100%;
+  width: var(--person);
+}
+
+.trump {
+  position: relative;
+  margin-block: auto;
 }
 
 .place .avatar {
@@ -60,13 +90,13 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  max-width: 100%;
+  max-width: calc(var(--person) + 20px);
   margin-top: -5px;
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 99px;
   background: #0d1440;
   color: #fff;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 18px;
   white-space: nowrap;
 }
@@ -84,6 +114,8 @@
 }
 
 .place em {
+  box-shadow: 0 1px 5px #0005;
+  z-index: 1;
   position: absolute;
   left: calc(50% + 12px);
   top: -5px;
@@ -97,13 +129,23 @@
   line-height: 14px;
 }
 
-.rivals u {
+.place:not(.me) u {
   position: absolute;
   left: calc(50% + 9px);
   bottom: calc(100% - 3px);
   padding: 0 6px;
   border-radius: 99px;
   background: #0d1440;
+}
+
+.place:is(.left, .right) em {
+  left: 50%;
+  top: -12px;
+  translate: -50%;
+}
+
+.place.won:is(.left, .right) em {
+  visibility: hidden;
 }
 
 .place.away .avatar {
@@ -115,7 +157,7 @@
   color: #1a1238;
 }
 
-.my-side .current u {
+.me.current u {
   color: inherit;
 }
 
@@ -126,7 +168,6 @@
 
 .played {
   position: relative;
-  margin-top: 6px;
 }
 
 .place .card,
@@ -152,12 +193,12 @@
 
 .board .spot {
   display: block;
-  background: #ffffff17;
+  background: var(--panel);
 }
 
 .place.current .spot {
-  background: #ffffff33;
-  box-shadow: inset 0 0 0 2px var(--rim);
+  background: color-mix(in srgb, var(--rim) 25%, var(--bg));
+  box-shadow: inset 0 0 0 3px var(--rim);
 }
 
 .board .said {
@@ -176,39 +217,47 @@
     sans-serif;
 }
 
-.my-side .person > :is(.avatar, .crown) {
+.me .person {
+  width: auto;
+  margin-top: -9px;
+}
+
+.me .person > :is(.avatar, .crown) {
   display: none;
 }
 
-.my-side .place {
-  grid-template-rows: auto auto;
-}
-
-.my-side .played {
-  order: -1;
-  margin: 0;
-}
-
-.my-side .place b {
-  margin-top: -9px;
+.me b {
+  max-width: none;
+  margin-top: 0;
   padding: 3px 14px;
   font-size: 15px;
-  z-index: 1;
 }
 
-.my-side .place em {
+.me em {
   left: 100%;
-  top: -4px;
-  margin-left: -8px;
-  z-index: 2;
+  top: 3px;
+  margin-left: -6px;
 }
 
 .trump {
-  --card-h: 106px;
-  --card-w: 76px;
+  --card-h: var(--trump-h);
+}
+
+.trump .card,
+.trump .spot {
+  --card-w: calc(var(--trump-h) * 0.72);
+}
+
+.trump .spot {
+  background: none;
+}
+
+.board:is(.has-top, [data-players='5']) .said small {
+  display: none;
 }
 
 .trump-name {
+  box-shadow: 0 1px 5px #0005;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -227,20 +276,6 @@
 .trump svg {
   width: 15px;
   height: 15px;
-}
-
-.tally {
-  align-self: center;
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.3;
-}
-
-.tally strong {
-  font:
-    700 26px/1.1 var(--h),
-    sans-serif;
-  white-space: nowrap;
 }
 
 .place.won {
@@ -269,7 +304,7 @@
   height: 210px;
   margin: -105px;
   border-radius: 50%;
-  background: repeating-conic-gradient(#ffe48a 0 9deg, #0000 9deg 24deg);
+  background: repeating-conic-gradient(#ffc53d 0 9deg, #0000 9deg 24deg);
   mask: radial-gradient(#000 25%, #0000 68%);
   animation:
     rays-in 0.5s 0.8s ease-out backwards,
@@ -293,11 +328,13 @@
   color: #1a1238;
 }
 
-.my-side .won u {
+.me.won u {
   color: inherit;
 }
 
 .table-screen .trick-won {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -544,47 +581,57 @@
 
 @media (max-height: 700px) {
   .board {
-    --card-h: 74px;
-    padding-block: 9px;
-    gap: 6px;
+    --board-h: 268px;
+    --card-h: 84px;
+    --trump-h: 112px;
   }
 
-  .trump {
-    --card-h: 96px;
-    --card-w: 69px;
+  .board[data-players='5'] {
+    --card-h: 70px;
   }
 
-  .place .avatar {
-    width: 36px;
-    height: 36px;
+  .board.has-top {
+    --card-h: 64px;
+    --trump-h: 92px;
   }
 }
 
 @media (max-height: 620px) {
   .board {
-    --card-h: 62px;
+    --board-h: 228px;
+    --card-h: 66px;
+    --trump-h: 98px;
   }
 
-  .trump {
-    --card-h: 80px;
-    --card-w: 57px;
+  .board[data-players='5'] {
+    --card-h: 60px;
+  }
+
+  .board.has-top {
+    --card-h: 54px;
+    --trump-h: 78px;
   }
 
   .place .avatar {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 350px) {
+  .board {
+    --person: 54px;
+  }
+
+  .trump-name {
+    padding-inline: 7px;
+    font-size: 11px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .confetti {
     display: none;
-  }
-}
-
-@media (max-width: 350px) {
-  .trump-name {
-    padding-inline: 7px;
-    font-size: 11px;
   }
 }
