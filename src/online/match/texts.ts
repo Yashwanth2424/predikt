@@ -9,8 +9,10 @@ const withCard = (card: Card) =>
 
 function waitingText({ players, turn, phase }: MatchView) {
   const { name, status } = players[turn];
-  if (status === 'left') return `${name} left · Auto-play`;
-  if (status === 'away') return `${name} is offline · Auto-play soon`;
+  if (status !== 'here') {
+    const where = status === 'left' ? 'left' : 'offline';
+    return `${name} ${where} · ${phase === 'play' ? 'Using their cards' : 'Auto-play'}`;
+  }
   if (phase === 'trump') return `${name} is choosing trump`;
   return phase === 'predict' ? `${name} is predicting` : `${name}'s turn`;
 }

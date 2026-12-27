@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Fan } from '../../components/Fan';
-import { SuitIcon } from '../../components/Icons';
+import { CrownIcon } from '../../components/Icons';
 import { PlayingCard } from '../../components/PlayingCard';
-import { Table } from '../../components/Table';
 import { SUIT_NAMES, SUITS } from '../../game/cards';
-import { sum } from '../../game/scores';
 import type { MatchView, Move } from '../protocol';
+import { Board } from './Board';
 import { Clock } from './Clock';
-import { namesOf, statusText } from './texts';
+import { statusText } from './texts';
 
 const TWO_ROWS = 9;
 
@@ -15,46 +14,6 @@ interface Props {
   match: MatchView;
   endsAt: number | null;
   onMove: (move: Move) => void;
-}
-
-function Trump({ match: { trump, phase } }: { match: MatchView }) {
-  if (phase === 'trump') return <span>Trump open</span>;
-  if (!trump) return <span>No trump</span>;
-  return (
-    <span>
-      <i>
-        <SuitIcon suit={trump} />
-      </i>
-      {SUIT_NAMES[trump]} trump
-    </span>
-  );
-}
-
-function TableCentre({ match }: { match: MatchView }) {
-  const { phase, predictions, round, turnedUp, wins } = match;
-  if (phase === 'trump' || phase === 'predict') {
-    return (
-      <div className="bidding">
-        {turnedUp && <PlayingCard card={turnedUp} text="name" />}
-        <div>
-          <strong>
-            {sum(predictions.map((p) => p ?? 0))} / {round}
-          </strong>
-          predicted
-        </div>
-        <Trump match={match} />
-      </div>
-    );
-  }
-  return (
-    <>
-      <strong>
-        {wins[0]} / {predictions[0]}
-      </strong>
-      tricks won
-      <Trump match={match} />
-    </>
-  );
 }
 
 const ChooseTrump = ({ onMove }: Pick<Props, 'onMove'>) => (
@@ -107,7 +66,7 @@ function Predict({ match, onMove }: Pick<Props, 'match' | 'onMove'>) {
 }
 
 export function TableScreen({ match, endsAt, onMove }: Props) {
-  const { phase, turn, table, winner, predictions, wins, hand, playable } = match;
+  const { phase, turn, winner, hand, playable } = match;
   const isMyTurn = turn === 0;
   const canPlay = phase === 'play' && isMyTurn;
   const isBidding = phase === 'trump' || phase === 'predict';
@@ -115,34 +74,12 @@ export function TableScreen({ match, endsAt, onMove }: Props) {
 
   return (
     <main className="play-screen table-screen">
-      <Table
-        names={namesOf(match)}
-        dealer={match.dealer}
-        current={isBidding || phase === 'play' ? turn : null}
-        winner={winner ?? undefined}
-        slot={(p) => {
-          if (isBidding) {
-            const said = predictions[p];
-            return said === null ? null : <i className="slot said">{said}</i>;
-          }
-          const played = table.find((c) => c.player === p);
-          if (!played) return null;
-          const look = p === winner ? 'winner' : 'beaten';
-          return (
-            <PlayingCard
-              key={played.index}
-              card={played.card}
-              text="name"
-              state={winner === null ? undefined : look}
-              motionId={`table-${match.round}-${played.index}`}
-            />
-          );
-        }}
-        tally={(p) => (p === 0 || isBidding ? null : `${wins[p]}/${predictions[p]}`)}
+      <Board match={match} />
+      <h1
+        key={winner === null ? 'turn' : 'won'}
+        className={`question ${winner !== null ? 'trick-won' : isMyTurn ? 'my-turn' : ''}`}
       >
-        <TableCentre match={match} />
-      </Table>
-      <h1 className={isMyTurn ? 'question my-turn' : 'question'}>
+        {winner !== null && <CrownIcon label="" />}
         <span role="status">{statusText(match)}</span>
       </h1>
       {hasClock ? (

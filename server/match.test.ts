@@ -159,6 +159,27 @@ it('waits less for someone who let the time run out, until they play again', () 
   expect(withDeadline({ ...back, turn: 0 }, here, 0).deadline).toBe(TURN_TIME);
 });
 
+it("plays a sensible card from the person's own hand when they are away", () => {
+  const table = [
+    { player: 1, card: 'r9', index: 0 },
+    { player: 2, card: 'r3', index: 1 },
+  ] satisfies Match['table'];
+  const hands: Match['hands'] = [['r5', 'r10', 'r12', 'g2'], ['b1'], ['y4']];
+  const cardFor = (tricks: number) =>
+    timeUp(playing({ hands, table, predictions: [tricks, 0, 0] })).table[2].card;
+  expect(cardFor(1)).toBe('r10');
+  expect(cardFor(0)).toBe('r5');
+
+  let match = startMatch(seatsFor(4));
+  while (match.round < 6) {
+    const next = timeUp(match);
+    if (match.phase === 'play') {
+      expect(match.hands[match.turn]).toContain(next.table.at(-1)!.card);
+    }
+    match = next;
+  }
+});
+
 it("never shows another person's cards", () => {
   const match = playing({ turnedUp: 'b12' });
   const view = matchFor(match, 1, here, 0);

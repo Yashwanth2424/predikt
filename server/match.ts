@@ -17,7 +17,7 @@ export const TURN_TIME = 45_000;
 const IDLE_TIME = 15_000;
 const AWAY_TIME = 8_000;
 const LEFT_TIME = 1_500;
-const TRICK_TIME = 2_600;
+const TRICK_TIME = 3_000;
 const RESULT_TIME = 40_000;
 
 export interface Seat {
@@ -237,6 +237,22 @@ const isStrong = (card: Card, trump: Suit | null) =>
   card === 'W' ||
   (!isSpecial(card) && Number(card.slice(1)) >= (card[0] === trump ? 8 : 13));
 
+// Plays from the person's own hand, the way they would try to reach their prediction.
+function automaticCard(match: Match): Card {
+  const { turn, table, wins, predictions, seats } = match;
+  const trump = match.trump ? SUITS.indexOf(match.trump) : NO_SUIT;
+  const strength = (card: Card) => power(toCode(card), newTrick(), trump);
+  const options = playable(match, turn).sort((a, b) => strength(a) - strength(b));
+  const wouldWin = (card: Card) =>
+    currentTrick({ ...match, table: [...table, { player: turn, card, index: 0 }] })
+      .winner === turn;
+  const winning = options.filter(wouldWin);
+  const losing = options.filter((card) => !wouldWin(card));
+  if (wins[turn] >= (predictions[turn] ?? 0)) return losing.at(-1) ?? options[0];
+  const isLast = table.length === seats.length - 1;
+  return (isLast ? winning[0] : winning.at(-1)) ?? options[0];
+}
+
 function automaticMove(match: Match): Match | null {
   const hand = match.hands[match.turn];
   if (match.phase === 'trump') {
@@ -248,13 +264,7 @@ function automaticMove(match: Match): Match | null {
     const guess = hand.filter((card) => isStrong(card, match.trump)).length;
     return predict(match, guess) ?? predict(match, guess ? guess - 1 : 1);
   }
-  const trick = currentTrick(match);
-  const trump = match.trump ? SUITS.indexOf(match.trump) : NO_SUIT;
-  const options = playable(match, match.turn).sort(
-    (a, b) => power(toCode(a), trick, trump) - power(toCode(b), trick, trump),
-  );
-  const needsTricks = match.wins[match.turn] < (match.predictions[match.turn] ?? 0);
-  return play(match, needsTricks ? options.at(-1)! : options[0]);
+  return play(match, automaticCard(match));
 }
 
 export function timeUp(match: Match, random: Random = secureRandom): Match {

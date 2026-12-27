@@ -1,5 +1,6 @@
 import {
   explainPoints,
+  joinNames,
   plainScore,
   points,
   rankPlayers,
@@ -8,6 +9,9 @@ import {
   type RoundScore,
 } from '../game/scores';
 import { useScoreChange } from '../hooks/useScoreChange';
+import { Avatar } from './Avatar';
+import { Confetti } from './Confetti';
+import { CrownIcon } from './Icons';
 import { Heading } from './Layout';
 
 interface Props {
@@ -27,8 +31,12 @@ export function RoundResult({ names, scores, round }: Props) {
   if (!result) return null;
   const { said, won } = result;
   const gained = said.map((prediction, p) => points(prediction, won[p]));
+  const best = Math.max(...gained);
+  const winners =
+    best > 0 ? names.map((_, p) => p).filter((p) => gained[p] === best) : [];
   return (
     <>
+      {gained[0] > 0 && <Confetti />}
       <Heading title={gained[0] > 0 ? 'Perfect prediction!' : `Round ${round} over`}>
         You predicted {said[0]} and won {won[0]}
       </Heading>
@@ -38,6 +46,21 @@ export function RoundResult({ names, scores, round }: Props) {
         <small>points this round</small>
         <small>{explainPoints(said[0], won[0])}</small>
       </div>
+      {winners.length > 0 && (
+        <div className="round-winner">
+          <CrownIcon label="" />
+          <div className="faces">
+            {winners.map((p) => (
+              <Avatar key={p} player={p} name={names[p]} />
+            ))}
+          </div>
+          <p>
+            <small>{winners.length > 1 ? 'Round winners' : 'Round winner'}</small>
+            {joinNames(winners.map((p) => names[p]))}
+          </p>
+          <b>{signed(best)}</b>
+        </div>
+      )}
       <table className="results">
         <thead>
           <tr>
@@ -50,7 +73,11 @@ export function RoundResult({ names, scores, round }: Props) {
         </thead>
         <tbody ref={list}>
           {rankPlayers(ranked).map((p) => (
-            <tr key={p} data-player={p} className={`player-${p}`}>
+            <tr
+              key={p}
+              data-player={p}
+              className={`player-${p}${winners.includes(p) ? ' best' : ''}`}
+            >
               <td>
                 <i />
                 {names[p]}

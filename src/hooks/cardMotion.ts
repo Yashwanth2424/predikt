@@ -49,7 +49,7 @@ function snapshot(element: HTMLElement): Snapshot {
     height: element.offsetHeight,
     frame: isInHand(idOf(element))
       ? `fan-row ${element.closest('.fan')?.className}`
-      : (element.closest('.seat')?.className ?? 'seat'),
+      : (element.closest('.seat, .place')?.className ?? 'seat'),
   };
 }
 
@@ -254,11 +254,11 @@ export function animateTable() {
       return;
     }
     if (isInHand(id)) {
-      const table = document.querySelector('.table-centre');
+      const table = document.querySelector('.table-centre, .trump .card, .trump');
       if (table) flyIn(element, centre(table), dealt++ * DEAL_DELAY);
       return;
     }
-    const seat = element.closest('.seat');
+    const seat = element.closest('.seat, .place');
     const fromHand = played.find(([, { card }]) => card === element.dataset.card)?.[1];
     const isMine = seat?.classList.contains('player-0');
     const label = seat?.querySelector('b');

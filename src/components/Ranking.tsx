@@ -1,6 +1,7 @@
 import { plainScore, rankPlayers } from '../game/scores';
 import { Avatar } from './Avatar';
 import { CrownIcon } from './Icons';
+import { Podium } from './Podium';
 
 interface Props {
   names: string[];
@@ -10,9 +11,10 @@ interface Props {
 }
 
 export function Ranking({ names, totals, hasScores, isOver }: Props) {
+  if (isOver) return <Podium names={names} totals={totals} />;
   const best = Math.max(...totals);
   return (
-    <ol className={isOver ? 'ranking final' : 'ranking'}>
+    <ol className="ranking">
       {rankPlayers(totals).map((p) => {
         const isLeader = hasScores && totals[p] === best;
         return (

@@ -418,15 +418,6 @@ main {
   opacity: 0.85;
 }
 
-.final .leader {
-  padding-block: 22px;
-  font-size: 22px;
-}
-
-.final .leader b {
-  font-size: 40px;
-}
-
 .question {
   font-size: 21px;
   margin: 0;
