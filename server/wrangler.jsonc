@@ -2,6 +2,7 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "trick-helper",
   "main": "index.ts",
+  "account_id": "f537cd7b82b6692d009448cbd60d4817",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "vars": { "ALLOWED_ORIGINS": "https://yashwanth2424.github.io" },

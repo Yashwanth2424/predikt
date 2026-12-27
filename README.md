@@ -62,8 +62,9 @@ npm run build    # build the site into dist
 
 ## Publishing
 
-Every push to `main` runs the format check, lint, tests and build on GitHub Actions. The live
-site is only updated if all of them pass.
+Every push to `main` runs the format check, lint, tests and build on GitHub Actions. Only if all
+of them pass, the server goes to Cloudflare and then the site to GitHub Pages. This needs one
+repository secret, `CLOUDFLARE_API_TOKEN`.
 
 ## Project structure
 
