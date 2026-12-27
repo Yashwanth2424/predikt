@@ -1,14 +1,16 @@
 # Trick helper
 
-A phone app for trick-taking card games with Wizards and Jesters. You use it next to a real
-game with real cards. It tracks every card, suggests a prediction and a card to play, and
-keeps the score.
+A phone app for trick-taking card games with Wizards and Jesters. It has two sections:
+
+- **Play with friends** – online rooms where everyone uses their own phone (in progress)
+- **Trick helper** – used next to a real game with real cards. It tracks every card, suggests
+  a prediction and a card to play, and keeps the score
 
 [![Check and publish](https://github.com/Yashwanth2424/trick-helper/actions/workflows/publish.yml/badge.svg)](https://github.com/Yashwanth2424/trick-helper/actions/workflows/publish.yml)
 
 **Live:** https://yashwanth2424.github.io/trick-helper/
 
-## What it does
+## What the helper does
 
 - Works for 3 to 6 players
 - Enter your hand, everyone's predictions and each card that is played
@@ -16,7 +18,13 @@ keeps the score.
 - Blocks things the rules don't allow, such as a fifth Wizard
 - Adds up the points after every round, shows who moved up and lets you fix mistakes
 - Works without internet after the first visit, and keeps the screen on during a round
-- Saves the game in the browser. There is no server and no account
+- Saves the game in the browser, without an account
+
+## How the rooms work
+
+Each room is a Cloudflare Durable Object that keeps the list of players and talks to their
+phones over WebSockets. A player's browser keeps a secret key for its seat, so they get the
+same seat back after losing internet. Rooms that nobody uses are deleted after 12 hours.
 
 ## How the suggestions work
 
@@ -43,6 +51,7 @@ React, TypeScript and Vite. Tests with Vitest.
 ```bash
 npm install
 npm run dev      # start locally
+npm run server   # start the room server locally
 npm test         # run the tests
 npm run build    # build the site into dist
 ```
@@ -55,14 +64,16 @@ site is only updated if all of them pass.
 ## Project structure
 
 - `src/game` – rules, app state, scores and the suggestions, without any React
-- `src/screens` – one file per screen
+- `src/online` – the room screens and the connection to the server
+- `server` – the room server and its rules
+- `src/screens` – one file per screen of the helper
 - `src/components` – shared parts such as the cards, the fan and the table
 - `src/hooks` – suggestions in the background and card movement
 - `src/art` – the card pictures, drawn as SVG
 
 ## Known limits
 
-- The game is only saved on one device
+- The helper only saves the game on one device
 - The suggestions don't learn how your friends play
 
 This is a private student project. It is not connected to the makers of any card game, and

@@ -1,0 +1,37 @@
+import { useSyncExternalStore } from 'react';
+import { cleanCode, isCode } from '../online/protocol';
+
+export type Route =
+  | { page: 'home' }
+  | { page: 'helper' }
+  | { page: 'friends' }
+  | { page: 'room'; code: string };
+
+function parse(hash: string): Route {
+  const [page, value = ''] = hash.replace(/^#\/?/, '').split('/');
+  if (page === 'helper' || page === 'friends') return { page };
+  const code = cleanCode(value);
+  if (page === 'room') return isCode(code) ? { page, code } : { page: 'friends' };
+  return { page: 'home' };
+}
+
+const hashOf = (route: Route) => {
+  if (route.page === 'home') return '#/';
+  return route.page === 'room' ? `#/room/${route.code}` : `#/${route.page}`;
+};
+
+export const goTo = (route: Route) => {
+  window.location.hash = hashOf(route);
+};
+
+export const linkTo = (route: Route) =>
+  window.location.origin + window.location.pathname + hashOf(route);
+
+function subscribe(onChange: () => void) {
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
+}
+
+export function useRoute() {
+  return parse(useSyncExternalStore(subscribe, () => window.location.hash));
+}

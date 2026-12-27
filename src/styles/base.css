@@ -449,13 +449,13 @@ footer button {
   padding: 0 20px;
 }
 
-footer .primary {
+button.primary {
   background: var(--go);
   color: var(--on);
   font-size: 20px;
 }
 
-footer .primary:disabled {
+button.primary:disabled {
   background: var(--panel);
   color: var(--soft);
   font-weight: 500;

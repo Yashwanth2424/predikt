@@ -11,6 +11,7 @@ import './styles/base.css';
 import './styles/cards.css';
 import './styles/table.css';
 import './styles/scores.css';
+import './styles/online.css';
 
 applyCardArt();
 document.fonts?.load("700 30px 'Grenze Gotisch'", '7').catch(() => {});

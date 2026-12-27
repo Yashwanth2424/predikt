@@ -39,8 +39,8 @@ export const LookIcon = () => (
   </svg>
 );
 
-export const CrownIcon = () => (
-  <svg className="crown" viewBox="0 0 24 24" role="img" aria-label="Leader">
+export const CrownIcon = ({ label = 'Leader' }: { label?: string }) => (
+  <svg className="crown" viewBox="0 0 24 24" role="img" aria-label={label}>
     <path d="M2 6l5.5 5L12 3l4.5 8L22 6l-2 13H4z" />
   </svg>
 );

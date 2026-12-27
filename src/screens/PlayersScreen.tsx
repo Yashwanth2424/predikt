@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { Heading, Screen } from '../components/Layout';
 import { range } from '../game/game';
 import { useApp } from '../hooks/useApp';
+import { goTo } from '../hooks/useRoute';
 
 const PLAYER_COUNTS = [3, 4, 5, 6];
 
@@ -17,7 +18,10 @@ function focusNextField(event: KeyboardEvent<HTMLInputElement>) {
 export function PlayersScreen() {
   const { game, note, dispatch } = useApp();
   return (
-    <Screen next={{ label: 'Next', onClick: () => dispatch({ type: 'next' }) }}>
+    <Screen
+      back={{ label: 'Home', onClick: () => goTo({ page: 'home' }) }}
+      next={{ label: 'Next', onClick: () => dispatch({ type: 'next' }) }}
+    >
       <Heading title="Who is playing?">How many people, with you?</Heading>
       <div className="player-counts">
         {PLAYER_COUNTS.map((players) => (

@@ -1,0 +1,176 @@
+import { DurableObject } from 'cloudflare:workers';
+import { isCode, type RefusedReason, type ServerMessage } from '../src/online/protocol';
+import {
+  hostOf,
+  join,
+  newCode,
+  newRoom,
+  readMessage,
+  viewFor,
+  withoutPlayer,
+  type Room,
+} from './room';
+
+interface Env {
+  ROOMS: DurableObjectNamespace<GameRoom>;
+  ALLOWED_ORIGINS: string;
+}
+
+const KEEP_FOR = 12 * 60 * 60 * 1000;
+const MAX_SOCKETS = 24;
+const MAX_MESSAGE = 1000;
+
+const send = (socket: WebSocket, message: ServerMessage) => {
+  try {
+    socket.send(JSON.stringify(message));
+  } catch {
+    // The socket closed in the meantime.
+  }
+};
+
+const playerIdOf = (socket: WebSocket) => socket.deserializeAttachment() as string | null;
+
+export class GameRoom extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
+
+  private get room() {
+    return this.ctx.storage.kv.get<Room>('room');
+  }
+
+  private save(room: Room) {
+    this.ctx.storage.kv.put('room', room);
+  }
+
+  async create(code: string) {
+    if (this.room) return false;
+    this.save(newRoom(code));
+    await this.ctx.storage.setAlarm(Date.now() + KEEP_FOR);
+    return true;
+  }
+
+  async alarm() {
+    if (this.ctx.getWebSockets().length) {
+      await this.ctx.storage.setAlarm(Date.now() + KEEP_FOR);
+    } else {
+      await this.ctx.storage.deleteAll();
+    }
+  }
+
+  async fetch() {
+    if (this.ctx.getWebSockets().length >= MAX_SOCKETS) {
+      return new Response('Too many connections', { status: 429 });
+    }
+    const { 0: client, 1: server } = new WebSocketPair();
+    this.ctx.acceptWebSocket(server);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(socket: WebSocket, data: string | ArrayBuffer) {
+    if (typeof data !== 'string' || data.length > MAX_MESSAGE) return;
+    const message = readMessage(data);
+    if (!message) return;
+    const room = this.room;
+    if (!room) return this.refuse(socket, 'missing');
+
+    if (message.type === 'join') return this.join(socket, room, message);
+    const playerId = playerIdOf(socket);
+    if (!playerId) return;
+
+    if (message.type === 'leave') {
+      this.removePlayer(room, playerId);
+    } else if (hostOf(room, this.online()) === playerId && message.id !== playerId) {
+      this.removePlayer(room, message.id, 'removed');
+    }
+  }
+
+  webSocketClose(socket: WebSocket) {
+    this.tellEveryone(socket);
+  }
+
+  webSocketError(socket: WebSocket) {
+    this.tellEveryone(socket);
+  }
+
+  private async join(
+    socket: WebSocket,
+    room: Room,
+    { name, key }: { name: string; key: string },
+  ) {
+    const result = join(room, name, key);
+    if ('refused' in result) return this.refuse(socket, result.refused);
+    socket.serializeAttachment(result.player.id);
+    this.save(result.room);
+    await this.ctx.storage.setAlarm(Date.now() + KEEP_FOR);
+    this.tellEveryone();
+  }
+
+  private removePlayer(room: Room, id: string, reason?: RefusedReason) {
+    this.save(withoutPlayer(room, id));
+    for (const socket of this.ctx.getWebSockets()) {
+      if (playerIdOf(socket) !== id) continue;
+      socket.serializeAttachment(null);
+      if (reason) this.refuse(socket, reason);
+      else socket.close(1000);
+    }
+    this.tellEveryone();
+  }
+
+  private refuse(socket: WebSocket, reason: RefusedReason) {
+    send(socket, { type: 'refused', reason });
+    socket.close(1000);
+  }
+
+  private online(leaving?: WebSocket) {
+    const ids = this.ctx
+      .getWebSockets()
+      .filter((s) => s !== leaving && s.readyState === WebSocket.OPEN)
+      .map(playerIdOf);
+    return new Set(ids.filter((id) => id !== null));
+  }
+
+  private tellEveryone(leaving?: WebSocket) {
+    const room = this.room;
+    if (!room) return;
+    const online = this.online(leaving);
+    for (const socket of this.ctx.getWebSockets()) {
+      const id = playerIdOf(socket);
+      if (socket === leaving || !id) continue;
+      send(socket, { type: 'room', room: viewFor(room, id, online) });
+    }
+  }
+}
+
+async function createRoom(env: Env) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = newCode();
+    if (await env.ROOMS.getByName(code).create(code)) return Response.json({ code });
+  }
+  return new Response('No free code', { status: 503 });
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('Origin') ?? '';
+    if (!env.ALLOWED_ORIGINS.split(',').includes(origin)) {
+      return new Response('Not allowed', { status: 403 });
+    }
+    const [, section, code] = new URL(request.url).pathname.split('/');
+    if (section !== 'rooms') return new Response('Not found', { status: 404 });
+
+    if (!code) {
+      if (request.method !== 'POST') return new Response('Use POST', { status: 405 });
+      const response = await createRoom(env);
+      const headers = new Headers(response.headers);
+      headers.set('Access-Control-Allow-Origin', origin);
+      return new Response(response.body, { status: response.status, headers });
+    }
+    if (!isCode(code)) return new Response('Not found', { status: 404 });
+    if (request.headers.get('Upgrade') !== 'websocket') {
+      return new Response('Expected a WebSocket', { status: 426 });
+    }
+    return env.ROOMS.getByName(code).fetch(request);
+  },
+} satisfies ExportedHandler<Env>;
