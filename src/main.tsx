@@ -1,8 +1,12 @@
-import '@fontsource/grenze-gotisch/700.css';
-import '@fontsource/outfit/500.css';
-import '@fontsource/outfit/700.css';
-import '@fontsource/rubik/500.css';
-import '@fontsource/rubik/700.css';
+import '@fontsource/grenze-gotisch/latin-700.css';
+import '@fontsource/outfit/latin-500.css';
+import '@fontsource/outfit/latin-700.css';
+import '@fontsource/outfit/latin-ext-500.css';
+import '@fontsource/outfit/latin-ext-700.css';
+import '@fontsource/rubik/latin-500.css';
+import '@fontsource/rubik/latin-700.css';
+import '@fontsource/rubik/latin-ext-500.css';
+import '@fontsource/rubik/latin-ext-700.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';

@@ -27,13 +27,13 @@ export function StarterScreen() {
     <Screen
       back={{ label: 'Back', onClick: () => dispatch({ type: 'back' }) }}
       next={{
-        label: starter === null ? 'Tap who starts' : starterText(game, starter),
+        label: starter === null ? 'Select a player' : starterText(game, starter),
         onClick: () => dispatch({ type: 'next' }),
         disabled: starter === null,
       }}
     >
-      <Heading title="Who starts the first trick?">
-        {dealerText(game) || "Tap the person on the dealer's left."}
+      <Heading title="Who leads the first trick?">
+        {dealerText(game) || "Tap the player on the dealer's left"}
       </Heading>
       <div className="table">
         <TurnDirection />

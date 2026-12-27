@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { sum } from '../src/game/scores';
 import {
+  continueIfReady,
   matchFor,
   move,
   roundsFor,
@@ -139,6 +140,23 @@ it('gives 45 seconds, and less when someone is away', () => {
   expect(withDeadline(match, here, 1000).deadline).toBe(46_000);
   const away = withDeadline(match, { ...here, online: new Set(['id1']) }, 1000);
   expect(away.deadline).toBeLessThan(15_000);
+});
+
+it('does not wait for someone who drops out after a round', () => {
+  const match = playing({ phase: 'result', ready: [true, true, false] });
+  expect(continueIfReady(match, here)).toBe(match);
+  const gone = { ...here, online: new Set(['id0', 'id1']) };
+  expect(continueIfReady(match, gone).round).toBe(3);
+  const nobodyReady = { ...match, ready: [false, false, false] };
+  expect(continueIfReady(nobodyReady, gone)).toBe(nobodyReady);
+});
+
+it('waits less for someone who let the time run out, until they play again', () => {
+  const missed = timeUp(playing({}));
+  const theirTurn = { ...missed, turn: 0, table: [] };
+  expect(withDeadline(theirTurn, here, 0).deadline).toBe(15_000);
+  const back = move(theirTurn, 0, { type: 'play', card: theirTurn.hands[0][0] }, here)!;
+  expect(withDeadline({ ...back, turn: 0 }, here, 0).deadline).toBe(TURN_TIME);
 });
 
 it("never shows another person's cards", () => {

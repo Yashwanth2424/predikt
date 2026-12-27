@@ -8,8 +8,8 @@ function DealersChoice() {
   const { game, dispatch } = useApp();
   return (
     <>
-      <Heading title="A Wizard! Which colour did the dealer choose?">
-        That colour is trump.
+      <Heading title="Which colour did the dealer choose?">
+        A Wizard was turned up
       </Heading>
       <div className="tray tray-colours">
         {SUITS.map((suit) => (
@@ -29,7 +29,7 @@ function DealersChoice() {
           className="link"
           onClick={() => dispatch({ type: 'clearTurnedUp' })}
         >
-          It was a different card
+          Change card
         </button>
       </div>
     </>
@@ -45,9 +45,7 @@ function TurnedUpCard() {
   };
   return (
     <>
-      <Heading title="Which card was turned up?">
-        Pick its colour, then tap the card. It decides the trump colour.
-      </Heading>
+      <Heading title="Which card was turned up?">It sets the trump colour</Heading>
       <CardPicker
         stateOf={stateOf}
         onPick={(card) => dispatch({ type: 'turnUp', card })}
@@ -71,8 +69,8 @@ export function TrumpScreen() {
       }}
     >
       {isLastRound(game) ? (
-        <Heading title="No trump this time">
-          This is the last round. All cards are dealt, so there is no trump colour.
+        <Heading title="No trump this round">
+          All cards are dealt in the last round
         </Heading>
       ) : game.turnedUp === 'W' ? (
         <DealersChoice />

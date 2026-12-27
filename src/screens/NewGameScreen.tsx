@@ -13,8 +13,7 @@ export function NewGameScreen() {
       }}
     >
       <Heading title="Start a new game?">
-        This deletes {plural(game.scores.length, 'round')} from the score sheet. You can't
-        undo it.
+        {plural(game.scores.length, 'round')} will be deleted. This can't be undone.
       </Heading>
     </Screen>
   );

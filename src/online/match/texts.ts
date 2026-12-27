@@ -9,30 +9,32 @@ const withCard = (card: Card) =>
 
 function waitingText({ players, turn, phase }: MatchView) {
   const { name, status } = players[turn];
-  if (status === 'left') return `${name} left. The app plays for them.`;
-  if (status === 'away') return `${name} is away. The app plays soon.`;
-  if (phase === 'trump') return `${name} chooses the trump colour.`;
-  return phase === 'predict' ? `${name} is predicting…` : `${name} is playing…`;
+  if (status === 'left') return `${name} left · Auto-play`;
+  if (status === 'away') return `${name} is offline · Auto-play soon`;
+  if (phase === 'trump') return `${name} is choosing trump`;
+  return phase === 'predict' ? `${name} is predicting` : `${name}'s turn`;
 }
 
 function myText({ phase, hand, playable, forbidden }: MatchView) {
-  if (phase === 'trump') return 'A Wizard! Choose the trump colour.';
+  if (phase === 'trump') return 'Choose the trump colour';
   if (phase === 'predict') {
     return forbidden === null
-      ? 'How many tricks will you win?'
-      : `How many tricks? You can't say ${forbidden}.`;
+      ? 'Predict your tricks'
+      : `Predict your tricks · Not ${forbidden}`;
   }
   const led = playable.find((card) => !isSpecial(card));
   return playable.length < hand.length && led
-    ? `Your turn. Follow ${SUIT_NAMES[led[0] as Suit].toLowerCase()}.`
-    : 'Your turn!';
+    ? `Your turn · Follow ${SUIT_NAMES[led[0] as Suit].toLowerCase()}`
+    : 'Your turn';
 }
 
 export function statusText(match: MatchView) {
   const { phase, winner, table, turn } = match;
+  if (phase === 'result') return '';
   if (phase === 'trick' && winner !== null) {
     const card = table.find((played) => played.player === winner)?.card;
-    return `${namesOf(match)[winner]} won with ${card ? withCard(card) : 'this trick'}.`;
+    const name = winner === 0 ? 'You win' : `${match.players[winner].name} wins`;
+    return card ? `${name} with ${withCard(card)}` : name;
   }
   return turn === 0 ? myText(match) : waitingText(match);
 }

@@ -1,6 +1,7 @@
 # Trick helper
 
-A phone app for trick-taking card games with Wizards and Jesters. It has two sections:
+A browser card game with Wizards and Jesters. Predict your tricks, then win exactly that many.
+No download and no sign-up. It has two sections:
 
 - **Play with friends** – an online game for 3 to 6 people, each on their own phone
 - **Trick helper** – used next to a real game with real cards. It tracks every card, suggests
@@ -28,7 +29,8 @@ same seat back after losing internet. Rooms that nobody uses are deleted after 1
 
 The server is the referee. It shuffles with a secure random source, checks every move and
 only sends each player their own cards. A turn takes at most 45 seconds. After that, or when
-someone is away, the server plays an allowed card for them so the others can go on.
+someone is away, the server plays an allowed card for them so the others can go on. A new
+version of the app loads by itself, but never in the middle of a game.
 
 ## How the suggestions work
 

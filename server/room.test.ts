@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { cleanCode, isCode } from '../src/online/protocol';
+import { startMatch } from './match';
 import { hostOf, join, newCode, newRoom, readMessage, viewFor, type Room } from './room';
 
 const keyOf = (name: string) => `secret-key-of-${name}`.padEnd(16, '-');
@@ -42,6 +43,19 @@ it('keeps names different, short and never empty', () => {
     'A very long na',
     'Player 4',
   ]);
+});
+
+it('does not break emoji or allow the name "You"', () => {
+  const room = roomWith('🃏'.repeat(20), 'you');
+  expect(room.players.map((p) => p.name)).toEqual(['🃏'.repeat(14), 'you 2']);
+});
+
+it('lets friends in after a game, but not during one', () => {
+  const room = roomWith('Anna', 'Ravi', 'Mia');
+  const match = startMatch(room.players);
+  expect(join({ ...room, match }, 'Zoe', keyOf('Zoe'))).toEqual({ refused: 'started' });
+  const over = { ...match, phase: 'over' as const };
+  expect(join({ ...room, match: over }, 'Zoe', keyOf('Zoe'))).toHaveProperty('player');
 });
 
 it('makes the first player who is online the host', () => {

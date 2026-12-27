@@ -49,8 +49,8 @@ export function EntryScreen({ entry, isNew }: { entry: RoundScore; isNew: boolea
         disabled: problem !== '',
       }}
     >
-      <Heading title={`${isNew ? 'Enter' : 'Fix'} round ${round}`}>
-        {plural(round, 'trick')} to win in this round.
+      <Heading title={`${isNew ? 'Add' : 'Edit'} round ${round}`}>
+        {plural(round, 'trick')} in this round
       </Heading>
       <div className="entry">
         <div className="entry-head">
@@ -81,7 +81,7 @@ export function EntryScreen({ entry, isNew }: { entry: RoundScore; isNew: boolea
         })}
       </div>
       <p className={problem ? 'check' : 'check correct'} role="status">
-        {problem || 'Looks right. You can save it.'}
+        {problem || 'Ready to save'}
       </p>
       {!isNew && (
         <button
@@ -89,7 +89,7 @@ export function EntryScreen({ entry, isNew }: { entry: RoundScore; isNew: boolea
           className="link centred"
           onClick={() => dispatch({ type: 'deleteScore' })}
         >
-          Delete this round
+          Delete round
         </button>
       )}
     </Screen>

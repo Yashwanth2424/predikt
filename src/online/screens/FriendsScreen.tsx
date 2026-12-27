@@ -33,7 +33,7 @@ export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
     try {
       enter(await createRoom());
     } catch {
-      setError('That did not work. Check your internet and try again.');
+      setError("Couldn't create a room. Check your connection and try again.");
       setIsCreating(false);
     }
   };
@@ -42,10 +42,10 @@ export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
     <div className="app">
       <TopBar />
       <main>
-        <Heading title={invitedTo ? `Join room ${invitedTo}` : 'Play with friends'}>
+        <Heading title={invitedTo ? `Room ${invitedTo}` : 'Play with friends'}>
           {invitedTo
-            ? 'Type your name and you are in.'
-            : 'Type your name. Then create a room or join one.'}
+            ? 'Enter your name to join'
+            : 'Create a private room or join with a code'}
         </Heading>
         <form
           className="friends"
@@ -68,7 +68,7 @@ export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
           </label>
           {invitedTo ? (
             <button type="submit" className="primary" disabled={!hasName}>
-              Join the room
+              Join room
             </button>
           ) : (
             <>
@@ -78,9 +78,9 @@ export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
                 disabled={!hasName || isCreating}
                 onClick={create}
               >
-                {isCreating ? 'Creating…' : 'Create a room'}
+                {isCreating ? 'Creating room…' : 'Create room'}
               </button>
-              <p className="or">or join with a code</p>
+              <p className="or">Have a code?</p>
               <div className="join">
                 <input
                   className="field code-field"
@@ -110,7 +110,7 @@ export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
             className="link centred"
             onClick={() => goTo({ page: 'room', code: saved.seat!.code })}
           >
-            Go back to room {saved.seat.code}
+            Return to room {saved.seat.code}
           </button>
         )}
       </main>

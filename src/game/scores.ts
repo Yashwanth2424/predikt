@@ -10,10 +10,9 @@ export const points = (said: number, won: number) =>
   said === won ? 20 + 10 * said : -10 * Math.abs(said - won);
 
 export function explainPoints(said: number, won: number) {
-  if (said === 0 && won === 0) return '20 for being right';
-  if (said === won) return `20 for being right + ${won} × 10 for your tricks`;
+  if (said === won) return won ? `20 bonus + ${won} × 10 for tricks` : '20 bonus';
   const off = Math.abs(said - won);
-  return `${off} ${off === 1 ? 'trick' : 'tricks'} away from your prediction, 10 off for each`;
+  return `${off} ${off === 1 ? 'trick' : 'tricks'} off × −10`;
 }
 
 export const totals = (scores: RoundScore[], players: number) =>
@@ -28,9 +27,9 @@ export const saveScore = (scores: RoundScore[], entry: RoundScore) =>
 
 export function scoreProblem({ round, said, won }: RoundScore) {
   if (sum(won) !== round) {
-    return `Tricks won must add up to ${round}. Now it's ${sum(won)}.`;
+    return `Tricks won: ${sum(won)} of ${round}`;
   }
-  if (sum(said) === round) return `Predictions can't add up to exactly ${round}.`;
+  if (sum(said) === round) return `Predictions can't add up to ${round}`;
   return '';
 }
 

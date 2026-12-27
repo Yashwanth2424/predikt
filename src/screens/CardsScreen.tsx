@@ -22,14 +22,14 @@ export function CardsScreen() {
       next={{
         label: missing
           ? `Add ${missing} more ${missing === 1 ? 'card' : 'cards'}`
-          : 'Done',
+          : 'Next',
         onClick: () => dispatch({ type: 'next' }),
         disabled: missing > 0,
       }}
     >
-      <Heading title="Tap your cards">
+      <Heading title="Add your cards">
         <span className={note ? 'warning' : undefined} role="status">
-          {note || `${game.hand.length} of ${plural(game.round, 'card')} added`}
+          {note || `${game.hand.length} of ${plural(game.round, 'card')}`}
         </span>
       </Heading>
       <Fan
@@ -38,7 +38,7 @@ export function CardsScreen() {
         renderCard={(card) => (
           <PlayingCard
             card={card}
-            label={`Take out ${cardName(card)}`}
+            label={`Remove ${cardName(card)}`}
             onClick={() => dispatch({ type: 'removeCard', card })}
           />
         )}

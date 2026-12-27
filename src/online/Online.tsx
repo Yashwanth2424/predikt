@@ -3,17 +3,17 @@ import { Heading, Screen } from '../components/Layout';
 import { TopBar } from '../components/TopBar';
 import { goTo } from '../hooks/useRoute';
 import { MatchScreen } from './match/MatchScreen';
-import type { RefusedReason } from './protocol';
+import { MIN_PLAYERS, type RefusedReason } from './protocol';
 import { FriendsScreen } from './screens/FriendsScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { leaveSeat, loadOnline } from './seat';
 import { useRoom } from './useRoom';
 
 const PROBLEMS: Record<RefusedReason, string> = {
-  missing: 'This room does not exist any more. Check the code or create a new room.',
-  full: 'This room is already full.',
-  started: 'They are already playing. Ask them to let you in after this game.',
-  removed: 'The host removed you from the room.',
+  missing: 'Room not found. Check the code or create a new room.',
+  full: 'This room is full.',
+  started: 'A game is in progress. You can join when it ends.',
+  removed: 'The host removed you from this room.',
 };
 
 interface RoomProps {
@@ -36,13 +36,14 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
         <TopBar />
         <Screen
           back={{ label: 'Cancel', onClick: () => goTo({ page: 'friends' }) }}
-          next={{ label: 'Connecting…' }}
+          next={{ label: 'Joining…' }}
         >
-          <Heading title={`Room ${code}`}>Opening the room…</Heading>
+          <Heading title={`Room ${code}`}>Connecting…</Heading>
         </Screen>
       </div>
     );
   }
+  const canStart = room.players.length >= MIN_PLAYERS;
   const isHost = room.players.some((p) => p.id === room.you && p.isHost);
   if (room.match) {
     return (
@@ -50,6 +51,7 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
         match={room.match}
         endsAt={endsAt}
         isHost={isHost}
+        canStart={canStart}
         isConnected={isConnected}
         send={send}
         onLeave={leave}
@@ -60,6 +62,7 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
     <LobbyScreen
       room={room}
       isHost={isHost}
+      canStart={canStart}
       isConnected={isConnected}
       onLeave={leave}
       onStart={() => send({ type: 'start' })}
@@ -75,19 +78,25 @@ export function Online({ code }: { code?: string }) {
   const giveUpSeat = useCallback(() => {
     leaveSeat();
     setSeat(null);
-    goTo({ page: 'friends' });
   }, []);
+
+  const leave = useCallback(() => {
+    giveUpSeat();
+    goTo({ page: 'friends' });
+  }, [giveUpSeat]);
 
   const onRefused = useCallback(
     (reason: RefusedReason) => {
       setProblem(PROBLEMS[reason]);
-      giveUpSeat();
+      // A full or busy room can have space later, so stay on the page to try again.
+      if (reason === 'full' || reason === 'started') giveUpSeat();
+      else leave();
     },
-    [giveUpSeat],
+    [giveUpSeat, leave],
   );
 
   if (code && seat?.code === code) {
-    return <Room key={code} code={code} onRefused={onRefused} onLeave={giveUpSeat} />;
+    return <Room key={code} code={code} onRefused={onRefused} onLeave={leave} />;
   }
   return (
     <FriendsScreen

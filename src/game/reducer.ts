@@ -34,7 +34,7 @@ import { legalCards, NO_SUIT } from './trick';
 
 export type Tab = Suit | 'special';
 
-export type Panel =
+type Panel =
   | { type: 'scores' }
   | { type: 'entry'; entry: RoundScore; isNew: boolean; returnToGame: boolean }
   | { type: 'newGame'; players: number };
@@ -117,7 +117,7 @@ function toggleCard(state: AppState, card: Card): AppState {
     return { ...state, note };
   }
   if (game.hand.length >= game.round) {
-    return { ...state, note: 'Hand is full. Tap a card to remove it.' };
+    return { ...state, note: 'Your hand is full. Tap a card to remove it.' };
   }
   return { ...state, game: withHand(game, [...game.hand, card]) };
 }
@@ -180,7 +180,7 @@ function playCard(state: AppState, card: Card): AppState {
     if (suit !== NO_SUIT && before.voids[before.turn].has(suit)) {
       const name = playerName(game, before.turn);
       const colour = SUIT_NAMES[SUITS[suit]].toLowerCase();
-      note = `${name} did not follow ${colour} earlier. Wrong tap? Press Undo.`;
+      note = `${name} had no ${colour} earlier. Wrong card? Tap Undo.`;
     }
   }
 
@@ -437,8 +437,7 @@ export function reducer(state: AppState, action: Action): AppState {
   if (panelState) return panelState;
 
   if (game.step === 'players' && leavesNames(action) && hasSameNames(game)) {
-    const note =
-      'Two people have the same name. Please change one, so you can tell them apart.';
+    const note = 'Each player needs a different name.';
     return { ...state, note };
   }
 

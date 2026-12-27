@@ -9,7 +9,7 @@ export const CODE_LENGTH = 5;
 // Without I, L and O, which are easy to mix up when someone reads the code aloud.
 export const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 
-export interface PlayerView {
+interface PlayerView {
   id: string;
   name: string;
   isHost: boolean;
@@ -31,7 +31,7 @@ export interface PlayedCard {
   index: number;
 }
 
-export interface MatchPlayer {
+interface MatchPlayer {
   name: string;
   status: 'here' | 'away' | 'left';
 }

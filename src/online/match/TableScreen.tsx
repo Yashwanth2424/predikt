@@ -18,7 +18,7 @@ interface Props {
 }
 
 function Trump({ match: { trump, phase } }: { match: MatchView }) {
-  if (phase === 'trump') return <span>No trump yet</span>;
+  if (phase === 'trump') return <span>Trump open</span>;
   if (!trump) return <span>No trump</span>;
   return (
     <span>
@@ -100,7 +100,7 @@ function Predict({ match, onMove }: Pick<Props, 'match' | 'onMove'>) {
         disabled={tricks === forbidden}
         onClick={() => onMove({ type: 'predict', tricks })}
       >
-        Say {tricks}
+        Predict {tricks}
       </button>
     </div>
   );
@@ -142,8 +142,8 @@ export function TableScreen({ match, endsAt, onMove }: Props) {
       >
         <TableCentre match={match} />
       </Table>
-      <h1 className={isMyTurn ? 'question my-turn' : 'question'} role="status">
-        {phase === 'result' ? '' : statusText(match)}
+      <h1 className={isMyTurn ? 'question my-turn' : 'question'}>
+        <span role="status">{statusText(match)}</span>
       </h1>
       {hasClock ? (
         <Clock key={endsAt} endsAt={endsAt} total={match.turnTime} />

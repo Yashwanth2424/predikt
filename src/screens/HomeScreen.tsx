@@ -7,7 +7,11 @@ export function HomeScreen() {
     <div className="app">
       <TopBar />
       <main className="home">
-        <h1 tabIndex={-1}>What do you want to do?</h1>
+        <h1 tabIndex={-1}>
+          Call your tricks.
+          <br />
+          Win the table.
+        </h1>
         <button
           type="button"
           className="choice featured"
@@ -15,11 +19,11 @@ export function HomeScreen() {
         >
           <FannedCards cards={['r13', 'W', 'b12', 'J', 'g11']} />
           <strong>Play with friends</strong>
-          <span>Everyone plays on their own phone. For 3 to 6 players.</span>
+          <span>3–6 players · No sign-up</span>
         </button>
         <button type="button" className="choice" onClick={() => goTo({ page: 'helper' })}>
           <strong>Trick helper</strong>
-          <span>For a game with real cards: suggestions and a score sheet.</span>
+          <span>Tips and scores for real-card games</span>
         </button>
       </main>
     </div>

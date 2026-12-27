@@ -4,16 +4,15 @@ const WAIT = 450;
 const COUNT = 900;
 const SLIDE = 650;
 
+// Remembered so that closing and opening the result doesn't count everything again.
 let lastShown: number[] | null = null;
 
 const isSame = (a: number[], b: number[]) => a.join() === b.join();
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
-function firstScores(target: number[], before?: number[]) {
+function firstScores(target: number[], before: number[]) {
   const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (isCalm || (lastShown && isSame(lastShown, target))) return target;
-  const start = before ?? lastShown;
-  return start?.length === target.length ? start : target;
+  return isCalm || (lastShown && isSame(lastShown, target)) ? target : before;
 }
 
 const rowsOf = (list: HTMLElement | null) => [
@@ -23,7 +22,7 @@ const rowsOf = (list: HTMLElement | null) => [
 // Counts the scores up to their new value, then slides the rows into the new order.
 export function useScoreChange<T extends HTMLElement>(
   target: number[],
-  before?: number[],
+  before: number[],
 ) {
   const [start] = useState(() => firstScores(target, before));
   const hasChange = !isSame(start, target);

@@ -24,12 +24,10 @@ function OthersPrediction({ player }: { player: number }) {
   return (
     <Screen
       back={{ label: 'Back', onClick: () => dispatch({ type: 'back' }) }}
-      next={{ label: `Tap what ${name} says` }}
+      next={{ label: 'Select a number' }}
     >
-      <Heading title={`What does ${name} say?`}>
-        {forbidden === null
-          ? `Tap how many tricks ${name} wants to win.`
-          : `${name} predicts last and can't say ${forbidden}.`}
+      <Heading title={`${name}'s prediction`}>
+        {forbidden === null ? 'How many tricks?' : `Last to predict · Not ${forbidden}`}
       </Heading>
       <Table
         names={allNames(game)}
@@ -51,7 +49,7 @@ function OthersPrediction({ player }: { player: number }) {
             key={tricks}
             type="button"
             disabled={tricks === forbidden}
-            aria-label={`${name} says ${tricks}`}
+            aria-label={`${name} predicts ${tricks}`}
             onClick={() => dispatch({ type: 'predict', tricks })}
           >
             {tricks}
@@ -71,24 +69,24 @@ function MyPrediction() {
 
   const explain = () => {
     if (tricks !== null && tricks === forbidden) {
-      return `You can't say ${tricks}, because the predictions would add up to ${game.round}.`;
+      return `Not allowed: predictions can't add up to ${game.round}`;
     }
-    if (!advice) return 'Trying out many possible deals…';
-    if (tricks !== advice.pick) return `The app suggests ${advice.pick}.`;
+    if (!advice) return 'Calculating…';
+    if (tricks !== advice.pick) return `Suggested: ${advice.pick}`;
     const chance = Math.round(advice.exactChance * 100);
-    return `Best choice: about ${chance}% chance to get it exactly right.`;
+    return `Suggested · ${chance}% chance to hit it exactly`;
   };
 
   return (
     <Screen
       back={{ label: 'Back', onClick: () => dispatch({ type: 'back' }) }}
       next={{
-        label: tricks === null ? 'Thinking…' : `Say ${tricks}`,
+        label: tricks === null ? 'Thinking…' : `Predict ${tricks}`,
         onClick: () => tricks !== null && dispatch({ type: 'predict', tricks }),
         disabled: tricks === null || tricks === forbidden,
       }}
     >
-      <Heading title="How many tricks will you win?">{dealerText(game)}</Heading>
+      <Heading title="Predict your tricks">{dealerText(game)}</Heading>
       <div className="said-so-far">
         {turnOrder(game)
           .filter((p) => p !== 0)

@@ -1,4 +1,3 @@
-import { plural } from '../game/game';
 import {
   explainPoints,
   plainScore,
@@ -30,20 +29,20 @@ export function RoundResult({ names, scores, round }: Props) {
   const gained = said.map((prediction, p) => points(prediction, won[p]));
   return (
     <>
-      <Heading title={gained[0] > 0 ? 'Exactly right!' : 'Round finished'}>
-        You said {said[0]} and won {plural(won[0], 'trick')}.
+      <Heading title={gained[0] > 0 ? 'Perfect prediction!' : `Round ${round} over`}>
+        You predicted {said[0]} and won {won[0]}
       </Heading>
       <div className="points">
         <span className="visually-hidden">{signed(gained[0])}</span>
         <span aria-hidden="true">{signed(Math.round(gained[0] * progress))}</span>
-        <small>points for you this round</small>
+        <small>points this round</small>
         <small>{explainPoints(said[0], won[0])}</small>
       </div>
       <table className="results">
         <thead>
           <tr>
             <th>Player</th>
-            <th>Said</th>
+            <th>Goal</th>
             <th>Won</th>
             <th>Points</th>
             <th>Total</th>

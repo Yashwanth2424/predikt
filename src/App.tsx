@@ -4,6 +4,7 @@ import { loadGame, saveGame } from './game/storage';
 import { Helper } from './Helper';
 import { applyLook } from './hooks/switchLook';
 import { AppContext } from './hooks/useApp';
+import { useAppUpdates } from './hooks/useAppUpdates';
 import { useRoute } from './hooks/useRoute';
 import { Online } from './online/Online';
 import { HomeScreen } from './screens/HomeScreen';
@@ -18,6 +19,10 @@ const startState = (): AppState => ({
 
 function CurrentPage() {
   const route = useRoute();
+  useAppUpdates(route.page === 'home');
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [route.page]);
   if (route.page === 'helper') return <Helper />;
   if (route.page === 'home') return <HomeScreen />;
   return <Online code={route.page === 'room' ? route.code : undefined} />;

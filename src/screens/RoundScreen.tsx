@@ -11,8 +11,8 @@ export function RoundScreen() {
     >
       <Heading title="Which round is it?">
         {game.scores.length
-          ? 'Rounds with a tick are already on the score sheet.'
-          : 'The round number is also how many cards you get.'}
+          ? '✓ Already on the score sheet'
+          : 'One more card in every round'}
       </Heading>
       <div className="numbers">
         {range(roundsFor(game.players)).map((i) => (
@@ -33,7 +33,7 @@ export function RoundScreen() {
         className="link centred"
         onClick={() => dispatch({ type: 'enterScore', returnToGame: true })}
       >
-        Skip the cards, just enter the scores
+        Enter scores only
       </button>
     </Screen>
   );

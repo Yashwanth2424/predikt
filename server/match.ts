@@ -14,6 +14,7 @@ import { legalCards, newTrick, NO_SUIT, playInto, power } from '../src/game/tric
 import type { MatchView, Move, Phase, PlayedCard } from '../src/online/protocol';
 
 export const TURN_TIME = 45_000;
+const IDLE_TIME = 15_000;
 const AWAY_TIME = 8_000;
 const LEFT_TIME = 1_500;
 const TRICK_TIME = 2_600;
@@ -22,6 +23,7 @@ const RESULT_TIME = 40_000;
 export interface Seat {
   id: string;
   name: string;
+  isIdle?: boolean;
 }
 
 export interface Match {
@@ -178,22 +180,43 @@ function nextRound(match: Match, random: Random): Match {
   return deal(next, random);
 }
 
+const withIdle = (match: Match, seat: number, isIdle: boolean): Match =>
+  Boolean(match.seats[seat].isIdle) === isIdle
+    ? match
+    : { ...match, seats: match.seats.with(seat, { ...match.seats[seat], isIdle }) };
+
+const isPresent = ({ online, members }: Presence, { id }: Seat) =>
+  members.has(id) && online.has(id);
+
+// Moves on once everyone who is still here is ready. Also needed when someone drops out.
+export function continueIfReady(
+  match: Match,
+  presence: Presence,
+  random: Random = secureRandom,
+): Match {
+  if (match.phase !== 'result' || !match.ready.includes(true)) return match;
+  const isWaiting = match.seats.some((s, p) => !match.ready[p] && isPresent(presence, s));
+  return isWaiting ? match : nextRound(match, random);
+}
+
 export function move(
   match: Match,
   seat: number,
   action: Move,
-  { online, members }: Presence,
+  presence: Presence,
   random: Random = secureRandom,
 ): Match | null {
   if (action.type === 'ready') {
     if (match.phase !== 'result') return null;
     const ready = match.ready.with(seat, true);
-    const isWaiting = match.seats.some(
-      ({ id }, p) => !ready[p] && members.has(id) && online.has(id),
-    );
-    return isWaiting ? { ...match, ready } : nextRound(match, random);
+    return continueIfReady({ ...match, ready }, presence, random);
   }
   if (seat !== match.turn) return null;
+  const next = takeTurn(match, action);
+  return next && withIdle(next, seat, false);
+}
+
+function takeTurn(match: Match, action: Exclude<Move, { type: 'ready' }>): Match | null {
   switch (action.type) {
     case 'chooseTrump':
       if (match.phase !== 'trump') return null;
@@ -238,20 +261,28 @@ export function timeUp(match: Match, random: Random = secureRandom): Match {
   if (match.phase === 'trick') return finishTrick(match);
   if (match.phase === 'result') return nextRound(match, random);
   if (match.phase === 'over') return match;
-  return automaticMove(match) ?? match;
+  const next = automaticMove(match) ?? match;
+  return withIdle(next, match.turn, true);
 }
 
 function timeFor(match: Match, { online, members }: Presence) {
   if (match.phase === 'over') return null;
   if (match.phase === 'trick') return TRICK_TIME;
   if (match.phase === 'result') return RESULT_TIME;
-  const { id } = match.seats[match.turn];
+  const { id, isIdle } = match.seats[match.turn];
   if (!members.has(id)) return LEFT_TIME;
-  return online.has(id) ? TURN_TIME : AWAY_TIME;
+  if (!online.has(id)) return AWAY_TIME;
+  return isIdle ? IDLE_TIME : TURN_TIME;
 }
 
 export const isWaitingForMove = ({ phase }: Match) =>
   phase === 'trump' || phase === 'predict' || phase === 'play';
+
+// A returning player gets some time to look, but reloading doesn't restart the full turn.
+export const withTimeToLook = (match: Match, now: number): Match => ({
+  ...match,
+  deadline: Math.max(match.deadline ?? 0, now + IDLE_TIME),
+});
 
 export function withDeadline(match: Match, presence: Presence, now: number): Match {
   const time = timeFor(match, presence);

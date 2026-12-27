@@ -5,7 +5,14 @@ import { Screen } from '../components/Layout';
 import { PlayingCard } from '../components/PlayingCard';
 import { Table } from '../components/Table';
 import { isSureWin, type Advice } from '../game/advisor';
-import { cardName, fromCode, sortCards, SUIT_NAMES, toCode } from '../game/cards';
+import {
+  cardName,
+  fromCode,
+  isSpecial,
+  sortCards,
+  SUIT_NAMES,
+  toCode,
+} from '../game/cards';
 import {
   allNames,
   dealerOf,
@@ -22,35 +29,25 @@ import { useApp } from '../hooks/useApp';
 import { useLastTrick } from '../hooks/useLastTrick';
 
 function explain(state: RoundState, advice: Advice) {
-  if (state.hand.length === 1) return 'It is your last card.';
-  if (legalCards(state.hand, state.trick).length === 1) {
-    return 'It is the only card you can play.';
-  }
+  if (state.hand.length === 1) return 'Your last card';
+  if (legalCards(state.hand, state.trick).length === 1) return 'Your only legal card';
   const need = (state.target ?? 0) - state.wins[0];
   const chance = Math.round(advice.winChance * 100);
 
   if (need > 0) {
-    if (isSureWin(state, advice.pick)) {
-      return `It wins this trick for sure. You need ${need} more.`;
-    }
-    if (chance >= 50) {
-      return `It wins this trick about ${chance}% of the time. You need ${need} more.`;
-    }
-    if (advice.winChance === 0) {
-      return "This card won't win the trick, but it saves your better cards.";
-    }
-    if (chance < 5) return 'You will probably lose this one, so save your better cards.';
-    return `It wins only about ${chance}% of the time, but it keeps your better cards for later.`;
+    if (isSureWin(state, advice.pick)) return `Sure win · ${need} more needed`;
+    if (chance >= 50) return `${chance}% to win this trick · ${need} more needed`;
+    return `${chance}% to win this trick · Saves better cards`;
   }
-  const reason = need === 0 ? 'You have all your tricks' : 'You are over your number';
-  return chance < 5
-    ? `${reason}, so lose this one safely.`
-    : `${reason}, so try to lose. It still wins about ${chance}% of the time.`;
+  const reason = need === 0 ? 'Goal reached' : 'Over your goal';
+  return `${reason} · ${chance}% to win this trick`;
 }
 
 function winnerText(game: Game, { table, lastWinner }: RoundState) {
   if (table.length || !lastWinner) return '';
-  return `${playerName(game, lastWinner.player)} won with ${cardName(lastWinner.card)}.`;
+  const { player, card } = lastWinner;
+  const name = player === 0 ? 'You win' : `${playerName(game, player)} wins`;
+  return `${name} with ${isSpecial(card) ? 'a ' : ''}${cardName(card)}`;
 }
 
 function MyTurn({ state, advice }: { state: RoundState; advice: Advice | null }) {
@@ -73,14 +70,15 @@ function MyTurn({ state, advice }: { state: RoundState; advice: Advice | null })
             <PlayingCard card={fromCode(advice.pick)} text="name" />
             <p>
               <b>Play {cardName(fromCode(advice.pick))}</b>
-              {explain(state, advice)} Chance to finish on {predictionOf(game, 0)}:{' '}
-              {Math.round(advice.exactChance * 100)}%.
+              {explain(state, advice)}
+              <br />
+              {Math.round(advice.exactChance * 100)}% to finish on {predictionOf(game, 0)}
             </p>
           </>
         ) : (
           <p>
             <b>Your turn</b>
-            Finding your best card…
+            Calculating…
           </p>
         )}
       </div>
@@ -113,7 +111,7 @@ function OthersTurn({ state }: { state: RoundState }) {
   return (
     <>
       <h1 className="question" tabIndex={-1}>
-        What did {playerName(game, state.turn)} play?
+        {playerName(game, state.turn)}'s card
       </h1>
       <p className={note ? 'warning' : undefined} role="status">
         {note || winnerText(game, state)}
@@ -143,7 +141,7 @@ export function PlayScreen({ isEnding = false, onShowResult }: Props) {
   const trump = trumpOf(game);
 
   const nextLabel = () => {
-    if (!isMyTurn) return 'Tap the card they played';
+    if (!isMyTurn) return 'Select a card';
     return advice ? `Play ${cardName(fromCode(advice.pick))}` : 'Thinking…';
   };
 
@@ -153,7 +151,7 @@ export function PlayScreen({ isEnding = false, onShowResult }: Props) {
       back={{ label: 'Undo', onClick: () => dispatch({ type: 'undo' }) }}
       next={
         isEnding
-          ? { label: 'Show the points', onClick: onShowResult }
+          ? { label: 'Show points', onClick: onShowResult }
           : {
               label: nextLabel(),
               onClick: () =>

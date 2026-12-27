@@ -22,7 +22,7 @@ export function PlayersScreen() {
       back={{ label: 'Home', onClick: () => goTo({ page: 'home' }) }}
       next={{ label: 'Next', onClick: () => dispatch({ type: 'next' }) }}
     >
-      <Heading title="Who is playing?">How many people, with you?</Heading>
+      <Heading title="Who's playing?">Number of players, including you</Heading>
       <div className="player-counts">
         {PLAYER_COUNTS.map((players) => (
           <button
@@ -36,15 +36,15 @@ export function PlayersScreen() {
           </button>
         ))}
       </div>
-      <p>Type their names. Start with the person on your left and go around the table.</p>
+      <p>Names, clockwise from your left</p>
       <div className="names">
         {range(game.players - 1).map((i) => (
           <label key={i}>
-            <span>{i + 1}</span>
+            <span>{i + 2}</span>
             <input
               value={game.names[i]}
-              placeholder={i === 0 ? 'Person on your left' : 'Next person'}
-              aria-label={`Name of person ${i + 1}`}
+              placeholder={`Player ${i + 2}`}
+              aria-label={`Name of player ${i + 2}`}
               maxLength={14}
               autoComplete="off"
               autoCapitalize="words"

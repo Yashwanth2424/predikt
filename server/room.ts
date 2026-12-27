@@ -9,7 +9,7 @@ import {
 } from '../src/online/protocol';
 import { matchFor, type Match, type Presence } from './match';
 
-export interface Player {
+interface Player {
   id: string;
   name: string;
   key: string;
@@ -36,15 +36,20 @@ export const newCode = () =>
     .map((number) => CODE_LETTERS[number % CODE_LETTERS.length])
     .join('');
 
+// Counts whole characters, so an emoji is never cut in half.
+const shorten = (text: string, length: number) =>
+  [...text].slice(0, length).join('').trim();
+
 function freeName(players: Player[], wanted: string) {
   const name =
-    wanted.replace(/\s+/g, ' ').trim().slice(0, NAME_LENGTH) ||
+    shorten(wanted.replace(/\s+/g, ' ').trim(), NAME_LENGTH) ||
     `Player ${players.length + 1}`;
-  const isTaken = (text: string) =>
-    players.some((p) => p.name.toLowerCase() === text.toLowerCase());
+  // Everyone sees themselves as "You", so nobody else can have that name.
+  const taken = new Set(['you', ...players.map((p) => p.name.toLowerCase())]);
+  const isTaken = (text: string) => taken.has(text.toLowerCase());
   let result = name;
   for (let n = 2; isTaken(result); n++) {
-    result = `${name.slice(0, NAME_LENGTH - 2).trim()} ${n}`;
+    result = `${shorten(name, NAME_LENGTH - 2)} ${n}`;
   }
   return result;
 }
@@ -53,7 +58,7 @@ function freeName(players: Player[], wanted: string) {
 export function join(room: Room, name: string, key: string): JoinResult {
   const known = room.players.find((p) => p.key === key);
   if (known) return { room, player: known };
-  if (room.match) return { refused: 'started' };
+  if (room.match && room.match.phase !== 'over') return { refused: 'started' };
   if (room.players.length >= MAX_PLAYERS) return { refused: 'full' };
   const player = { id: crypto.randomUUID(), name: freeName(room.players, name), key };
   return { room: { ...room, players: [...room.players, player] }, player };

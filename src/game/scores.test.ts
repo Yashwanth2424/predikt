@@ -16,8 +16,8 @@ it('takes 10 points for every trick off', () => {
 
 it('explains how the points come together', () => {
   expect(explainPoints(2, 2)).toContain('2 × 10');
-  expect(explainPoints(3, 4)).toMatch(/^1 trick away/);
-  expect(explainPoints(5, 1)).toMatch(/^4 tricks away/);
+  expect(explainPoints(3, 4)).toMatch(/^1 trick off/);
+  expect(explainPoints(5, 1)).toMatch(/^4 tricks off/);
 });
 
 it('adds up the points of all rounds', () => {
@@ -29,8 +29,8 @@ it('adds up the points of all rounds', () => {
 });
 
 it('finds rounds that cannot be right', () => {
-  expect(scoreProblem({ round: 3, said: [1, 1, 0], won: [1, 1, 0] })).toContain(
-    'add up to 3',
+  expect(scoreProblem({ round: 3, said: [1, 1, 0], won: [1, 1, 0] })).toBe(
+    'Tricks won: 2 of 3',
   );
   expect(scoreProblem({ round: 3, said: [1, 1, 1], won: [1, 1, 1] })).toContain(
     "can't add up",

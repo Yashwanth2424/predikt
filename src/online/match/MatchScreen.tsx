@@ -3,11 +3,12 @@ import { Heading, Screen } from '../../components/Layout';
 import { Ranking } from '../../components/Ranking';
 import { RoundResult } from '../../components/RoundResult';
 import { TopBar } from '../../components/TopBar';
+import { plural } from '../../game/game';
 import { totals, winnerTitle } from '../../game/scores';
 import { animateTable, COLLECT_TIME } from '../../hooks/cardMotion';
 import { useScreenAwake } from '../../hooks/useScreenAwake';
 import { Confirm } from '../Confirm';
-import type { ClientMessage, MatchView } from '../protocol';
+import { MIN_PLAYERS, type ClientMessage, type MatchView } from '../protocol';
 import { TableScreen } from './TableScreen';
 import { namesOf } from './texts';
 
@@ -15,6 +16,7 @@ interface Props {
   match: MatchView;
   endsAt: number | null;
   isHost: boolean;
+  canStart: boolean;
   isConnected: boolean;
   send: (message: ClientMessage) => void;
   onLeave: () => void;
@@ -31,39 +33,43 @@ function useShowsResult({ phase }: MatchView) {
   return isShown && isDone;
 }
 
-function useTurnSignal({ phase, turn }: MatchView) {
-  const isMyTurn =
-    turn === 0 && (phase === 'play' || phase === 'predict' || phase === 'trump');
-  useEffect(() => {
-    if (isMyTurn) navigator.vibrate?.(60);
-  }, [isMyTurn]);
-}
+const isMyMove = ({ phase, turn }: MatchView) =>
+  turn === 0 && (phase === 'play' || phase === 'predict' || phase === 'trump');
 
 function readyLabel({ ready, players, round, rounds }: MatchView) {
-  if (!ready[0]) return round === rounds ? 'See the winner' : 'Next round';
+  if (!ready[0]) return round === rounds ? 'Final scores' : 'Next round';
   const waiting = players.filter((p, i) => !ready[i] && p.status === 'here');
   return waiting.length === 1
-    ? `Waiting for ${waiting[0].name}…`
-    : `Waiting for ${waiting.length} players…`;
+    ? `Waiting for ${waiting[0].name}`
+    : `Waiting for ${plural(waiting.length, 'player')}`;
 }
 
 export function MatchScreen({
   match,
   endsAt,
   isHost,
+  canStart,
   isConnected,
   send,
   onLeave,
 }: Props) {
-  const [showsScores, setShowsScores] = useState(false);
+  const [scoresFor, setScoresFor] = useState<number | null>(null);
   const [question, setQuestion] = useState<'leave' | 'end' | null>(null);
+  // Closes by itself when a round ends.
+  const showsScores = scoresFor === match.scores.length;
   const showsResult = useShowsResult(match);
   const names = namesOf(match);
   const scores = totals(match.scores, names.length);
   const isOver = match.phase === 'over';
+  const isMyTurn = isMyMove(match);
 
   useLayoutEffect(() => animateTable(), [match]);
-  useTurnSignal(match);
+  useEffect(() => {
+    if (isMyTurn) navigator.vibrate?.(60);
+  }, [isMyTurn]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [showsResult, showsScores]);
   useScreenAwake(!isOver);
 
   const page = () => {
@@ -73,16 +79,20 @@ export function MatchScreen({
           back={{ label: 'Leave', onClick: () => setQuestion('leave') }}
           next={
             !isOver
-              ? { label: 'Back to the table', onClick: () => setShowsScores(false) }
+              ? {
+                  label: isMyTurn ? 'Your turn' : 'Back to game',
+                  onClick: () => setScoresFor(null),
+                }
               : isHost
-                ? { label: 'Play again', onClick: () => send({ type: 'start' }) }
-                : { label: 'Waiting for the host…' }
+                ? {
+                    label: canStart ? 'Play again' : `${MIN_PLAYERS} players needed`,
+                    onClick: canStart ? () => send({ type: 'start' }) : undefined,
+                  }
+                : { label: 'Waiting for host' }
           }
         >
           <Heading title={isOver ? winnerTitle(names, scores) : 'Scores'}>
-            {isOver
-              ? `All ${match.rounds} rounds are finished.`
-              : `${match.scores.length} of ${match.rounds} rounds played.`}
+            {isOver ? 'Final scores' : `After ${plural(match.scores.length, 'round')}`}
           </Heading>
           <Ranking
             names={names}
@@ -96,7 +106,7 @@ export function MatchScreen({
               className="link centred"
               onClick={() => (isOver ? send({ type: 'endGame' }) : setQuestion('end'))}
             >
-              {isOver ? 'Back to the room' : 'End the game for everyone'}
+              {isOver ? 'Back to room' : 'End game for everyone'}
             </button>
           )}
         </Screen>
@@ -122,9 +132,7 @@ export function MatchScreen({
       <TopBar
         start={
           <p className="round-title" role="status">
-            {isConnected
-              ? `Round ${match.round} of ${match.rounds}`
-              : 'Connecting again…'}
+            {isConnected ? `Round ${match.round} of ${match.rounds}` : 'Reconnecting…'}
           </p>
         }
       >
@@ -132,7 +140,7 @@ export function MatchScreen({
           <button
             type="button"
             className="small-button"
-            onClick={() => setShowsScores(!showsScores)}
+            onClick={() => setScoresFor(showsScores ? null : match.scores.length)}
           >
             {showsScores ? 'Close' : 'Scores'}
           </button>
@@ -141,18 +149,18 @@ export function MatchScreen({
       {page()}
       {question === 'leave' && (
         <Confirm
-          question={
-            isOver ? 'Leave the room?' : 'Leave the game? The app will play your cards.'
-          }
-          answer="Yes, leave"
+          question={isOver ? 'Leave the room?' : 'Leave the game?'}
+          detail={isOver ? undefined : 'Auto-play will finish your cards.'}
+          answer="Leave"
           onYes={onLeave}
           onNo={() => setQuestion(null)}
         />
       )}
       {question === 'end' && (
         <Confirm
-          question="End the game for everyone? The scores will be lost."
-          answer="Yes, end it"
+          question="End the game for everyone?"
+          detail="The scores will be lost."
+          answer="End game"
           onYes={() => send({ type: 'endGame' })}
           onNo={() => setQuestion(null)}
         />

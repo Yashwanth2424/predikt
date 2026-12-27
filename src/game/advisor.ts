@@ -50,7 +50,7 @@ function strength(card: number, trump: number, players: number) {
   return (PLAIN_STRENGTH[rank - 8] ?? 0.01) + (rank > 8 ? fewPlayers : 0);
 }
 
-export const estimateTricks = (hand: number[], trump: number, players: number) =>
+const estimateTricks = (hand: number[], trump: number, players: number) =>
   hand.reduce((total, card) => total + strength(card, trump, players), 0);
 
 function pickByValue(cards: number[], trump: number, highest: boolean) {
@@ -62,7 +62,7 @@ function pickByValue(cards: number[], trump: number, highest: boolean) {
 }
 
 // Simple player used inside the simulation.
-export function chooseCard(
+function chooseCard(
   hand: number[],
   need: number,
   trick: Trick,

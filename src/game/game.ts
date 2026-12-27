@@ -73,8 +73,7 @@ export function trumpOf(game: Game): Suit | null {
 export const isTrumpKnown = (game: Game) =>
   isLastRound(game) || game.turnedUp === 'J' || trumpOf(game) !== null;
 
-export const givenName = (game: Game, player: number) =>
-  (game.names[player - 1] ?? '').trim();
+const givenName = (game: Game, player: number) => (game.names[player - 1] ?? '').trim();
 
 export function playerName(game: Game, player: number) {
   if (player === 0) return 'You';
@@ -134,7 +133,7 @@ export function furthestStep(game: Game): Step {
   return game.played.length < game.round * game.players ? 'play' : 'result';
 }
 
-export interface TableCard {
+interface TableCard {
   player: number;
   card: Card;
   index: number;

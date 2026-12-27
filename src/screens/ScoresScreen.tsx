@@ -10,8 +10,8 @@ function ScoreSheet() {
   const { game, dispatch } = useApp();
   return (
     <>
-      <h2>Every round</h2>
-      <p className="sheet-hint">Won / predicted, then points. Tap a round to fix it.</p>
+      <h2>Rounds</h2>
+      <p className="sheet-hint">Won / predicted · Tap a round to edit</p>
       <div className="sheet" style={{ '--players': game.players } as CSSProperties}>
         <div>
           <span />
@@ -23,7 +23,7 @@ function ScoreSheet() {
           <button
             key={round}
             type="button"
-            aria-label={`Fix round ${round}`}
+            aria-label={`Edit round ${round}`}
             onClick={() => dispatch({ type: 'editScore', round })}
           >
             <strong>{round}</strong>
@@ -50,18 +50,15 @@ export function ScoresScreen() {
   const isOver = played === rounds;
 
   const progress = () => {
-    if (!played)
-      return 'No rounds yet. They appear here by themselves when you finish one.';
-    return isOver
-      ? `All ${rounds} rounds are finished.`
-      : `${played} of ${rounds} rounds played.`;
+    if (!played) return 'No rounds played yet';
+    return isOver ? 'Final scores' : `${played} of ${rounds} rounds`;
   };
 
   return (
     <Screen
       back={{ label: 'Close', onClick: () => dispatch({ type: 'closePanel' }) }}
       next={{
-        label: isOver ? 'New game' : 'Enter a round by hand',
+        label: isOver ? 'New game' : 'Add a round',
         onClick: () =>
           dispatch(
             isOver ? { type: 'askNewGame' } : { type: 'enterScore', returnToGame: false },
@@ -85,7 +82,7 @@ export function ScoresScreen() {
             className="link centred"
             onClick={() => dispatch({ type: 'askNewGame' })}
           >
-            Start a new game
+            New game
           </button>
         </>
       )}

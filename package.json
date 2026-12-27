@@ -16,7 +16,7 @@
     "deploy:server": "wrangler deploy -c server/wrangler.jsonc"
   },
   "dependencies": {
-    "@fontsource/grenze-gotisch": "^6.0.0",
+    "@fontsource/grenze-gotisch": "^6.0.1",
     "@fontsource/outfit": "^6.0.0",
     "@fontsource/rubik": "^6.0.0",
     "react": "^19.3.1",

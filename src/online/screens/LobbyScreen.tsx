@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CrownIcon } from '../../components/Icons';
 import { Screen } from '../../components/Layout';
 import { TopBar } from '../../components/TopBar';
+import { plural } from '../../game/game';
 import { linkTo } from '../../hooks/useRoute';
 import { Confirm } from '../Confirm';
 import { MAX_PLAYERS, MIN_PLAYERS, type RoomView } from '../protocol';
@@ -9,6 +10,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, type RoomView } from '../protocol';
 interface Props {
   room: RoomView;
   isHost: boolean;
+  canStart: boolean;
   isConnected: boolean;
   onStart: () => void;
   onLeave: () => void;
@@ -17,30 +19,30 @@ interface Props {
 
 async function invite(code: string) {
   const url = linkTo({ page: 'room', code });
-  const text = `Play cards with me! Room ${code}`;
+  const text = `Join my card game. Room code: ${code}`;
   if (navigator.share) {
     await navigator.share({ text, url }).catch(() => {});
     return '';
   }
   try {
     await navigator.clipboard.writeText(url);
-    return 'Link copied. Send it to your friends.';
+    return 'Invite link copied';
   } catch {
     return url;
   }
 }
 
-function progress(count: number, isHost: boolean) {
+function progress(count: number, host?: string) {
   const missing = MIN_PLAYERS - count;
-  if (missing > 0)
-    return `Waiting for ${missing} more ${missing === 1 ? 'player' : 'players'}.`;
-  if (count === MAX_PLAYERS) return 'The room is full.';
-  return isHost ? 'You can start, or wait for more friends.' : 'Waiting for the start.';
+  if (missing > 0) return `Waiting for ${plural(missing, 'more player')}`;
+  if (host) return `Waiting for ${host} to start`;
+  return count === MAX_PLAYERS ? 'Everyone is here' : 'Ready to start';
 }
 
 export function LobbyScreen({
   room,
   isHost,
+  canStart,
   isConnected,
   onStart,
   onLeave,
@@ -50,7 +52,6 @@ export function LobbyScreen({
   const [toRemove, setToRemove] = useState('');
   const { code, you, players } = room;
   const host = players.find((p) => p.isHost)?.name;
-  const canStart = isHost && isConnected && players.length >= MIN_PLAYERS;
   const leaving = players.find((p) => p.id === toRemove);
 
   return (
@@ -59,8 +60,8 @@ export function LobbyScreen({
       <Screen
         back={{ label: 'Leave', onClick: onLeave }}
         next={{
-          label: isHost ? 'Start the game' : `${host ?? 'The host'} starts the game`,
-          onClick: canStart ? onStart : undefined,
+          label: isHost ? 'Start game' : 'Waiting for host',
+          onClick: isHost && canStart && isConnected ? onStart : undefined,
         }}
       >
         <h1 tabIndex={-1} className="visually-hidden">
@@ -79,8 +80,8 @@ export function LobbyScreen({
         </div>
         <p className="room-status" role="status">
           {isConnected
-            ? message || progress(players.length, isHost)
-            : 'Connecting again…'}
+            ? message || progress(players.length, isHost ? undefined : host)
+            : 'Reconnecting…'}
         </p>
         <ol className="seats">
           {players.map((player, i) => (
@@ -91,7 +92,7 @@ export function LobbyScreen({
                 {player.id === you && ' (you)'}
               </span>
               {player.isHost && <CrownIcon label="Host" />}
-              {!player.isOnline && <small>away</small>}
+              {!player.isOnline && <small>Offline</small>}
               {isHost && player.id !== you && (
                 <button
                   type="button"
@@ -107,14 +108,14 @@ export function LobbyScreen({
           {players.length < MAX_PLAYERS && (
             <li className="free">
               <i />
-              <span>Free seat</span>
+              <span>Open seat</span>
             </li>
           )}
         </ol>
         {leaving && (
           <Confirm
-            question={`Remove ${leaving.name} from the room?`}
-            answer="Yes, remove"
+            question={`Remove ${leaving.name}?`}
+            answer="Remove"
             onNo={() => setToRemove('')}
             onYes={() => {
               onRemove(leaving.id);

@@ -7,11 +7,13 @@ import {
   type ServerMessage,
 } from '../src/online/protocol';
 import {
+  continueIfReady,
   isWaitingForMove,
   move,
   startMatch,
   timeUp,
   withDeadline,
+  withTimeToLook,
   type Match,
 } from './match';
 import {
@@ -153,11 +155,14 @@ export class GameRoom extends DurableObject<Env> {
   private async lost(socket: WebSocket) {
     const room = this.room;
     const online = this.online(socket);
-    if (room?.match && online.size && isWaitingForMove(room.match)) {
-      const match = withDeadline(room.match, presenceOf(room, online), Date.now());
-      if ((match.deadline ?? 0) < (room.match.deadline ?? 0)) {
+    if (room?.match && online.size) {
+      const presence = presenceOf(room, online);
+      const next = continueIfReady(room.match, presence);
+      const match = withDeadline(next, presence, Date.now());
+      const isSooner = (match.deadline ?? 0) < (room.match.deadline ?? 0);
+      if (next !== room.match || (isWaitingForMove(next) && isSooner)) {
         this.ctx.storage.kv.put('room', { ...room, match });
-        await this.ctx.storage.setAlarm(match.deadline!);
+        await this.ctx.storage.setAlarm(match.deadline ?? room.expiresAt);
       }
     }
     this.tellEveryone(socket);
@@ -176,9 +181,11 @@ export class GameRoom extends DurableObject<Env> {
     const next = { ...result.room, expiresAt: Date.now() + KEEP_FOR };
     const { match } = next;
     const isTheirTurn = match?.seats[match.turn].id === result.player.id;
-    // The clock stops while nobody is there, and a returning player gets time to look.
-    if (match && (wasEmpty || (isTheirTurn && isWaitingForMove(match)))) {
+    // The clock stops while nobody is there.
+    if (match && wasEmpty) {
       await this.updateMatch(next, match);
+    } else if (match && isTheirTurn && isWaitingForMove(match)) {
+      await this.update({ ...next, match: withTimeToLook(match, Date.now()) });
     } else {
       await this.update(next);
     }
@@ -192,13 +199,11 @@ export class GameRoom extends DurableObject<Env> {
       else socket.close(1000);
     }
     const next = withoutPlayer(room, id);
-    const { match } = next;
-    const wasTheirTurn = match && match.seats[match.turn].id === id;
-    if (match && wasTheirTurn && isWaitingForMove(match)) {
-      await this.updateMatch(next, match);
-    } else {
-      await this.update(next);
-    }
+    if (!next.match) return this.update(next);
+    const match = continueIfReady(next.match, presenceOf(next, this.online()));
+    const wasTheirTurn = match.seats[match.turn].id === id && isWaitingForMove(match);
+    if (match !== next.match || wasTheirTurn) await this.updateMatch(next, match);
+    else await this.update(next);
   }
 
   private refuse(socket: WebSocket, reason: RefusedReason) {
