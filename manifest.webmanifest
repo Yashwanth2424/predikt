@@ -1,6 +1,6 @@
 {
-  "name": "Trick helper",
-  "short_name": "Trick helper",
+  "name": "Predikt",
+  "short_name": "Predikt",
   "description": "Free online card game for 3 to 6 friends.",
   "start_url": "./",
   "display": "standalone",
