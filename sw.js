@@ -1,5 +1,5 @@
-const CACHE = 'predikt-281767a9bf77';
-const FILES = ["./","manifest.webmanifest","icon.svg","icon-180.png","assets/advisor.worker-Bpnj3i00.js","assets/grenze-gotisch-latin-700-normal-g6QHxihQ.woff2","assets/index-aXKdEhsx.js","assets/index-z3SntCe6.css","assets/outfit-latin-500-normal-B4qcjdHo.woff2","assets/outfit-latin-700-normal-BxWJ8wln.woff2","assets/outfit-latin-ext-500-normal-B-CuigKl.woff2","assets/outfit-latin-ext-700-normal-DYKB5uf_.woff2","assets/rubik-latin-500-normal-BsWOxDhp.woff2","assets/rubik-latin-700-normal-DOyuzJTX.woff2","assets/rubik-latin-ext-500-normal-D9dt2bqp.woff2","assets/rubik-latin-ext-700-normal-DZFVQNhy.woff2"];
+const CACHE = 'predikt-16b17de426a7';
+const FILES = ["./","manifest.webmanifest","icon.svg","icon-180.png","assets/advisor.worker-Bpnj3i00.js","assets/grenze-gotisch-latin-700-normal-g6QHxihQ.woff2","assets/index-B-hWpnce.js","assets/index-ChnVfhDQ.css","assets/outfit-latin-500-normal-B4qcjdHo.woff2","assets/outfit-latin-700-normal-BxWJ8wln.woff2","assets/outfit-latin-ext-500-normal-B-CuigKl.woff2","assets/outfit-latin-ext-700-normal-DYKB5uf_.woff2","assets/rubik-latin-500-normal-BsWOxDhp.woff2","assets/rubik-latin-700-normal-DOyuzJTX.woff2","assets/rubik-latin-ext-500-normal-D9dt2bqp.woff2","assets/rubik-latin-ext-700-normal-DZFVQNhy.woff2"];
 
 self.addEventListener('install', (event) => {
   const requests = FILES.map((file) => new Request(file, { cache: 'reload' }));
