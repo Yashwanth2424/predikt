@@ -1,7 +1,7 @@
 {
   "name": "Trick helper",
   "short_name": "Trick helper",
-  "description": "Track every card, get a suggested move and keep the score.",
+  "description": "Free online card game for 3 to 6 friends.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#1d3fc4",
