@@ -1,11 +1,27 @@
 import { DurableObject } from 'cloudflare:workers';
-import { isCode, type RefusedReason, type ServerMessage } from '../src/online/protocol';
+import {
+  isCode,
+  MIN_PLAYERS,
+  type Move,
+  type RefusedReason,
+  type ServerMessage,
+} from '../src/online/protocol';
+import {
+  isWaitingForMove,
+  move,
+  startMatch,
+  timeUp,
+  withDeadline,
+  type Match,
+} from './match';
 import {
   hostOf,
   join,
   newCode,
   newRoom,
+  presenceOf,
   readMessage,
+  seatOf,
   viewFor,
   withoutPlayer,
   type Room,
@@ -40,23 +56,37 @@ export class GameRoom extends DurableObject<Env> {
     return this.ctx.storage.kv.get<Room>('room');
   }
 
-  private save(room: Room) {
-    this.ctx.storage.kv.put('room', room);
-  }
-
   async create(code: string) {
     if (this.room) return false;
-    this.save(newRoom(code));
-    await this.ctx.storage.setAlarm(Date.now() + KEEP_FOR);
+    await this.update({ ...newRoom(code), expiresAt: Date.now() + KEEP_FOR });
     return true;
   }
 
+  private async update(room: Room) {
+    this.ctx.storage.kv.put('room', room);
+    const deadline = this.online().size ? room.match?.deadline : null;
+    await this.ctx.storage.setAlarm(Math.min(deadline ?? Infinity, room.expiresAt));
+    this.tellEveryone();
+  }
+
+  private updateMatch(room: Room, match: Match) {
+    const presence = presenceOf(room, this.online());
+    return this.update({ ...room, match: withDeadline(match, presence, Date.now()) });
+  }
+
   async alarm() {
-    if (this.ctx.getWebSockets().length) {
-      await this.ctx.storage.setAlarm(Date.now() + KEEP_FOR);
-    } else {
-      await this.ctx.storage.deleteAll();
+    const room = this.room;
+    if (!room) return;
+    const now = Date.now();
+    const isEmpty = this.online().size === 0;
+    if (now >= room.expiresAt) {
+      if (isEmpty) await this.ctx.storage.deleteAll();
+      else await this.update({ ...room, expiresAt: now + KEEP_FOR });
+      return;
     }
+    const { match } = room;
+    if (isEmpty || !match?.deadline || match.deadline > now) await this.update(room);
+    else await this.updateMatch(room, timeUp(match));
   }
 
   async fetch() {
@@ -78,19 +108,58 @@ export class GameRoom extends DurableObject<Env> {
     if (message.type === 'join') return this.join(socket, room, message);
     const playerId = playerIdOf(socket);
     if (!playerId) return;
+    const isHost = hostOf(room, this.online()) === playerId;
 
-    if (message.type === 'leave') {
-      this.removePlayer(room, playerId);
-    } else if (hostOf(room, this.online()) === playerId && message.id !== playerId) {
-      this.removePlayer(room, message.id, 'removed');
+    switch (message.type) {
+      case 'leave':
+        return this.removePlayer(room, playerId);
+      case 'remove':
+        if (!isHost || room.match || message.id === playerId) return;
+        return this.removePlayer(room, message.id, 'removed');
+      case 'start':
+        if (!isHost || room.players.length < MIN_PLAYERS) return;
+        if (room.match && room.match.phase !== 'over') return;
+        return this.updateMatch(
+          room,
+          startMatch(room.players.map(({ id, name }) => ({ id, name }))),
+        );
+      case 'endGame':
+        if (isHost) await this.update({ ...room, match: null });
+        return;
+      default:
+        return this.play(room, playerId, message);
     }
   }
 
+  private async play(room: Room, playerId: string, action: Move) {
+    const seat = seatOf(room, playerId);
+    if (!room.match || seat < 0) return;
+    const next = move(room.match, seat, action, presenceOf(room, this.online()));
+    if (!next) return;
+    // Being ready for the next round doesn't restart the clock for the others.
+    if (next.phase === 'result') await this.update({ ...room, match: next });
+    else await this.updateMatch(room, next);
+  }
+
   webSocketClose(socket: WebSocket) {
-    this.tellEveryone(socket);
+    return this.lost(socket);
   }
 
   webSocketError(socket: WebSocket) {
+    return this.lost(socket);
+  }
+
+  // Nobody has to wait the full time for a person who isn't there any more.
+  private async lost(socket: WebSocket) {
+    const room = this.room;
+    const online = this.online(socket);
+    if (room?.match && online.size && isWaitingForMove(room.match)) {
+      const match = withDeadline(room.match, presenceOf(room, online), Date.now());
+      if ((match.deadline ?? 0) < (room.match.deadline ?? 0)) {
+        this.ctx.storage.kv.put('room', { ...room, match });
+        await this.ctx.storage.setAlarm(match.deadline!);
+      }
+    }
     this.tellEveryone(socket);
   }
 
@@ -99,23 +168,37 @@ export class GameRoom extends DurableObject<Env> {
     room: Room,
     { name, key }: { name: string; key: string },
   ) {
+    const wasEmpty = this.online().size === 0;
     const result = join(room, name, key);
     if ('refused' in result) return this.refuse(socket, result.refused);
     socket.serializeAttachment(result.player.id);
-    this.save(result.room);
-    await this.ctx.storage.setAlarm(Date.now() + KEEP_FOR);
-    this.tellEveryone();
+
+    const next = { ...result.room, expiresAt: Date.now() + KEEP_FOR };
+    const { match } = next;
+    const isTheirTurn = match?.seats[match.turn].id === result.player.id;
+    // The clock stops while nobody is there, and a returning player gets time to look.
+    if (match && (wasEmpty || (isTheirTurn && isWaitingForMove(match)))) {
+      await this.updateMatch(next, match);
+    } else {
+      await this.update(next);
+    }
   }
 
-  private removePlayer(room: Room, id: string, reason?: RefusedReason) {
-    this.save(withoutPlayer(room, id));
+  private async removePlayer(room: Room, id: string, reason?: RefusedReason) {
     for (const socket of this.ctx.getWebSockets()) {
       if (playerIdOf(socket) !== id) continue;
       socket.serializeAttachment(null);
       if (reason) this.refuse(socket, reason);
       else socket.close(1000);
     }
-    this.tellEveryone();
+    const next = withoutPlayer(room, id);
+    const { match } = next;
+    const wasTheirTurn = match && match.seats[match.turn].id === id;
+    if (match && wasTheirTurn && isWaitingForMove(match)) {
+      await this.updateMatch(next, match);
+    } else {
+      await this.update(next);
+    }
   }
 
   private refuse(socket: WebSocket, reason: RefusedReason) {
@@ -138,7 +221,7 @@ export class GameRoom extends DurableObject<Env> {
     for (const socket of this.ctx.getWebSockets()) {
       const id = playerIdOf(socket);
       if (socket === leaving || !id) continue;
-      send(socket, { type: 'room', room: viewFor(room, id, online) });
+      send(socket, { type: 'room', room: viewFor(room, id, online, Date.now()) });
     }
   }
 }

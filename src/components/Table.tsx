@@ -1,6 +1,4 @@
 import type { ReactNode } from 'react';
-import { dealerOf, playerName, range } from '../game/game';
-import { useApp } from '../hooks/useApp';
 
 // Player 0 sits at the bottom, the others follow clockwise.
 export function seatAngle(player: number, players: number) {
@@ -8,6 +6,8 @@ export function seatAngle(player: number, players: number) {
 }
 
 interface Props {
+  names: string[];
+  dealer: number | null;
   current: number | null;
   winner?: number;
   slot: (player: number) => ReactNode;
@@ -15,14 +15,13 @@ interface Props {
   children: ReactNode;
 }
 
-export function Table({ current, winner, slot, tally, children }: Props) {
-  const { game } = useApp();
-  const { players } = game;
+export function Table({ names, dealer, current, winner, slot, tally, children }: Props) {
+  const players = names.length;
   const spread = players > 4 ? 37 : 38;
 
   return (
     <div className="table table-play">
-      {range(players).map((p) => {
+      {names.map((name, p) => {
         const angle = seatAngle(p, players);
         const count = tally?.(p);
         return (
@@ -34,10 +33,10 @@ export function Table({ current, winner, slot, tally, children }: Props) {
               top: `${50 + 33 * Math.sin(angle)}%`,
             }}
           >
-            {p === dealerOf(game) && <em>Dealer</em>}
+            {p === dealer && <em>Dealer</em>}
             {slot(p) ?? <i className="slot" />}
             <b>
-              <span>{playerName(game, p)}</span>
+              <span>{name}</span>
               {count && <u>{count}</u>}
             </b>
           </div>

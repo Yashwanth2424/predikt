@@ -3,11 +3,14 @@ import { CrownIcon } from '../../components/Icons';
 import { Screen } from '../../components/Layout';
 import { TopBar } from '../../components/TopBar';
 import { linkTo } from '../../hooks/useRoute';
+import { Confirm } from '../Confirm';
 import { MAX_PLAYERS, MIN_PLAYERS, type RoomView } from '../protocol';
 
 interface Props {
   room: RoomView;
+  isHost: boolean;
   isConnected: boolean;
+  onStart: () => void;
   onLeave: () => void;
   onRemove: (id: string) => void;
 }
@@ -27,20 +30,27 @@ async function invite(code: string) {
   }
 }
 
-function progress(count: number) {
+function progress(count: number, isHost: boolean) {
   const missing = MIN_PLAYERS - count;
   if (missing > 0)
     return `Waiting for ${missing} more ${missing === 1 ? 'player' : 'players'}.`;
-  return count < MAX_PLAYERS
-    ? 'You can start, or wait for more friends.'
-    : 'The room is full.';
+  if (count === MAX_PLAYERS) return 'The room is full.';
+  return isHost ? 'You can start, or wait for more friends.' : 'Waiting for the start.';
 }
 
-export function LobbyScreen({ room, isConnected, onLeave, onRemove }: Props) {
+export function LobbyScreen({
+  room,
+  isHost,
+  isConnected,
+  onStart,
+  onLeave,
+  onRemove,
+}: Props) {
   const [message, setMessage] = useState('');
   const [toRemove, setToRemove] = useState('');
   const { code, you, players } = room;
-  const isHost = players.some((p) => p.id === you && p.isHost);
+  const host = players.find((p) => p.isHost)?.name;
+  const canStart = isHost && isConnected && players.length >= MIN_PLAYERS;
   const leaving = players.find((p) => p.id === toRemove);
 
   return (
@@ -48,7 +58,10 @@ export function LobbyScreen({ room, isConnected, onLeave, onRemove }: Props) {
       <TopBar />
       <Screen
         back={{ label: 'Leave', onClick: onLeave }}
-        next={{ label: 'The game comes next' }}
+        next={{
+          label: isHost ? 'Start the game' : `${host ?? 'The host'} starts the game`,
+          onClick: canStart ? onStart : undefined,
+        }}
       >
         <h1 tabIndex={-1} className="visually-hidden">
           Room {code}
@@ -65,7 +78,9 @@ export function LobbyScreen({ room, isConnected, onLeave, onRemove }: Props) {
           </button>
         </div>
         <p className="room-status" role="status">
-          {isConnected ? message || progress(players.length) : 'Connecting again…'}
+          {isConnected
+            ? message || progress(players.length, isHost)
+            : 'Connecting again…'}
         </p>
         <ol className="seats">
           {players.map((player, i) => (
@@ -97,26 +112,15 @@ export function LobbyScreen({ room, isConnected, onLeave, onRemove }: Props) {
           )}
         </ol>
         {leaving && (
-          <div
-            className="confirm"
-            role="alertdialog"
-            aria-label={`Remove ${leaving.name}?`}
-          >
-            <p>Remove {leaving.name} from the room?</p>
-            <button type="button" onClick={() => setToRemove('')}>
-              No
-            </button>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => {
-                onRemove(leaving.id);
-                setToRemove('');
-              }}
-            >
-              Yes, remove
-            </button>
-          </div>
+          <Confirm
+            question={`Remove ${leaving.name} from the room?`}
+            answer="Yes, remove"
+            onNo={() => setToRemove('')}
+            onYes={() => {
+              onRemove(leaving.id);
+              setToRemove('');
+            }}
+          />
         )}
       </Screen>
     </div>

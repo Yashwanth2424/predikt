@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Heading, Screen } from '../components/Layout';
 import { TopBar } from '../components/TopBar';
 import { goTo } from '../hooks/useRoute';
+import { MatchScreen } from './match/MatchScreen';
 import type { RefusedReason } from './protocol';
 import { FriendsScreen } from './screens/FriendsScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
@@ -11,6 +12,7 @@ import { useRoom } from './useRoom';
 const PROBLEMS: Record<RefusedReason, string> = {
   missing: 'This room does not exist any more. Check the code or create a new room.',
   full: 'This room is already full.',
+  started: 'They are already playing. Ask them to let you in after this game.',
   removed: 'The host removed you from the room.',
 };
 
@@ -21,7 +23,7 @@ interface RoomProps {
 }
 
 function Room({ code, onRefused, onLeave }: RoomProps) {
-  const { room, isConnected, send } = useRoom(code, onRefused);
+  const { room, endsAt, isConnected, send } = useRoom(code, onRefused);
 
   const leave = () => {
     send({ type: 'leave' });
@@ -41,11 +43,26 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
       </div>
     );
   }
+  const isHost = room.players.some((p) => p.id === room.you && p.isHost);
+  if (room.match) {
+    return (
+      <MatchScreen
+        match={room.match}
+        endsAt={endsAt}
+        isHost={isHost}
+        isConnected={isConnected}
+        send={send}
+        onLeave={leave}
+      />
+    );
+  }
   return (
     <LobbyScreen
       room={room}
+      isHost={isHost}
       isConnected={isConnected}
       onLeave={leave}
+      onStart={() => send({ type: 'start' })}
       onRemove={(id) => send({ type: 'remove', id })}
     />
   );

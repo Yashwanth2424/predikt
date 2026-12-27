@@ -2,7 +2,7 @@
 
 A phone app for trick-taking card games with Wizards and Jesters. It has two sections:
 
-- **Play with friends** – online rooms where everyone uses their own phone (in progress)
+- **Play with friends** – an online game for 3 to 6 people, each on their own phone
 - **Trick helper** – used next to a real game with real cards. It tracks every card, suggests
   a prediction and a card to play, and keeps the score
 
@@ -20,11 +20,15 @@ A phone app for trick-taking card games with Wizards and Jesters. It has two sec
 - Works without internet after the first visit, and keeps the screen on during a round
 - Saves the game in the browser, without an account
 
-## How the rooms work
+## How the online game works
 
 Each room is a Cloudflare Durable Object that keeps the list of players and talks to their
 phones over WebSockets. A player's browser keeps a secret key for its seat, so they get the
 same seat back after losing internet. Rooms that nobody uses are deleted after 12 hours.
+
+The server is the referee. It shuffles with a secure random source, checks every move and
+only sends each player their own cards. A turn takes at most 45 seconds. After that, or when
+someone is away, the server plays an allowed card for them so the others can go on.
 
 ## How the suggestions work
 

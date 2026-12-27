@@ -53,7 +53,7 @@ it('makes the first player who is online the host', () => {
 
 it('never sends the secret keys', () => {
   const room = roomWith('Anna', 'Ravi');
-  const view = viewFor(room, room.players[1].id, new Set([room.players[1].id]));
+  const view = viewFor(room, room.players[1].id, new Set([room.players[1].id]), 0);
   expect(JSON.stringify(view)).not.toContain('secret-key');
   expect(view.players.map((p) => p.isOnline)).toEqual([false, true]);
 });

@@ -81,6 +81,9 @@ export function playerName(game: Game, player: number) {
   return givenName(game, player) || `Player ${player + 1}`;
 }
 
+export const allNames = (game: Game) =>
+  range(game.players).map((p) => playerName(game, p));
+
 export function hasSameNames(game: Game) {
   const names = range(game.players - 1)
     .map((i) => givenName(game, i + 1).toLowerCase())

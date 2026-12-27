@@ -1,16 +1,15 @@
-import { givenName } from '../game/game';
-import { useApp } from '../hooks/useApp';
 import { PersonIcon } from './Icons';
 
-export function Initial({ player }: { player: number }) {
-  const { game } = useApp();
-  if (player === 0) return <PersonIcon />;
-  const [first] = givenName(game, player);
-  return <>{first?.toUpperCase() ?? player + 1}</>;
+interface Props {
+  player: number;
+  name: string;
 }
 
-export const Avatar = ({ player }: { player: number }) => (
+export const Initial = ({ player, name }: Props) =>
+  player === 0 ? <PersonIcon /> : <>{[...name][0]?.toUpperCase()}</>;
+
+export const Avatar = ({ player, name }: Props) => (
   <i className={`avatar player-${player}`}>
-    <Initial player={player} />
+    <Initial player={player} name={name} />
   </i>
 );

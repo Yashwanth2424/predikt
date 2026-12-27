@@ -60,7 +60,7 @@ export function StarterScreen() {
             >
               {p === dealerOf(game) && <em>Dealer</em>}
               <b>
-                <Initial player={p} />
+                <Initial player={p} name={playerName(game, p)} />
               </b>
               <span>{playerName(game, p)}</span>
             </button>

@@ -1,3 +1,6 @@
+import type { Card, Suit } from '../game/cards';
+import type { RoundScore } from '../game/scores';
+
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 6;
 export const NAME_LENGTH = 14;
@@ -17,14 +20,60 @@ export interface RoomView {
   code: string;
   you: string;
   players: PlayerView[];
+  match: MatchView | null;
 }
 
-export type RefusedReason = 'missing' | 'full' | 'removed';
+export type Phase = 'trump' | 'predict' | 'play' | 'trick' | 'result' | 'over';
+
+export interface PlayedCard {
+  player: number;
+  card: Card;
+  index: number;
+}
+
+export interface MatchPlayer {
+  name: string;
+  status: 'here' | 'away' | 'left';
+}
+
+// Player 0 is always the person who receives this. Nobody receives another person's hand.
+export interface MatchView {
+  players: MatchPlayer[];
+  phase: Phase;
+  round: number;
+  rounds: number;
+  dealer: number;
+  turn: number;
+  hand: Card[];
+  playable: Card[];
+  turnedUp: Card | null;
+  trump: Suit | null;
+  predictions: (number | null)[];
+  forbidden: number | null;
+  table: PlayedCard[];
+  wins: number[];
+  winner: number | null;
+  ready: boolean[];
+  scores: RoundScore[];
+  timeLeft: number | null;
+  turnTime: number;
+}
+
+export type Move =
+  | { type: 'chooseTrump'; suit: Suit }
+  | { type: 'predict'; tricks: number }
+  | { type: 'play'; card: Card }
+  | { type: 'ready' };
+
+export type RefusedReason = 'missing' | 'full' | 'started' | 'removed';
 
 export type ClientMessage =
   | { type: 'join'; name: string; key: string }
   | { type: 'leave' }
-  | { type: 'remove'; id: string };
+  | { type: 'remove'; id: string }
+  | { type: 'start' }
+  | { type: 'endGame' }
+  | Move;
 
 export type ServerMessage =
   { type: 'room'; room: RoomView } | { type: 'refused'; reason: RefusedReason };

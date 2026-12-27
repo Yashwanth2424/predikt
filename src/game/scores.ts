@@ -41,3 +41,12 @@ export const plainScore = (value: number) => (value < 0 ? signed(value) : String
 
 export const rankPlayers = (scores: number[]) =>
   scores.map((_, p) => p).sort((a, b) => scores[b] - scores[a] || a - b);
+
+export function winnerTitle(names: string[], scores: number[]) {
+  const best = Math.max(...scores);
+  const leaders = names.filter((_, p) => scores[p] === best);
+  if (leaders.length > 1) {
+    return `${leaders.slice(0, -1).join(', ')} and ${leaders.at(-1)} share the win!`;
+  }
+  return scores[0] === best ? 'You win the game!' : `${leaders[0]} wins the game!`;
+}

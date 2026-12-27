@@ -4,6 +4,8 @@ import { Hand } from '../components/Hand';
 import { Heading, Screen } from '../components/Layout';
 import { Table } from '../components/Table';
 import {
+  allNames,
+  dealerOf,
   forbiddenPrediction,
   nextToPredict,
   playerName,
@@ -30,6 +32,8 @@ function OthersPrediction({ player }: { player: number }) {
           : `${name} predicts last and can't say ${forbidden}.`}
       </Heading>
       <Table
+        names={allNames(game)}
+        dealer={dealerOf(game)}
         current={player}
         slot={(p) => {
           const said = predictionOf(game, p);

@@ -7,6 +7,8 @@ import { Table } from '../components/Table';
 import { isSureWin, type Advice } from '../game/advisor';
 import { cardName, fromCode, sortCards, SUIT_NAMES, toCode } from '../game/cards';
 import {
+  allNames,
+  dealerOf,
   playerName,
   predictionOf,
   replay,
@@ -161,6 +163,8 @@ export function PlayScreen({ isEnding = false, onShowResult }: Props) {
       }
     >
       <Table
+        names={allNames(game)}
+        dealer={dealerOf(game)}
         current={isEnding || lastTrick ? null : state.turn}
         winner={winner}
         slot={(p) => {

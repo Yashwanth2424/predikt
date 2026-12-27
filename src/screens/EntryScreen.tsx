@@ -62,7 +62,7 @@ export function EntryScreen({ entry, isNew }: { entry: RoundScore; isNew: boolea
           const name = playerName(game, p);
           return (
             <div key={p} className="entry-row">
-              <Avatar player={p} />
+              <Avatar player={p} name={playerName(game, p)} />
               <span>{name}</span>
               <Counter
                 label={`${name} predicted`}

@@ -133,7 +133,7 @@ export function collectTrick() {
   slideToWinner([...movingCards()].filter((e) => !isInHand(idOf(e))).map(snapshot));
 }
 
-function flyIn(element: HTMLElement, from: Point) {
+function flyIn(element: HTMLElement, from: Point, delay = 0) {
   const to = centre(element);
   const { transform } = getComputedStyle(element);
   const end = transform === 'none' ? '' : transform;
@@ -145,7 +145,7 @@ function flyIn(element: HTMLElement, from: Point) {
       },
       { transform: `translate(0, 0) scale(1) ${end}`, zIndex: 9 },
     ],
-    { duration: TRAVEL, easing: EASING, fill: 'backwards' },
+    { duration: TRAVEL, delay, easing: EASING, fill: 'backwards' },
   );
 }
 
@@ -176,6 +176,20 @@ function slideOver(element: HTMLElement, old: Snapshot) {
   });
 }
 
+// A quick second tap can come while cards still move. Measure where they will rest.
+function cardsAtRest() {
+  const current = new Map([...movingCards()].map((element) => [idOf(element), element]));
+  current.forEach((element) =>
+    element.getAnimations().forEach((animation) => {
+      if (!(animation instanceof CSSAnimation)) animation.cancel();
+    }),
+  );
+  return current;
+}
+
+const goneFromTable = (current: Map<string, HTMLElement>) =>
+  [...before].filter(([id]) => !isInHand(id) && !current.has(id)).map(([, old]) => old);
+
 export function animateCards({
   goingBack,
   playing,
@@ -187,13 +201,7 @@ export function animateCards({
   const tapped = { x: origin.x, y: origin.y + window.scrollY };
   origin = null;
 
-  const current = new Map([...movingCards()].map((element) => [idOf(element), element]));
-  // A quick second tap can come while cards still move. Measure where they will rest.
-  current.forEach((element) =>
-    element.getAnimations().forEach((animation) => {
-      if (!(animation instanceof CSSAnimation)) animation.cancel();
-    }),
-  );
+  const current = cardsAtRest();
   const returned = new Map<Card, Point>();
   if (goingBack) {
     let delay = 0;
@@ -209,13 +217,7 @@ export function animateCards({
     });
   }
 
-  if (!goingBack) {
-    slideToWinner(
-      [...before]
-        .filter(([id]) => !isInHand(id) && !current.has(id))
-        .map(([, old]) => old),
-    );
-  }
+  if (!goingBack) slideToWinner(goneFromTable(current));
 
   current.forEach((element, id) => {
     const old = before.get(id);
@@ -228,4 +230,40 @@ export function animateCards({
     if (playing && isInHand(id) && !from) return;
     flyIn(element, from ?? tapped);
   });
+}
+
+const DEAL_DELAY = 60;
+
+// For online games: cards move because a message arrived, not because of a tap.
+export function rememberTable() {
+  before = new Map();
+  movingCards().forEach((element) => before.set(idOf(element), snapshot(element)));
+}
+
+export function animateTable() {
+  if (isCalm()) return;
+  const current = cardsAtRest();
+  slideToWinner(goneFromTable(current));
+
+  const played = [...before].filter(([id]) => isInHand(id) && !current.has(id));
+  let dealt = 0;
+  current.forEach((element, id) => {
+    const old = before.get(id);
+    if (old) {
+      slideOver(element, old);
+      return;
+    }
+    if (isInHand(id)) {
+      const table = document.querySelector('.table-centre');
+      if (table) flyIn(element, centre(table), dealt++ * DEAL_DELAY);
+      return;
+    }
+    const seat = element.closest('.seat');
+    const fromHand = played.find(([, { card }]) => card === element.dataset.card)?.[1];
+    const isMine = seat?.classList.contains('player-0');
+    const label = seat?.querySelector('b');
+    if (isMine && fromHand) flyIn(element, fromHand);
+    else if (label) flyIn(element, centre(label));
+  });
+  before = new Map();
 }

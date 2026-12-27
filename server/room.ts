@@ -1,3 +1,4 @@
+import { SUITS, type Card, type Suit } from '../src/game/cards';
 import {
   CODE_LENGTH,
   CODE_LETTERS,
@@ -6,6 +7,7 @@ import {
   type ClientMessage,
   type RoomView,
 } from '../src/online/protocol';
+import { matchFor, type Match, type Presence } from './match';
 
 export interface Player {
   id: string;
@@ -16,11 +18,18 @@ export interface Player {
 export interface Room {
   code: string;
   players: Player[];
+  match: Match | null;
+  expiresAt: number;
 }
 
-export type JoinResult = { room: Room; player: Player } | { refused: 'full' };
+export type JoinResult = { room: Room; player: Player } | { refused: 'full' | 'started' };
 
-export const newRoom = (code: string): Room => ({ code, players: [] });
+export const newRoom = (code: string): Room => ({
+  code,
+  players: [],
+  match: null,
+  expiresAt: 0,
+});
 
 export const newCode = () =>
   [...crypto.getRandomValues(new Uint32Array(CODE_LENGTH))]
@@ -44,6 +53,7 @@ function freeName(players: Player[], wanted: string) {
 export function join(room: Room, name: string, key: string): JoinResult {
   const known = room.players.find((p) => p.key === key);
   if (known) return { room, player: known };
+  if (room.match) return { refused: 'started' };
   if (room.players.length >= MAX_PLAYERS) return { refused: 'full' };
   const player = { id: crypto.randomUUID(), name: freeName(room.players, name), key };
   return { room: { ...room, players: [...room.players, player] }, player };
@@ -57,8 +67,22 @@ export const withoutPlayer = (room: Room, id: string): Room => ({
 export const hostOf = (room: Room, online: Set<string>) =>
   room.players.find((p) => online.has(p.id))?.id;
 
-export function viewFor(room: Room, you: string, online: Set<string>): RoomView {
+export const presenceOf = (room: Room, online: Set<string>): Presence => ({
+  online,
+  members: new Set(room.players.map((p) => p.id)),
+});
+
+export const seatOf = (room: Room, id: string) =>
+  room.match?.seats.findIndex((seat) => seat.id === id) ?? -1;
+
+export function viewFor(
+  room: Room,
+  you: string,
+  online: Set<string>,
+  now: number,
+): RoomView {
   const host = hostOf(room, online);
+  const seat = seatOf(room, you);
   return {
     code: room.code,
     you,
@@ -68,6 +92,10 @@ export function viewFor(room: Room, you: string, online: Set<string>): RoomView 
       isHost: id === host,
       isOnline: online.has(id),
     })),
+    match:
+      room.match && seat >= 0
+        ? matchFor(room.match, seat, presenceOf(room, online), now)
+        : null,
   };
 }
 
@@ -84,7 +112,22 @@ export function readMessage(text: string): ClientMessage | null {
         return isValid ? { type: 'join', name, key } : null;
       }
       case 'leave':
-        return { type: 'leave' };
+      case 'start':
+      case 'endGame':
+      case 'ready':
+        return { type: message.type };
+      case 'chooseTrump':
+        return SUITS.includes(message.suit as Suit)
+          ? { type: 'chooseTrump', suit: message.suit as Suit }
+          : null;
+      case 'predict':
+        return typeof message.tricks === 'number'
+          ? { type: 'predict', tricks: message.tricks }
+          : null;
+      case 'play':
+        return isText(message.card, 3)
+          ? { type: 'play', card: message.card as Card }
+          : null;
       case 'remove':
         return isText(message.id, 64) ? { type: 'remove', id: message.id } : null;
       default:

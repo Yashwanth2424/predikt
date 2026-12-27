@@ -262,3 +262,178 @@
   width: 100%;
   aspect-ratio: 5 / 7.4;
 }
+
+.round-title {
+  flex: 1;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.table-screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.table-screen .question {
+  min-height: 28px;
+  text-align: center;
+  color: var(--soft);
+  font-size: clamp(17px, 4.9vw, 20px);
+}
+
+.table-screen .seat b {
+  max-width: min(118px, 27vw);
+}
+
+.table-screen .my-turn {
+  color: var(--ink);
+}
+
+.table-screen .fan {
+  margin-top: auto;
+  padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+}
+
+.bidding {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 5px 8px;
+  width: 150px;
+  margin-bottom: 12px;
+}
+
+.bidding strong {
+  display: block;
+  font-size: 26px;
+  white-space: nowrap;
+}
+
+.bidding > span {
+  width: 100%;
+}
+
+.bidding .card {
+  width: 40px;
+  height: 52px;
+  min-height: 0;
+  font-size: 26px;
+  border-width: 2px;
+}
+
+.bidding :is(.card-W, .card-J) {
+  font-size: 12px;
+  place-content: end center;
+  padding-bottom: 6px;
+}
+
+.clock {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  position: relative;
+  height: 20px;
+  margin: 2px 30px 6px;
+}
+
+.clock > i {
+  height: 6px;
+  border-radius: 9px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.clock > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--go);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  animation: drain linear;
+}
+
+.clock span {
+  position: absolute;
+  right: -28px;
+  width: 22px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hurry > i > i {
+  background: #ff7a6b;
+}
+
+@keyframes drain {
+  from {
+    transform: scaleX(var(--from));
+  }
+}
+
+.predict {
+  display: grid;
+  grid-template-columns: 56px 48px 56px 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.predict button {
+  min-height: 56px;
+  font-size: 28px;
+}
+
+.predict button:disabled {
+  opacity: 0.4;
+}
+
+.predict .primary {
+  font-size: 20px;
+}
+
+.predict strong {
+  text-align: center;
+  font:
+    700 38px/1 var(--h),
+    sans-serif;
+}
+
+.choose-trump {
+  margin-top: 4px;
+}
+
+.choose-trump .card {
+  min-height: 84px;
+  font-size: 22px;
+}
+
+.table-screen .choose-trump {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+@media (max-height: 700px) {
+  .table-screen {
+    padding-top: 4px;
+  }
+
+  .table-screen .table-play {
+    height: 240px;
+  }
+
+  .table-screen .table-play .bidding .card {
+    display: none;
+  }
+
+  .table-screen .fan {
+    margin-top: auto;
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+
+  .choose-trump .card {
+    min-height: 60px;
+  }
+}
