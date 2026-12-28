@@ -1,5 +1,5 @@
-const CACHE = 'predikt-f9785b3b5437';
-const FILES = ["./","manifest.webmanifest","icon.svg","icon-180.png","assets/advisor.worker-CieakxU9.js","assets/grenze-gotisch-latin-700-normal-g6QHxihQ.woff2","assets/index-LRYEnUrL.css","assets/index-Sojw1wlu.js","assets/outfit-latin-500-normal-B4qcjdHo.woff2","assets/outfit-latin-700-normal-BxWJ8wln.woff2","assets/outfit-latin-ext-500-normal-B-CuigKl.woff2","assets/outfit-latin-ext-700-normal-DYKB5uf_.woff2"];
+const CACHE = 'predikt-9eba3dc31572';
+const FILES = ["./","manifest.webmanifest","icon.svg","icon-180.png","assets/advisor.worker-CieakxU9.js","assets/grenze-gotisch-latin-700-normal-g6QHxihQ.woff2","assets/index-DC3KJ7Nd.css","assets/index-wv21LpeD.js","assets/outfit-latin-500-normal-B4qcjdHo.woff2","assets/outfit-latin-700-normal-BxWJ8wln.woff2","assets/outfit-latin-ext-500-normal-B-CuigKl.woff2","assets/outfit-latin-ext-700-normal-DYKB5uf_.woff2"];
 
 self.addEventListener('install', (event) => {
   const requests = FILES.map((file) => new Request(file, { cache: 'reload' }));
