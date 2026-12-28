@@ -5,10 +5,13 @@ import { HowToPlay } from '../components/HowToPlay';
 import { TopBar } from '../components/TopBar';
 import { useInstall } from '../hooks/useInstall';
 import { goTo } from '../hooks/useRoute';
+import { LastGames } from '../online/LastGames';
+import { loadHistory } from '../online/history';
 
 export function HomeScreen() {
-  const [sheet, setSheet] = useState<'rules' | 'fullScreen' | null>(null);
+  const [sheet, setSheet] = useState<'rules' | 'fullScreen' | 'history' | null>(null);
   const { canInstall, install } = useInstall();
+  const [hasHistory] = useState(() => loadHistory().length > 0);
   const close = () => setSheet(null);
   return (
     <div className="app">
@@ -50,6 +53,11 @@ export function HomeScreen() {
           <button type="button" onClick={() => setSheet('rules')}>
             How to play
           </button>
+          {hasHistory && (
+            <button type="button" onClick={() => setSheet('history')}>
+              Last games
+            </button>
+          )}
           {canInstall && (
             <button type="button" onClick={install ?? (() => setSheet('fullScreen'))}>
               Play in full screen
@@ -58,6 +66,7 @@ export function HomeScreen() {
         </div>
       </main>
       {sheet === 'rules' && <HowToPlay onClose={close} />}
+      {sheet === 'history' && <LastGames onClose={close} />}
       {sheet === 'fullScreen' && <FullScreenHelp onClose={close} />}
     </div>
   );

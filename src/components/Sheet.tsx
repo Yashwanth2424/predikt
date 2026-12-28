@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { useDialog } from '../hooks/useDialog';
 
 interface Props {
   title: string;
@@ -7,11 +8,11 @@ interface Props {
 }
 
 export function Sheet({ title, children, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => dialog.current?.showModal(), []);
+  const dialog = useDialog();
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       className="panel-sheet"
       aria-label={title}
       onClose={onClose}
@@ -23,7 +24,6 @@ export function Sheet({ title, children, onClose }: Props) {
         <h2>{title}</h2>
         {children}
         <footer>
-          {' '}
           <button
             type="button"
             className="primary"
@@ -31,7 +31,7 @@ export function Sheet({ title, children, onClose }: Props) {
           >
             Close
           </button>
-        </footer>{' '}
+        </footer>
       </div>
     </dialog>
   );

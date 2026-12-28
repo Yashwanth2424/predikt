@@ -236,10 +236,14 @@
 }
 
 .confirm[open] {
+  animation: rise 0.25s ease-out;
+}
+
+/* The grid is inside, because iPhones stretch a dialog that is a grid itself. */
+.confirm > div {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  animation: rise 0.25s ease-out;
 }
 
 .confirm::backdrop {
@@ -252,7 +256,7 @@
 }
 
 .confirm h2 {
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 700;
 }
 

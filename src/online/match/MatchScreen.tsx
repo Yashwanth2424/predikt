@@ -10,6 +10,7 @@ import { totals, winnerTitle } from '../../game/scores';
 import { animateTable, COLLECT_TIME } from '../../hooks/cardMotion';
 import { useScreenAwake } from '../../hooks/useScreenAwake';
 import { Confirm } from '../Confirm';
+import { addToHistory } from '../history';
 import { MIN_PLAYERS, type ClientMessage, type MatchView } from '../protocol';
 import { ReactButton, Reactions, type Reaction } from '../reactions';
 import { LastTrick } from './LastTrick';
@@ -89,6 +90,9 @@ export function MatchScreen({
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [showsResult, showsScores]);
+  useEffect(() => {
+    if (isOver) addToHistory(match, isAlone);
+  }, [isOver, match, isAlone]);
   useScreenAwake(!isOver);
   useMatchSounds(match, { ...deal, isMyTurn, showsResult });
 

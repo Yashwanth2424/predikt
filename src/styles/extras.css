@@ -936,3 +936,76 @@ footer .round-button {
     margin-top: 10px;
   }
 }
+
+dialog:focus {
+  outline: 0;
+}
+
+.history {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history > li {
+  padding: 14px 16px;
+  border-radius: var(--rad);
+  background: var(--panel);
+}
+
+.history h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.history small {
+  flex: none;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.history p {
+  font-size: 14px;
+}
+
+.history ol {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history ol li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+}
+
+.history ol .best {
+  font-weight: 700;
+}
+
+.history ol span:not(.picture) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history .crown {
+  width: 20px;
+  height: 20px;
+}
+
+.history b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}

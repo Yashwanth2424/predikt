@@ -48,18 +48,24 @@ export function RoundResult({ names, scores, round }: Props) {
         <small>{explainPoints(said[0], won[0])}</small>
       </div>
       {winners.length > 0 && (
-        <div className="round-winner">
-          <CrownIcon label="" />
-          <div className="faces">
-            {winners.map((p) => (
-              <Avatar key={p} player={p} name={names[p]} />
-            ))}
-          </div>
+        <div className={winners.length > 1 ? 'round-winner' : 'round-winner single'}>
           <p>
-            <small>{winners.length > 1 ? 'Round winners' : 'Round winner'}</small>
-            {joinNames(winners.map((p) => names[p]))}
+            <CrownIcon label="" />
+            {winners.length > 1 ? 'Round winners' : 'Round winner'}
           </p>
           <b>{signed(best)}</b>
+          {winners.length > 3 ? (
+            <strong>{joinNames(winners.map((p) => names[p]))}</strong>
+          ) : (
+            <ul>
+              {winners.map((p) => (
+                <li key={p}>
+                  <Avatar player={p} name={names[p]} />
+                  <span>{names[p]}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       <table className="results" style={{ '--rows': players } as CSSProperties}>
