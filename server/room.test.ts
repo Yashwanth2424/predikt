@@ -10,6 +10,7 @@ import {
   readMessage,
   viewFor,
   withComputer,
+  withLook,
   type Room,
 } from './room';
 
@@ -111,4 +112,27 @@ it('ignores messages that make no sense', () => {
   expect(readMessage('{"type":"react","emoji":99}')).toBeNull();
   expect(readMessage('{"type":"react","emoji":"length"}')).toBeNull();
   expect(readMessage('{"type":"join","name":"Anna","key":"short"}')).toBeNull();
+});
+
+it('gives every player their own colour', () => {
+  const room = withComputer(roomWith('Anna', 'Ravi'));
+  expect(room.players.map((p) => p.look?.colour)).toEqual([0, 1, 2]);
+  const changed = withLook(room, room.players[0].id, { picture: 3, colour: 5 });
+  expect(changed.players[0].look).toEqual({ picture: 3, colour: 5 });
+  const taken = withLook(changed, room.players[1].id, { picture: 1, colour: 5 });
+  expect(taken.players[1].look).toEqual({ picture: 1, colour: 0 });
+  const joined = join(taken, 'Mia', keyOf('Mia'), { picture: 2, colour: 2 });
+  expect(joined).toMatchObject({ player: { look: { picture: 2, colour: 1 } } });
+});
+
+it('only accepts known looks and lengths', () => {
+  const read = (message: object) => readMessage(JSON.stringify(message));
+  expect(read({ type: 'look', look: { picture: 99, colour: 1 } })).toBeNull();
+  expect(read({ type: 'look', look: { picture: 0, colour: 'length' } })).toBeNull();
+  expect(read({ type: 'look', look: { picture: 0, colour: 1 } })).not.toBeNull();
+  expect(read({ type: 'length', length: 7 })).toBeNull();
+  expect(read({ type: 'length', length: null })).toEqual({
+    type: 'length',
+    length: null,
+  });
 });

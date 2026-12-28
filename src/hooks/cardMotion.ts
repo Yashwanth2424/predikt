@@ -25,6 +25,8 @@ const EASING = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
 const TRAVEL = 850;
 const SHIFT = 600;
 export const COLLECT_TIME = 750;
+// The same distance as .lifted in extras.css.
+const LIFT = 24;
 
 let before = new Map<string, Snapshot>();
 let origin: Point | null = null;
@@ -277,8 +279,10 @@ export function animateTable() {
     const fromHand = played.find(([, { card }]) => card === element.dataset.card)?.[1];
     const isMine = seat?.classList.contains('player-0');
     const label = seat?.querySelector('b');
-    if (isMine && fromHand) flyIn(element, fromHand);
-    else if (label) flyIn(element, centre(label));
+    if (isMine && fromHand) {
+      const lift = fromHand.element.classList.contains('lifted') ? LIFT : 0;
+      flyIn(element, { x: fromHand.x, y: fromHand.y - lift });
+    } else if (label) flyIn(element, centre(label));
   });
   before = new Map();
 }

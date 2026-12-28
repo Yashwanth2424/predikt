@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { SUIT_NAMES, SUITS } from '../../game/cards';
 import type { MatchView, Move } from '../protocol';
@@ -63,35 +63,40 @@ const ChooseTrump = ({ onMove }: Pick<Props, 'onMove'>) => (
   </div>
 );
 
+// Nothing is chosen at the start, so nobody predicts 0 by accident.
 function Predict({ match, onMove }: Pick<Props, 'match' | 'onMove'>) {
-  const [tricks, setTricks] = useState(0);
+  const [tricks, setTricks] = useState<number | null>(null);
   const { forbidden, round } = match;
   return (
     <div className="predict">
-      <button
-        type="button"
-        aria-label="One trick less"
-        disabled={tricks === 0}
-        onClick={() => setTricks(tricks - 1)}
-      >
-        −
-      </button>
-      <strong aria-live="polite">{tricks}</strong>
-      <button
-        type="button"
-        aria-label="One trick more"
-        disabled={tricks === round}
-        onClick={() => setTricks(tricks + 1)}
-      >
-        +
-      </button>
+      <div className="picks" role="group" aria-label="Your prediction">
+        {Array.from({ length: round + 1 }, (_, n) => (
+          <button
+            key={n}
+            type="button"
+            aria-pressed={n === tricks}
+            aria-label={n === forbidden ? `${n}, not allowed` : String(n)}
+            disabled={n === forbidden}
+            onClick={(event) => {
+              setTricks(n);
+              event.currentTarget.scrollIntoView({
+                behavior: 'smooth',
+                block: 'nearest',
+                inline: 'center',
+              });
+            }}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
       <button
         type="button"
         className="primary"
-        disabled={tricks === forbidden}
-        onClick={() => onMove({ type: 'predict', tricks })}
+        disabled={tricks === null}
+        onClick={() => tricks !== null && onMove({ type: 'predict', tricks })}
       >
-        {tricks === forbidden ? `${tricks} not allowed` : `Predict ${tricks}`}
+        {tricks === null ? 'Choose a number' : `Predict ${tricks}`}
       </button>
     </div>
   );
@@ -143,8 +148,10 @@ export function Bidding({
   const isMyTurn = turn === 0;
   const order = players.map((_, i) => (dealer + 1 + i) % players.length);
   const size = round > THREE_ROWS ? 'compact tight' : isCompact ? 'compact' : '';
+  const columns = round < 6 ? round + 1 : round < 10 ? 5 : 7;
+  const grid = { '--columns': columns, '--rows': Math.ceil((round + 1) / columns) };
   return (
-    <section className={`bidding ${size}`}>
+    <section className={`bidding ${size}`} style={grid as CSSProperties}>
       <ol className="bidders">
         {order.map((p) => (
           <Bidder key={p} match={match} player={p} />

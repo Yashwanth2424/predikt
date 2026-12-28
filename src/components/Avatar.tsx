@@ -1,12 +1,21 @@
+import { use } from 'react';
 import { PersonIcon } from './Icons';
+import { Pictures } from './pictures';
 
 interface Props {
   player: number;
   name: string;
 }
 
-export const Initial = ({ player, name }: Props) =>
-  player === 0 ? <PersonIcon /> : <>{[...name][0]?.toUpperCase()}</>;
+export function Initial({ player, name }: Props) {
+  const pictures = use(Pictures);
+  if (pictures[player]) return <span className="picture">{pictures[player]}</span>;
+  return player === 0 && !pictures.length ? (
+    <PersonIcon />
+  ) : (
+    <>{[...name][0]?.toUpperCase()}</>
+  );
+}
 
 // Reactions of a player show up on an avatar that has a seat.
 export const Avatar = ({ player, name, isSeat }: Props & { isSeat?: boolean }) => (

@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react';
+import { Avatar } from '../../components/Avatar';
 import { CrownIcon } from '../../components/Icons';
 import { Screen } from '../../components/Layout';
 import { TopBar } from '../../components/TopBar';
-import { plural } from '../../game/game';
+import { plural, roundsFor } from '../../game/game';
 import { linkTo } from '../../hooks/useRoute';
 import { Confirm } from '../Confirm';
-import { MAX_PLAYERS, MIN_PLAYERS, type RoomView } from '../protocol';
+import { LookEditor } from '../LookEditor';
+import { LENGTHS, MAX_PLAYERS, MIN_PLAYERS, type Look, type RoomView } from '../protocol';
 
 interface Props {
   room: RoomView;
@@ -15,6 +17,8 @@ interface Props {
   isConnected: boolean;
   onStart: () => void;
   onLeave: () => void;
+  onLength: (length: number | null) => void;
+  onLook: (look: Look) => void;
   onAddComputer: () => void;
   onRemove: (id: string) => void;
 }
@@ -45,6 +49,42 @@ function progress(count: number, host?: string) {
   return count === MAX_PLAYERS ? 'Everyone is here' : 'Ready to start';
 }
 
+interface LengthProps {
+  length: number | null;
+  players: number;
+  onChange?: (length: number | null) => void;
+}
+
+function GameLength({ length, players, onChange }: LengthProps) {
+  const full = roundsFor(Math.max(MIN_PLAYERS, players));
+  const choices = [...LENGTHS.filter((rounds) => rounds < full), full];
+  const current = Math.min(length ?? full, full);
+  const nameOf = (rounds: number) =>
+    rounds === full ? 'Full' : rounds === LENGTHS[0] ? 'Quick' : 'Medium';
+  if (!onChange) {
+    return (
+      <p className="length-text">
+        {nameOf(current)} game · {current} rounds
+      </p>
+    );
+  }
+  return (
+    <div className="length" role="group" aria-label="Game length">
+      {choices.map((rounds) => (
+        <button
+          key={rounds}
+          type="button"
+          aria-pressed={rounds === current}
+          onClick={() => onChange(rounds === full ? null : rounds)}
+        >
+          <b>{nameOf(rounds)}</b>
+          <small>{rounds} rounds</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function LobbyScreen({
   room,
   chatButton,
@@ -53,12 +93,16 @@ export function LobbyScreen({
   isConnected,
   onStart,
   onLeave,
+  onLength,
+  onLook,
   onAddComputer,
   onRemove,
 }: Props) {
   const [message, setMessage] = useState('');
   const [toRemove, setToRemove] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
   const { code, you, players } = room;
+  const me = players.find((p) => p.id === you);
   const host = players.find((p) => p.isHost)?.name;
   const leaving = players.find((p) => p.id === toRemove);
 
@@ -91,12 +135,19 @@ export function LobbyScreen({
             ? message || progress(players.length, isHost ? undefined : host)
             : 'Reconnecting…'}
         </p>
+        <GameLength
+          length={room.length}
+          players={players.length}
+          onChange={isHost ? onLength : undefined}
+        />
         <ol className="seats">
           {players.map((player, i) => (
-            <li key={player.id} className={player.isOnline ? undefined : 'away'}>
-              <i data-seat={i} className={`avatar player-${i}`}>
-                {[...player.name][0].toUpperCase()}
-              </i>
+            <li
+              key={player.id}
+              data-seat={i}
+              className={player.isOnline ? undefined : 'away'}
+            >
+              <Avatar player={i} name={player.name} />
               <span>
                 {player.name}
                 {player.id === you && ' (you)'}
@@ -104,6 +155,16 @@ export function LobbyScreen({
               {player.isHost && <CrownIcon label="Host" />}
               {player.isComputer && <small>Computer</small>}
               {!player.isOnline && <small>Offline</small>}
+              {player.id === you && (
+                <button
+                  type="button"
+                  className="small-button"
+                  aria-label="Change picture"
+                  onClick={() => setIsEditing(true)}
+                >
+                  Change
+                </button>
+              )}
               {isHost && player.id !== you && (
                 <button
                   type="button"
@@ -134,6 +195,15 @@ export function LobbyScreen({
             </li>
           )}
         </ol>
+        {isEditing && me && (
+          <LookEditor
+            look={me.look}
+            name={me.name}
+            taken={players.filter((p) => p !== me).map((p) => p.look.colour)}
+            onChange={onLook}
+            onClose={() => setIsEditing(false)}
+          />
+        )}
         {leaving && (
           <Confirm
             question={`Remove ${leaving.name}?`}

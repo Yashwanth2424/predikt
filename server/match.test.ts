@@ -214,3 +214,14 @@ it("never shows another person's cards", () => {
   const text = JSON.stringify(view);
   for (const card of ['r5', 'g2', 'y4', '"W"']) expect(text).not.toContain(card);
 });
+
+it('plays short games with a last round without trump', () => {
+  let match = startMatch(seatsFor(3), undefined, 5);
+  while (match.phase !== 'over') {
+    if (match.round === 5) expect(match).toMatchObject({ turnedUp: null });
+    else expect(match.turnedUp).not.toBeNull();
+    match = timeUp(match);
+  }
+  expect(match.scores).toHaveLength(5);
+  expect(startMatch(seatsFor(6), undefined, null).rounds).toBe(10);
+});

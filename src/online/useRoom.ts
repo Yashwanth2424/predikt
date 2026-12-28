@@ -31,9 +31,9 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
   }, []);
 
   useEffect(() => {
-    const { name, seat } = loadOnline();
+    const { name, seat, look } = loadOnline();
     if (seat?.code !== code) return;
-    const current = connect(code, name, seat.key, {
+    const current = connect(code, name, seat.key, look, {
       onRoom: (next) => {
         rememberTable();
         const timeLeft = next.match?.timeLeft ?? null;

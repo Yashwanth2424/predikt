@@ -18,7 +18,8 @@ interface Props {
   emptySlots?: number;
   small?: boolean;
   tall?: boolean;
-  renderCard: (card: Card) => ReactNode;
+  lifted?: string | null;
+  renderCard: (card: Card, id: string) => ReactNode;
 }
 
 function withIds(cards: Card[]) {
@@ -48,6 +49,7 @@ export function Fan({
   emptySlots = 0,
   small = false,
   tall = false,
+  lifted = null,
   renderCard,
 }: Props) {
   const available = Math.min(useWindowWidth(), MAX_WIDTH) - SIDE_SPACE;
@@ -74,7 +76,9 @@ export function Fan({
 
   return (
     <div
-      className={items.length ? `fan fan-${size}` : 'fan no-cards'}
+      className={
+        items.length ? `fan fan-${size}${lifted ? ' has-lifted' : ''}` : 'fan no-cards'
+      }
       style={{ '--fan-h': `${total}px` } as CSSProperties}
     >
       {rows.map(({ row, rowHeight }, r) => {
@@ -85,7 +89,7 @@ export function Fan({
               return (
                 <span
                   key={id}
-                  className={card ? 'fan-card' : 'fan-card empty'}
+                  className={`fan-card${card ? '' : ' empty'}${id === lifted ? ' lifted' : ''}`}
                   data-motion={card ? id : undefined}
                   data-card={card ?? undefined}
                   style={{
@@ -94,7 +98,11 @@ export function Fan({
                     transform: `translate(${left}px, ${drop}px) rotate(${angle}deg)`,
                   }}
                 >
-                  {card ? renderCard(card) : <i className="slot" aria-hidden="true" />}
+                  {card ? (
+                    renderCard(card, id)
+                  ) : (
+                    <i className="slot" aria-hidden="true" />
+                  )}
                 </span>
               );
             })}

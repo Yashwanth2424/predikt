@@ -3,11 +3,16 @@ import {
   CHAT_LENGTH,
   CODE_LENGTH,
   CODE_LETTERS,
+  COLOURS,
+  LENGTHS,
   MAX_PLAYERS,
   NAME_LENGTH,
+  PICTURES,
   REACTIONS,
+  ROBOT_PICTURE,
   type ChatLine,
   type ClientMessage,
+  type Look,
   type RoomView,
 } from '../src/online/protocol';
 import { matchFor, type Match, type Presence } from './match';
@@ -16,12 +21,14 @@ interface Player {
   id: string;
   name: string;
   key: string;
+  look?: Look;
   isComputer?: boolean;
 }
 
 export interface Room {
   code: string;
   players: Player[];
+  length?: number | null;
   match: Match | null;
   expiresAt: number;
 }
@@ -70,13 +77,49 @@ function freeName(players: Player[], wanted: string) {
   return result;
 }
 
+// Two players never have the same colour, so the table stays easy to read.
+function freeLook(players: Player[], { picture, colour }: Partial<Look>): Look {
+  const taken = players.map((p) => p.look?.colour);
+  const isFree = (c: number) => !taken.includes(c);
+  const first = COLOURS.findIndex((_, c) => isFree(c));
+  return {
+    picture: picture ?? 0,
+    colour: colour !== undefined && isFree(colour) ? colour : first,
+  };
+}
+
+export const withLook = (room: Room, id: string, look: Look): Room => ({
+  ...room,
+  players: room.players.map((player) =>
+    player.id === id
+      ? {
+          ...player,
+          look: freeLook(
+            room.players.filter((p) => p !== player),
+            look,
+          ),
+        }
+      : player,
+  ),
+});
+
 // The key is a secret that only the player's own device knows. It gives them their seat back.
-export function join(room: Room, name: string, key: string): JoinResult {
+export function join(
+  room: Room,
+  name: string,
+  key: string,
+  look?: Look | null,
+): JoinResult {
   const known = room.players.find((p) => !p.isComputer && p.key === key);
   if (known) return { room, player: known };
   if (room.match && room.match.phase !== 'over') return { refused: 'started' };
   if (room.players.length >= MAX_PLAYERS) return { refused: 'full' };
-  const player = { id: crypto.randomUUID(), name: freeName(room.players, name), key };
+  const player = {
+    id: crypto.randomUUID(),
+    name: freeName(room.players, name),
+    key,
+    look: freeLook(room.players, look ?? {}),
+  };
   return { room: { ...room, players: [...room.players, player] }, player };
 }
 
@@ -85,7 +128,8 @@ const COMPUTER_NAMES = ['Nova', 'Pixel', 'Byte', 'Chip', 'Luna'];
 export function withComputer(room: Room): Room {
   const isFree = (name: string) => room.players.every((p) => p.name !== name);
   const name = freeName(room.players, COMPUTER_NAMES.find(isFree) ?? 'Nova');
-  const player = { id: crypto.randomUUID(), name, key: '', isComputer: true };
+  const look = freeLook(room.players, { picture: ROBOT_PICTURE });
+  const player = { id: crypto.randomUUID(), name, key: '', look, isComputer: true };
   return { ...room, players: [...room.players, player] };
 }
 
@@ -119,13 +163,15 @@ export function viewFor(
   return {
     code: room.code,
     you,
-    players: room.players.map(({ id, name, isComputer = false }) => ({
+    players: room.players.map(({ id, name, look, isComputer = false }, i) => ({
       id,
+      look: look ?? { picture: 0, colour: i },
       name,
       isComputer,
       isHost: id === host,
       isOnline: isComputer || online.has(id),
     })),
+    length: room.length ?? null,
     match:
       room.match && seat >= 0
         ? matchFor(room.match, seat, presenceOf(room, online), now)
@@ -136,6 +182,15 @@ export function viewFor(
 const isText = (value: unknown, limit: number): value is string =>
   typeof value === 'string' && value.length <= limit;
 
+const isIndexOf = (list: unknown[], value: unknown): value is number =>
+  Number.isInteger(value) && list[value as number] !== undefined;
+
+function readLook(value: unknown): Look | null {
+  const { picture, colour } = (value ?? {}) as Partial<Look>;
+  const isValid = isIndexOf(PICTURES, picture) && isIndexOf(COLOURS, colour);
+  return isValid ? { picture, colour } : null;
+}
+
 export function readMessage(text: string): ClientMessage | null {
   try {
     const message = JSON.parse(text) as Record<string, unknown> | null;
@@ -143,7 +198,17 @@ export function readMessage(text: string): ClientMessage | null {
       case 'join': {
         const { name, key } = message;
         const isValid = isText(name, 100) && isText(key, 64) && key.length >= 16;
-        return isValid ? { type: 'join', name, key } : null;
+        return isValid ? { type: 'join', name, key, look: readLook(message.look) } : null;
+      }
+      case 'look': {
+        const look = readLook(message.look);
+        return look && { type: 'look', look };
+      }
+      case 'length': {
+        const length = message.length as number | null;
+        return length === null || LENGTHS.includes(length)
+          ? { type: 'length', length }
+          : null;
       }
       case 'leave':
       case 'start':
@@ -159,12 +224,10 @@ export function readMessage(text: string): ClientMessage | null {
         return typeof message.tricks === 'number'
           ? { type: 'predict', tricks: message.tricks }
           : null;
-      case 'react': {
-        const emoji = message.emoji as number;
-        return Number.isInteger(emoji) && REACTIONS[emoji]
-          ? { type: 'react', emoji }
+      case 'react':
+        return isIndexOf(REACTIONS, message.emoji)
+          ? { type: 'react', emoji: message.emoji }
           : null;
-      }
       case 'chat':
         return isText(message.text, 500) ? { type: 'chat', text: message.text } : null;
       case 'play':

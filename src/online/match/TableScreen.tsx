@@ -3,6 +3,8 @@ import { CardsIcon, CrownIcon } from '../../components/Icons';
 import { PlayingCard } from '../../components/PlayingCard';
 import { useTallScreen } from '../../hooks/useTallScreen';
 import type { ReactNode } from 'react';
+import { cardName, type Card } from '../../game/cards';
+import { useLiftedCard } from './useLiftedCard';
 import type { MatchView, Move } from '../protocol';
 import { Bidding } from './Bidding';
 import { Board } from './Board';
@@ -26,9 +28,16 @@ interface Props {
 type PlayingProps = Pick<
   Props,
   'match' | 'endsAt' | 'chatButton' | 'reactButton' | 'onLastTrick'
->;
+> & { lifted: Card | null };
 
-function Playing({ match, endsAt, chatButton, reactButton, onLastTrick }: PlayingProps) {
+function Playing({
+  match,
+  endsAt,
+  lifted,
+  chatButton,
+  reactButton,
+  onLastTrick,
+}: PlayingProps) {
   const { phase, turn, winner } = match;
   const look = winner !== null ? 'trick-won' : turn === 0 ? 'my-turn' : '';
   return (
@@ -54,7 +63,9 @@ function Playing({ match, endsAt, chatButton, reactButton, onLastTrick }: Playin
       </div>
       <h1 key={winner === null ? 'turn' : 'won'} className={`question ${look}`}>
         {winner !== null && <CrownIcon label="" />}
-        <span role="status">{statusText(match)}</span>
+        <span role="status">
+          {lifted ? `Tap ${cardName(lifted)} again to play` : statusText(match)}
+        </span>
       </h1>
       {endsAt !== null && phase === 'play' ? (
         <Clock key={endsAt} endsAt={endsAt} total={match.turnTime} />
@@ -67,8 +78,8 @@ function Playing({ match, endsAt, chatButton, reactButton, onLastTrick }: Playin
 
 export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
   const { match, endsAt, chatButton, reactButton } = rest;
-  const { phase, turn, hand, playable, round } = match;
-  const canPlay = phase === 'play' && turn === 0;
+  const { hand, playable, round } = match;
+  const { lifted, tap } = useLiftedCard(match, (card) => onMove({ type: 'play', card }));
   const isTall = useTallScreen();
   const isLong = hand.length > TWO_ROWS;
 
@@ -86,17 +97,18 @@ export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
           onMove={onMove}
         />
       ) : (
-        <Playing {...rest} />
+        <Playing {...rest} lifted={lifted?.card ?? null} />
       )}
       <Fan
         cards={hand}
         small={isLong}
         tall={isTall}
-        renderCard={(card) => (
+        lifted={lifted?.id}
+        renderCard={(card, id) => (
           <PlayingCard
             card={card}
-            state={canPlay && !playable.includes(card) ? 'blocked' : undefined}
-            onClick={canPlay ? () => onMove({ type: 'play', card }) : undefined}
+            state={tap && !playable.includes(card) ? 'blocked' : undefined}
+            onClick={tap ? () => tap(card, id) : undefined}
           />
         )}
       />

@@ -6,11 +6,12 @@ import { MatchScreen } from './match/MatchScreen';
 import { MIN_PLAYERS, type RefusedReason } from './protocol';
 import { FriendsScreen } from './screens/FriendsScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
-import { leaveSeat, loadOnline } from './seat';
+import { leaveSeat, loadOnline, saveLook } from './seat';
 import { allowSound } from './sounds';
 import { Bubbles, ChatButton, ChatWindow } from './chat';
 import { isMyMove } from './match/texts';
 import { chatSwitch } from './settings';
+import { Looks } from './Looks';
 import { useRoom } from './useRoom';
 
 const PROBLEMS: Record<RefusedReason, string> = {
@@ -92,13 +93,18 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
       isConnected={isConnected}
       onLeave={leave}
       onStart={() => send({ type: 'start' })}
+      onLength={(length) => send({ type: 'length', length })}
+      onLook={(look) => {
+        saveLook(look);
+        send({ type: 'look', look });
+      }}
       onAddComputer={() => send({ type: 'addComputer' })}
       onRemove={(id) => send({ type: 'remove', id })}
     />
   );
 
   return (
-    <>
+    <Looks looks={(match ?? room).players.map((p) => p.look)}>
       {screen}
       {hasChat && !isChatOpen && <Bubbles lines={bubbles} playerOf={playerOf} />}
       {isChatOpen && (
@@ -110,7 +116,7 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
           onClose={() => setIsChatOpen(false)}
         />
       )}
-    </>
+    </Looks>
   );
 }
 

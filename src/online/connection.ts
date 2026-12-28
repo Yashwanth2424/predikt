@@ -1,6 +1,7 @@
 import type {
   ChatLine,
   ClientMessage,
+  Look,
   RefusedReason,
   RoomView,
   ServerMessage,
@@ -33,6 +34,7 @@ export function connect(
   code: string,
   name: string,
   key: string,
+  look: Look | null,
   { onRoom, onChat, onReaction, onLost, onRefused }: Listener,
 ) {
   let socket: WebSocket | null = null;
@@ -78,7 +80,7 @@ export function connect(
     pongTimer = window.setTimeout(retry, PONG_WITHIN);
     current.onopen = () => {
       if (current !== socket) return;
-      send({ type: 'join', name, key });
+      send({ type: 'join', name, key, look });
       pingTimer = window.setInterval(ping, PING_EVERY);
     };
     current.onmessage = ({ data }: MessageEvent<string>) => {

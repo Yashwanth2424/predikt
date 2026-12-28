@@ -11,7 +11,7 @@ import {
 } from '../src/game/cards';
 import { saveScore, sum, type RoundScore } from '../src/game/scores';
 import { legalCards, newTrick, NO_SUIT, playInto, power } from '../src/game/trick';
-import type { MatchView, Move, Phase, PlayedCard } from '../src/online/protocol';
+import type { Look, MatchView, Move, Phase, PlayedCard } from '../src/online/protocol';
 
 import { expectedTricks } from './computer';
 
@@ -27,6 +27,7 @@ const RESULT_TIME = 40_000;
 export interface Seat {
   id: string;
   name: string;
+  look?: Look;
   isIdle?: boolean;
   isComputer?: boolean;
 }
@@ -35,6 +36,7 @@ export interface Match {
   seats: Seat[];
   phase: Phase;
   round: number;
+  rounds?: number;
   dealer: number;
   turn: number;
   hands: Card[][];
@@ -63,6 +65,8 @@ const secureRandom: Random = (below) =>
 
 export const roundsFor = (players: number) => fullDeck().length / players;
 
+const lastRound = ({ rounds, seats }: Match) => rounds ?? roundsFor(seats.length);
+
 function shuffledDeck(random: Random) {
   const deck = fullDeck().map(fromCode);
   for (let i = deck.length - 1; i > 0; i--) {
@@ -79,7 +83,8 @@ function deal(match: Match, random: Random): Match {
   const { round } = match;
   const deck = shuffledDeck(random);
   const hands = match.seats.map((_, p) => deck.slice(p * round, (p + 1) * round));
-  const turnedUp = deck[players * round] ?? null;
+  // The last round has no trump, also when the game is short and cards are left.
+  const turnedUp = round === lastRound(match) ? null : deck[players * round];
   const dealerChooses = turnedUp === 'W';
   const hasColour = turnedUp !== null && !isSpecial(turnedUp);
   return {
@@ -99,11 +104,16 @@ function deal(match: Match, random: Random): Match {
   };
 }
 
-export function startMatch(seats: Seat[], random: Random = secureRandom): Match {
+export function startMatch(
+  seats: Seat[],
+  random: Random = secureRandom,
+  length: number | null = null,
+): Match {
   const match: Match = {
     seats,
     phase: 'predict',
     round: 1,
+    rounds: Math.min(length ?? Infinity, roundsFor(seats.length)),
     dealer: random(seats.length),
     turn: 0,
     hands: [],
@@ -189,7 +199,7 @@ function finishTrick(match: Match): Match {
 }
 
 function nextRound(match: Match, random: Random): Match {
-  if (match.round === roundsFor(match.seats.length)) return { ...match, phase: 'over' };
+  if (match.round === lastRound(match)) return { ...match, phase: 'over' };
   const next = { ...match, round: match.round + 1, dealer: after(match, match.dealer) };
   return deal(next, random);
 }
@@ -328,20 +338,22 @@ export function matchFor(
 ): MatchView {
   const players = match.seats.length;
   const turned = (p: number) => (p - seat + players) % players;
-  const view = <T>(values: T[]) => values.map((_, p) => values[(p + seat) % players]);
+  const turnedBack = (p: number) => (p + seat) % players;
+  const view = <T>(values: T[]) => values.map((_, p) => values[turnedBack(p)]);
   const isMyTurn = match.turn === seat;
   const cards = (table: PlayedCard[]) =>
     table.map((played) => ({ ...played, player: turned(played.player) }));
   return {
-    players: view(match.seats).map(({ id, name, isComputer = false }) => ({
+    players: view(match.seats).map(({ id, name, look, isComputer = false }, p) => ({
       id,
       name,
+      look: look ?? { picture: 0, colour: turnedBack(p) },
       isComputer,
       status: !members.has(id) ? 'left' : online.has(id) ? 'here' : 'away',
     })),
     phase: match.phase,
     round: match.round,
-    rounds: roundsFor(players),
+    rounds: lastRound(match),
     dealer: turned(match.dealer),
     turn: turned(match.turn),
     hand: match.hands[seat],

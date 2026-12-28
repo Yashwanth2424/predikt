@@ -4,6 +4,7 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
   type ChatLine,
+  type Look,
   type Move,
   type RefusedReason,
   type RoomView,
@@ -30,6 +31,7 @@ import {
   seatOf,
   viewFor,
   withComputer,
+  withLook,
   withoutPlayer,
   type Room,
 } from './room';
@@ -129,6 +131,12 @@ export class GameRoom extends DurableObject<Env> {
       case 'remove':
         if (!isHost || room.match || message.id === playerId) return;
         return this.removePlayer(room, message.id, 'removed');
+      case 'look':
+        if (!room.match) await this.update(withLook(room, playerId, message.look));
+        return;
+      case 'length':
+        if (isHost && !room.match) await this.update({ ...room, length: message.length });
+        return;
       case 'addComputer':
         if (!isHost || room.players.length >= MAX_PLAYERS) return;
         if (!room.match) await this.update(withComputer(room));
@@ -139,7 +147,14 @@ export class GameRoom extends DurableObject<Env> {
         return this.updateMatch(
           room,
           startMatch(
-            room.players.map(({ id, name, isComputer }) => ({ id, name, isComputer })),
+            room.players.map(({ id, name, look, isComputer }) => ({
+              id,
+              name,
+              look,
+              isComputer,
+            })),
+            undefined,
+            room.length,
           ),
         );
       case 'endGame':
@@ -225,10 +240,10 @@ export class GameRoom extends DurableObject<Env> {
   private async join(
     socket: WebSocket,
     room: Room,
-    { name, key }: { name: string; key: string },
+    { name, key, look }: { name: string; key: string; look?: Look | null },
   ) {
     const wasEmpty = this.online().size === 0;
-    const result = join(room, name, key);
+    const result = join(room, name, key, look);
     if ('refused' in result) return this.refuse(socket, result.refused);
     socket.serializeAttachment(result.player.id);
 

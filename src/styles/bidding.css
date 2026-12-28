@@ -195,31 +195,44 @@
 
 .predict {
   display: grid;
-  grid-template-columns: 68px 1fr 68px;
-  gap: 12px 8px;
-  align-items: center;
+  gap: 10px;
+  justify-items: center;
 }
 
-.predict button {
-  min-height: 62px;
-  font-size: 32px;
+.picks {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
 }
 
-.predict button:disabled {
-  opacity: 0.45;
-}
-
-.predict strong {
-  text-align: center;
+.picks button {
+  min-height: 48px;
+  padding: 0;
+  border-radius: 15px;
   font:
-    700 58px/1 var(--h),
+    700 23px/1 var(--h),
     sans-serif;
+  transition:
+    scale 0.15s,
+    background-color 0.15s;
+}
+
+.picks [aria-pressed='true'] {
+  scale: 1.08;
+  background: var(--go);
+  color: var(--on);
+}
+
+.picks button:disabled {
+  opacity: 0.35;
+  text-decoration: line-through;
 }
 
 .predict .primary {
-  grid-column: 1 / -1;
-  min-height: 56px;
-  font-size: 20px;
+  min-width: 190px;
+  min-height: 50px;
+  padding-inline: 22px;
 }
 
 .bidding .choose-trump {
@@ -237,7 +250,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-height: 130px;
+  min-height: calc(var(--rows) * 56px + 52px);
   border-radius: var(--rad);
   background: var(--panel);
   color: var(--ink);
@@ -303,7 +316,29 @@
 }
 
 .compact .predict-wait {
+  min-height: 108px;
+}
+
+.tight .predict-wait {
   min-height: 54px;
+}
+
+.tight .predict {
+  grid-template-columns: minmax(0, 1fr) 118px;
+  align-items: center;
+}
+
+.tight .picks {
+  width: calc(100% + 16px);
+  margin-right: 0;
+}
+
+.tight .predict .primary {
+  min-width: 0;
+  width: 100%;
+  padding-inline: 6px;
+  font-size: 16px;
+  line-height: 1.15;
 }
 
 .tight .bidders .avatar {
@@ -317,20 +352,19 @@
   font-size: 25px;
 }
 
-.compact .predict {
-  grid-template-columns: 56px 48px 56px 1fr;
+.compact .picks {
+  display: flex;
+  box-sizing: border-box;
+  width: calc(100% + 32px);
+  margin: -5px -16px;
+  padding: 5px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask: linear-gradient(90deg, #0000, #000 18px calc(100% - 34px), #0000);
 }
 
-.compact .predict button {
-  min-height: 54px;
-}
-
-.compact .predict strong {
-  font-size: 38px;
-}
-
-.compact .predict .primary {
-  grid-column: auto;
+.compact .picks button {
+  flex: 0 0 46px;
 }
 
 .compact .choose-trump .card {
@@ -494,21 +528,28 @@
     min-height: 54px;
   }
 
-  .bidding .predict {
-    grid-template-columns: 56px 48px 56px 1fr;
+  .bidding .picks {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
-  .bidding .predict button {
-    min-height: 50px;
+  .bidding .picks button {
+    flex: 1 0 44px;
+    min-height: 42px;
   }
 
-  .bidding .predict strong {
-    font-size: 38px;
+  .bidding .predict-wait {
+    min-height: 54px;
   }
 
-  .bidding .predict .primary {
-    grid-column: auto;
-    font-size: 18px;
+  .predict {
+    gap: 7px;
+  }
+
+  .predict .primary {
+    min-height: 44px;
   }
 }
 

@@ -9,8 +9,35 @@ export const CODE_LENGTH = 5;
 // Without I, L and O, which are easy to mix up when someone reads the code aloud.
 export const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 
+// Everyone has their own colour. The picture is optional, 0 shows the first letter.
+export interface Look {
+  picture: number;
+  colour: number;
+}
+
+export const COLOURS = [
+  '#ff8d78',
+  '#46d8c3',
+  '#b9a0ff',
+  '#ff97c6',
+  '#9bdc5c',
+  '#6fbcff',
+  '#ffae52',
+];
+const ROBOT = '🤖';
+export const PICTURES = [
+  '',
+  ...['🦊', '🐼', '🦁', '🐯', '🐸', '🐵', '🦄', '🐙', '🐧', '🦉', '🐲', '👻', '😎', '🥷'],
+  ROBOT,
+];
+export const ROBOT_PICTURE = PICTURES.indexOf(ROBOT);
+
+// Short games. Without a length, everyone gets one more card until the deck is used up.
+export const LENGTHS = [5, 10];
+
 interface PlayerView {
   id: string;
+  look: Look;
   name: string;
   isHost: boolean;
   isOnline: boolean;
@@ -21,6 +48,7 @@ export interface RoomView {
   code: string;
   you: string;
   players: PlayerView[];
+  length: number | null;
   match: MatchView | null;
 }
 
@@ -34,6 +62,7 @@ export interface PlayedCard {
 
 interface MatchPlayer {
   id: string;
+  look: Look;
   name: string;
   status: 'here' | 'away' | 'left';
   isComputer: boolean;
@@ -88,7 +117,9 @@ export const REACTIONS = ['😂', '👏', '😱', '😭', '🔥', '🎉'];
 export type RefusedReason = 'missing' | 'full' | 'started' | 'removed';
 
 export type ClientMessage =
-  | { type: 'join'; name: string; key: string }
+  | { type: 'join'; name: string; key: string; look?: Look | null }
+  | { type: 'look'; look: Look }
+  | { type: 'length'; length: number | null }
   | { type: 'leave' }
   | { type: 'remove'; id: string }
   | { type: 'start' }

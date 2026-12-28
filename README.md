@@ -4,7 +4,8 @@ A browser card game with Wizards and Jesters. Predict your tricks, then win exac
 No download and no sign-up. It has two sections:
 
 - **Play with friends** – an online game for 3 to 6 people, each on their own phone. Computer
-  players can fill empty seats, and everyone can chat and send emoji reactions
+  players can fill empty seats, the host can choose a shorter game, and everyone can pick a
+  picture, chat and send emoji reactions
 - **Trick helper** – used next to a real game with real cards. It tracks every card, suggests
   a prediction and a card to play, and keeps the score
 

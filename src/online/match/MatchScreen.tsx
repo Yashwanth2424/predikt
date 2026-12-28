@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { Awards } from '../../components/Awards';
 import { HowToPlay } from '../../components/HowToPlay';
 import { MenuIcon } from '../../components/Icons';
 import { Heading, Screen } from '../../components/Layout';
@@ -127,6 +128,9 @@ export function MatchScreen({
             hasScores={match.scores.length > 0}
             isOver={isOver}
           />
+          {isOver && match.scores.length > 0 && (
+            <Awards names={names} scores={match.scores} />
+          )}
           {isHost && (
             <button
               type="button"

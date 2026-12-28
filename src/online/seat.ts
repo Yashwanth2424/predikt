@@ -1,11 +1,14 @@
+import type { Look } from './protocol';
+
 const KEY = 'trick-helper-online';
 
 interface Saved {
   name: string;
   seat: { code: string; key: string } | null;
+  look: Look | null;
 }
 
-const nothing: Saved = { name: '', seat: null };
+const nothing: Saved = { name: '', seat: null, look: null };
 
 // Kept in memory too, for browsers that don't allow saving.
 let saved: Saved | null = null;
@@ -34,3 +37,5 @@ export function takeSeat(code: string, name: string) {
 }
 
 export const leaveSeat = () => save({ seat: null });
+
+export const saveLook = (look: Look) => save({ look });
