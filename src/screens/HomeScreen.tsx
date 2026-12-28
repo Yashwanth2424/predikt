@@ -7,12 +7,16 @@ import { TopBar } from '../components/TopBar';
 import { useInstall } from '../hooks/useInstall';
 import { goTo } from '../hooks/useRoute';
 import { LastGames } from '../online/LastGames';
+import { loadComputerGame } from '../online/computer/storage';
 import { loadHistory } from '../online/history';
+
+const toLesson = () => goTo({ page: 'computer', view: 'lesson' });
 
 export function HomeScreen() {
   const [sheet, setSheet] = useState<'rules' | 'fullScreen' | 'history' | null>(null);
   const { canInstall, install } = useInstall();
   const [hasHistory] = useState(() => loadHistory().length > 0);
+  const [isNew] = useState(() => !hasHistory && !loadComputerGame().hasLearned);
   const close = () => setSheet(null);
   return (
     <div className="app">
@@ -54,6 +58,11 @@ export function HomeScreen() {
           </button>
         </div>{' '}
         <div className="home-links">
+          {isNew && (
+            <button type="button" className="learn" onClick={toLesson}>
+              Learn by playing
+            </button>
+          )}
           <button type="button" onClick={() => setSheet('rules')}>
             How to play
           </button>
@@ -64,12 +73,12 @@ export function HomeScreen() {
           )}
           {canInstall && (
             <button type="button" onClick={install ?? (() => setSheet('fullScreen'))}>
-              Play in full screen
+              Full screen
             </button>
           )}
         </div>
       </main>
-      {sheet === 'rules' && <HowToPlay onClose={close} />}
+      {sheet === 'rules' && <HowToPlay onClose={close} onLearn={toLesson} />}
       {sheet === 'history' && <LastGames onClose={close} />}
       {sheet === 'fullScreen' && <FullScreenHelp onClose={close} />}
     </div>

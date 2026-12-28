@@ -12,6 +12,7 @@ import { useScreenAwake } from '../../hooks/useScreenAwake';
 import { Confirm } from '../Confirm';
 import { addToHistory } from '../history';
 import { MIN_PLAYERS, type ClientMessage, type MatchView } from '../protocol';
+import { ShareButton } from '../ShareButton';
 import { ReactButton, Reactions, type Reaction } from '../reactions';
 import { LastTrick } from './LastTrick';
 import { Menu } from './Menu';
@@ -24,6 +25,8 @@ import { useMatchSounds } from './useMatchSounds';
 interface Props {
   match: MatchView;
   isAlone?: boolean;
+  isLesson?: boolean;
+  guide?: ReactNode;
   hasJustStarted: boolean;
   reactions?: Reaction[];
   chatButton?: ReactNode;
@@ -60,6 +63,8 @@ function readyLabel({ ready, players, round, rounds }: MatchView) {
 export function MatchScreen({
   match,
   isAlone = false,
+  isLesson = false,
+  guide,
   hasJustStarted,
   reactions = [],
   chatButton,
@@ -91,8 +96,8 @@ export function MatchScreen({
     window.scrollTo(0, 0);
   }, [showsResult, showsScores]);
   useEffect(() => {
-    if (isOver) addToHistory(match, isAlone);
-  }, [isOver, match, isAlone]);
+    if (isOver && !isLesson) addToHistory(match, isAlone);
+  }, [isOver, match, isAlone, isLesson]);
   useScreenAwake(!isOver);
   useMatchSounds(match, { ...deal, isMyTurn, showsResult });
 
@@ -104,6 +109,9 @@ export function MatchScreen({
     </div>
   );
   const isPlaying = !showsScores && !showsResult && !isOver;
+  const isBetween = match.phase === 'result' && !showsResult;
+  const showsGuide =
+    guide && !showsScores && !isBetween && !deal.isDealing && !deal.showsTrump;
 
   const page = () => {
     if (showsScores || isOver) {
@@ -130,7 +138,13 @@ export function MatchScreen({
           <Heading title={isOver ? winnerTitle(names, scores) : 'Scores'}>
             {isOver ? 'Final scores' : `After ${plural(match.scores.length, 'round')}`}
           </Heading>
-          {isOver && social}
+          {isOver && (
+            <div className="social">
+              {!isAlone && chatButton}
+              {reactButton}
+              {!isLesson && <ShareButton match={match} />}
+            </div>
+          )}
           <Ranking
             names={names}
             totals={scores}
@@ -217,6 +231,7 @@ export function MatchScreen({
           <MenuIcon />
         </button>
       </header>
+      {showsGuide && guide}
       {page()}
       {isPlaying && deal.showsTrump && (
         <TrumpCard match={match} isNew={deal.isDealing} onClose={deal.hideTrump} />
@@ -244,7 +259,9 @@ export function MatchScreen({
             isOver
               ? undefined
               : isAlone
-                ? 'Your game is saved. You can continue later.'
+                ? isLesson
+                  ? 'You can start the lesson again at any time.'
+                  : 'Your game is saved. You can continue later.'
                 : 'Auto-play will finish your cards.'
           }
           answer="Leave"

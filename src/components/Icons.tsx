@@ -61,6 +61,12 @@ export const CardsIcon = () => (
   </svg>
 );
 
+export const ShareIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 1.500l6 6-1.800 1.800-2.900-2.900V16h-2.600V6.400L7.800 9.300 6 7.500zM4 12h3.500v2.600H6.600v5.300h10.800v-5.300h-.9V12H20v10.500H4z" />
+  </svg>
+);
+
 export const ChatIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M12 2.5c5.8 0 10.3 3.8 10.3 8.6S17.800 19.700 12 19.700c-1 0-2-.1-2.900-.3L4 22v-4.500c-1.500-1.600-2.300-3.900-2.300-6.400C1.700 6.300 6.200 2.500 12 2.500z" />

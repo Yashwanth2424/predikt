@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useReducer } from 'react';
+import { Splash } from './components/Splash';
 import { reducer, type AppState } from './game/reducer';
 import { loadGame, saveGame } from './game/storage';
 import { Helper } from './Helper';
@@ -26,7 +27,7 @@ function CurrentPage() {
   }, [route.page]);
   if (route.page === 'helper') return <Helper />;
   if (route.page === 'home') return <HomeScreen />;
-  if (route.page === 'computer') return <Computer isPlaying={route.isPlaying} />;
+  if (route.page === 'computer') return <Computer key={route.view} view={route.view} />;
   return <Online code={route.page === 'room' ? route.code : undefined} />;
 }
 
@@ -41,6 +42,7 @@ export function App() {
   return (
     <AppContext.Provider value={app}>
       <CurrentPage />
+      <Splash />
     </AppContext.Provider>
   );
 }

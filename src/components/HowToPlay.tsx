@@ -8,9 +8,20 @@ const RuleCard = ({ card }: { card: Card }) => (
   </span>
 );
 
-export const HowToPlay = ({ onClose }: { onClose: () => void }) => (
+interface Props {
+  onClose: () => void;
+  onLearn?: () => void;
+}
+
+export const HowToPlay = ({ onClose, onLearn }: Props) => (
   <Sheet title="How to play" onClose={onClose}>
     <div className="rules">
+      {onLearn && (
+        <button type="button" className="learn-button" onClick={onLearn}>
+          <strong>Learn by playing</strong>
+          <span>3 short rounds with tips</span>
+        </button>
+      )}
       <p>
         <b>Say how many tricks you will win, then win exactly that many.</b> Not more, not
         less. The most points at the end win the game.

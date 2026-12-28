@@ -6,38 +6,60 @@ import { Looks } from '../Looks';
 import { MatchScreen } from '../match/MatchScreen';
 import type { ClientMessage } from '../protocol';
 import { allowSound } from '../sounds';
-import { goOn, playAgain, viewOf, waitTime, withMove } from './game';
+import { loadOnline } from '../seat';
+import { goOn, newComputerGame, playAgain, viewOf, waitTime, withMove } from './game';
+import { Guide } from './Guide';
 import { SetupScreen } from './SetupScreen';
 import { loadComputerGame, saveComputerGame } from './storage';
+import { LESSON_ROUNDS, tipFor } from './tips';
 
+const toHome = () => goTo({ page: 'home' });
 const toSetup = () => goTo({ page: 'computer' });
 
-function ComputerGame({ start }: { start: Room }) {
+interface GameProps {
+  start: Room;
+  lesson?: string[];
+}
+
+function ComputerGame({ start, lesson }: GameProps) {
   const [room, setRoom] = useState(start);
+  const [seen, setSeen] = useState(lesson ?? []);
   const match = useMemo(() => viewOf(room), [room]);
   const [isNew] = useState(
     () => match?.round === 1 && match.predictions.every((said) => said === null),
   );
 
-  useEffect(() => saveComputerGame({ room }), [room]);
+  const isLesson = lesson !== undefined;
+  const tip = isLesson && match ? tipFor(match, seen) : null;
+  const isReading = tip?.waits ?? false;
+
+  useEffect(() => {
+    if (!isLesson) saveComputerGame({ room });
+    else if (room.match?.phase === 'over') {
+      saveComputerGame({ lesson: null, hasLearned: true });
+    } else saveComputerGame({ lesson: { room, seen } });
+  }, [room, seen, isLesson]);
 
   useEffect(() => {
     const time = waitTime(room);
-    if (time === null) return;
+    if (time === null || isReading) return;
     const timer = window.setTimeout(() => {
       rememberTable();
       setRoom(goOn(room));
     }, time);
     return () => window.clearTimeout(timer);
-  }, [room]);
+  }, [room, isReading]);
 
   if (!match) return null;
 
+  const closeTip = () => tip && setSeen([...seen, tip.id]);
+
   const send = (message: ClientMessage) => {
     rememberTable();
+    closeTip();
     switch (message.type) {
       case 'start':
-        return setRoom(playAgain(room));
+        return isLesson ? toSetup() : setRoom(playAgain(room));
       case 'endGame':
         return toSetup();
       case 'chooseTrump':
@@ -59,14 +81,29 @@ function ComputerGame({ start }: { start: Room }) {
         canStart
         isConnected
         send={send}
-        onLeave={match.phase === 'over' ? () => goTo({ page: 'home' }) : toSetup}
+        isLesson={isLesson}
+        guide={tip && <Guide tip={tip} onClose={closeTip} />}
+        onLeave={match.phase === 'over' || isLesson ? toHome : toSetup}
       />
     </Looks>
   );
 }
 
-export function Computer({ isPlaying }: { isPlaying?: boolean }) {
+function startLesson() {
+  const { name, look } = loadOnline();
+  const lesson = { room: newComputerGame(name, look, 2, LESSON_ROUNDS), seen: [] };
+  saveComputerGame({ lesson });
+  return lesson;
+}
+
+function Lesson() {
+  const [{ room, seen }] = useState(() => loadComputerGame().lesson ?? startLesson());
+  return <ComputerGame start={room} lesson={seen} />;
+}
+
+export function Computer({ view }: { view?: 'game' | 'lesson' }) {
   useEffect(allowSound, []);
+  if (view === 'lesson') return <Lesson />;
   const { room } = loadComputerGame();
-  return isPlaying && room ? <ComputerGame start={room} /> : <SetupScreen />;
+  return view === 'game' && room ? <ComputerGame start={room} /> : <SetupScreen />;
 }

@@ -1,4 +1,5 @@
 import type { Special, Suit } from '../game/cards';
+import { CROWN, EYE } from './logo';
 
 // Original card pictures, 100 x 140 each. They are set as CSS variables,
 // so every card can use them as a background image.
@@ -57,8 +58,7 @@ const GALAXY = Array.from({ length: 34 }, (_, i) => {
     0.5 + (i % 4) * 0.28,
   ].map((n) => Number(n.toFixed(2)));
 });
-const SIGN =
-  'M12 40L10 13 32 27 50 5 68 27 90 13 88 40Q70 25 50 25T12 40zM5 66Q50 21 95 66 50 111 5 66z';
+const SIGN = CROWN + EYE;
 const SCENES: Record<Suit | Special | 'back', string> = {
   r: `<defs>${radialGradient('a', 50, 88, 95, [0, '#ffb35c'], [0.35, '#d8361f'], [1, '#3a0610'])}${radialGradient('b', 44, 80, 38, [0, '#fff0a0'], [0.35, '#ff8a2a'], [1, '#a80f1c'])}${linearGradient('c', 0, 112, 0, 140, [0, '#7a3018'], [1, '#240608'])}</defs>
 <rect width="100" height="140" fill="url(#a)"/>${rays(50, 88, 14, '#ffd08a', 0.08)}

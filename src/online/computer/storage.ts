@@ -6,9 +6,17 @@ interface Saved {
   computers: number;
   length: number | null;
   room: Room | null;
+  lesson: { room: Room; seen: string[] } | null;
+  hasLearned: boolean;
 }
 
-const nothing: Saved = { computers: 3, length: 5, room: null };
+const nothing: Saved = {
+  computers: 3,
+  length: 5,
+  room: null,
+  lesson: null,
+  hasLearned: false,
+};
 
 // Kept in memory too, for browsers that don't allow saving.
 let saved: Saved | null = null;

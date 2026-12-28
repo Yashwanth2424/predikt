@@ -20,9 +20,11 @@
   margin: auto;
   fill: var(--go);
   stroke: var(--go);
+  stroke-width: 5;
+  stroke-linejoin: round;
 }
 
-.mark path:not(:first-child) {
+.mark :is(.hole, .star) {
   stroke: none;
 }
 

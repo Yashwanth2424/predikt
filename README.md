@@ -11,6 +11,7 @@ No download and no sign-up. It has three sections:
 - **Trick helper** – used next to a real game with real cards, also with Wizard cards. It tracks every card, suggests
   a prediction and a card to play, and keeps the score
 
+New players can learn the rules in a short guided game, and results can be shared as a picture.
 The app remembers the last 10 finished online and computer games on your own phone.
 
 [![Check and publish](https://github.com/Yashwanth2424/predikt/actions/workflows/publish.yml/badge.svg)](https://github.com/Yashwanth2424/predikt/actions/workflows/publish.yml)

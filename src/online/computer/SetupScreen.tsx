@@ -12,7 +12,7 @@ import { newComputerGame, viewOf } from './game';
 import { loadComputerGame, saveComputerGame } from './storage';
 
 const COMPUTERS = [2, 3, 4, 5];
-const toGame = () => goTo({ page: 'computer', isPlaying: true });
+const toGame = () => goTo({ page: 'computer', view: 'game' });
 
 export function SetupScreen() {
   const saved = loadComputerGame();
