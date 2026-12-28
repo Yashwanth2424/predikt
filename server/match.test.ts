@@ -142,6 +142,14 @@ it('gives 45 seconds, and less when someone is away', () => {
   expect(away.deadline).toBeLessThan(15_000);
 });
 
+it('gives extra time while the cards are dealt', () => {
+  const predictions = [null, null, null];
+  const dealt = playing({ phase: 'predict', turnedUp: 'b12', predictions });
+  expect(withDeadline(dealt, here, 0).deadline).toBe(TURN_TIME + 4000);
+  const next = move(dealt, 0, { type: 'predict', tricks: 1 }, here)!;
+  expect(withDeadline(next, here, 0).deadline).toBe(TURN_TIME);
+});
+
 it('does not wait for someone who drops out after a round', () => {
   const match = playing({ phase: 'result', ready: [true, true, false] });
   expect(continueIfReady(match, here)).toBe(match);

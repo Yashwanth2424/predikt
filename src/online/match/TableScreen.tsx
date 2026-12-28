@@ -1,97 +1,59 @@
-import { useState } from 'react';
 import { Fan } from '../../components/Fan';
 import { CrownIcon } from '../../components/Icons';
 import { PlayingCard } from '../../components/PlayingCard';
-import { SUIT_NAMES, SUITS } from '../../game/cards';
 import type { MatchView, Move } from '../protocol';
+import { Bidding } from './Bidding';
 import { Board } from './Board';
 import { Clock } from './Clock';
-import { statusText } from './texts';
+import { Deal } from './Deal';
+import { isBidding, statusText } from './texts';
 
 const TWO_ROWS = 9;
 
 interface Props {
   match: MatchView;
   endsAt: number | null;
+  isDealing: boolean;
+  showsTrump: boolean;
   onMove: (move: Move) => void;
 }
 
-const ChooseTrump = ({ onMove }: Pick<Props, 'onMove'>) => (
-  <div className="tray tray-colours choose-trump">
-    {SUITS.map((suit) => (
-      <button
-        key={suit}
-        type="button"
-        className={`card card-${suit}`}
-        onClick={() => onMove({ type: 'chooseTrump', suit })}
-      >
-        {SUIT_NAMES[suit]}
-      </button>
-    ))}
-  </div>
-);
-
-function Predict({ match, onMove }: Pick<Props, 'match' | 'onMove'>) {
-  const [tricks, setTricks] = useState(0);
-  const { forbidden, round } = match;
+function Playing({ match, endsAt }: Pick<Props, 'match' | 'endsAt'>) {
+  const { phase, turn, winner } = match;
+  const look = winner !== null ? 'trick-won' : turn === 0 ? 'my-turn' : '';
   return (
-    <div className="predict">
-      <button
-        type="button"
-        aria-label="One trick less"
-        disabled={tricks === 0}
-        onClick={() => setTricks(tricks - 1)}
-      >
-        −
-      </button>
-      <strong aria-live="polite">{tricks}</strong>
-      <button
-        type="button"
-        aria-label="One trick more"
-        disabled={tricks === round}
-        onClick={() => setTricks(tricks + 1)}
-      >
-        +
-      </button>
-      <button
-        type="button"
-        className="primary"
-        disabled={tricks === forbidden}
-        onClick={() => onMove({ type: 'predict', tricks })}
-      >
-        Predict {tricks}
-      </button>
-    </div>
-  );
-}
-
-export function TableScreen({ match, endsAt, onMove }: Props) {
-  const { phase, turn, winner, hand, playable } = match;
-  const isMyTurn = turn === 0;
-  const canPlay = phase === 'play' && isMyTurn;
-  const isBidding = phase === 'trump' || phase === 'predict';
-  const hasClock = endsAt !== null && (isBidding || phase === 'play');
-
-  return (
-    <main className="play-screen table-screen">
+    <section className="playing">
       <Board match={match} />
-      <h1
-        key={winner === null ? 'turn' : 'won'}
-        className={`question ${winner !== null ? 'trick-won' : isMyTurn ? 'my-turn' : ''}`}
-      >
+      <h1 key={winner === null ? 'turn' : 'won'} className={`question ${look}`}>
         {winner !== null && <CrownIcon label="" />}
         <span role="status">{statusText(match)}</span>
       </h1>
-      {hasClock ? (
+      {endsAt !== null && phase === 'play' ? (
         <Clock key={endsAt} endsAt={endsAt} total={match.turnTime} />
       ) : (
         <div className="clock" />
       )}
-      {isMyTurn && phase === 'predict' && <Predict match={match} onMove={onMove} />}
-      {isMyTurn && phase === 'trump' && <ChooseTrump onMove={onMove} />}
+    </section>
+  );
+}
+
+export function TableScreen({ match, endsAt, isDealing, showsTrump, onMove }: Props) {
+  const { phase, turn, hand, playable, round } = match;
+  const canPlay = phase === 'play' && turn === 0;
+  const isLong = hand.length > TWO_ROWS;
+
+  return (
+    <main className="play-screen table-screen">
+      {isDealing ? (
+        <Deal round={round} isDone={showsTrump} />
+      ) : isBidding(match) ? (
+        <Bidding match={match} endsAt={endsAt} isCompact={isLong} onMove={onMove} />
+      ) : (
+        <Playing match={match} endsAt={endsAt} />
+      )}
       <Fan
         cards={hand}
-        small={hand.length > TWO_ROWS || (isMyTurn && phase === 'trump')}
+        small={isLong}
         renderCard={(card) => (
           <PlayingCard
             card={card}

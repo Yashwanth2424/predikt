@@ -5,6 +5,17 @@ import type { MatchView } from '../protocol';
 export const namesOf = (match: MatchView) =>
   match.players.map(({ name }, p) => (p === 0 ? 'You' : name));
 
+export const isBidding = ({ phase }: MatchView) =>
+  phase === 'trump' || phase === 'predict';
+
+export function trumpText({ trump, turnedUp, phase, dealer, players }: MatchView) {
+  if (trump) return `${SUIT_NAMES[trump]} is trump`;
+  if (phase !== 'trump') return turnedUp ? 'Jester: no trump' : 'No trump this round';
+  return dealer === 0
+    ? 'You choose the trump'
+    : `${players[dealer].name} chooses the trump`;
+}
+
 const withCard = (card: Card) =>
   isSpecial(card) ? `a ${cardName(card)}` : cardName(card);
 

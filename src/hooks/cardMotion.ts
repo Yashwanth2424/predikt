@@ -239,7 +239,9 @@ export function animateCards({
   });
 }
 
-const DEAL_DELAY = 60;
+const dealGap = (cards: number) => Math.min(70, 900 / cards);
+
+export const dealTime = (cards: number) => 250 + TRAVEL + dealGap(cards) * (cards - 1);
 
 // For online games: cards move because a message arrived, not because of a tap.
 export function rememberTable() {
@@ -253,6 +255,8 @@ export function animateTable() {
   slideToWinner(goneFromTable(current));
 
   const played = [...before].filter(([id]) => isInHand(id) && !current.has(id));
+  const deck = document.querySelector('.deck');
+  const gap = dealGap([...current.keys()].filter(isInHand).length);
   let dealt = 0;
   current.forEach((element, id) => {
     const old = before.get(id);
@@ -261,8 +265,7 @@ export function animateTable() {
       return;
     }
     if (isInHand(id)) {
-      const table = document.querySelector('.table-centre, .trump .card, .trump');
-      if (table) flyIn(element, centre(table), dealt++ * DEAL_DELAY);
+      if (deck) flyIn(element, centre(deck), dealt++ * gap);
       return;
     }
     const seat = element.closest('.seat, .place');

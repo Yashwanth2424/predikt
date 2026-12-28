@@ -11,6 +11,8 @@ import { Confirm } from '../Confirm';
 import { MIN_PLAYERS, type ClientMessage, type MatchView } from '../protocol';
 import { TableScreen } from './TableScreen';
 import { namesOf, predictedText } from './texts';
+import { TrumpCard, TrumpChip } from './Trump';
+import { useDeal } from './useDeal';
 
 interface Props {
   match: MatchView;
@@ -61,7 +63,8 @@ export function MatchScreen({
   const names = namesOf(match);
   const scores = totals(match.scores, names.length);
   const isOver = match.phase === 'over';
-  const isMyTurn = isMyMove(match);
+  const deal = useDeal(match);
+  const isMyTurn = isMyMove(match) && !deal.isDealing;
   const predicted = predictedText(match);
 
   useLayoutEffect(() => animateTable(), [match]);
@@ -72,6 +75,8 @@ export function MatchScreen({
     window.scrollTo(0, 0);
   }, [showsResult, showsScores]);
   useScreenAwake(!isOver);
+
+  const isPlaying = !showsScores && !showsResult && !isOver;
 
   const page = () => {
     if (showsScores || isOver) {
@@ -125,17 +130,41 @@ export function MatchScreen({
         </Screen>
       );
     }
-    return <TableScreen match={match} endsAt={endsAt} onMove={send} />;
+    return (
+      <TableScreen
+        match={match}
+        endsAt={endsAt}
+        isDealing={deal.isDealing}
+        showsTrump={deal.showsTrump}
+        onMove={send}
+      />
+    );
   };
 
   return (
     <div className="app">
       <TopBar
         start={
-          <p className="round-title" role="status">
-            {isConnected ? `Round ${match.round} of ${match.rounds}` : 'Reconnecting…'}
-            {isConnected && predicted && <small>{predicted}</small>}
-          </p>
+          <>
+            <p className="round-title" role="status">
+              {isConnected ? (
+                <>
+                  <span>Round </span>
+                  {match.round} of {match.rounds}
+                </>
+              ) : (
+                'Reconnecting…'
+              )}
+              {isConnected && !deal.isDealing && predicted && <small>{predicted}</small>}
+            </p>
+            {isPlaying && (
+              <TrumpChip
+                match={match}
+                isHidden={deal.isDealing}
+                onClick={deal.showTrump}
+              />
+            )}
+          </>
         }
       >
         {!isOver && (
@@ -149,6 +178,9 @@ export function MatchScreen({
         )}
       </TopBar>
       {page()}
+      {isPlaying && deal.showsTrump && (
+        <TrumpCard match={match} isNew={deal.isDealing} onClose={deal.hideTrump} />
+      )}
       {question === 'leave' && (
         <Confirm
           question={isOver ? 'Leave the room?' : 'Leave the game?'}

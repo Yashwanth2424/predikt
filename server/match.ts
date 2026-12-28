@@ -18,6 +18,7 @@ const IDLE_TIME = 15_000;
 const AWAY_TIME = 8_000;
 const LEFT_TIME = 1_500;
 const TRICK_TIME = 3_000;
+const DEAL_TIME = 4_000;
 const RESULT_TIME = 40_000;
 
 export interface Seat {
@@ -275,14 +276,19 @@ export function timeUp(match: Match, random: Random = secureRandom): Match {
   return withIdle(next, match.turn, true);
 }
 
+const isJustDealt = ({ phase, predictions, turnedUp }: Match) =>
+  phase === 'trump' ||
+  (phase === 'predict' && turnedUp !== 'W' && predictions.every((p) => p === null));
+
 function timeFor(match: Match, { online, members }: Presence) {
   if (match.phase === 'over') return null;
   if (match.phase === 'trick') return TRICK_TIME;
   if (match.phase === 'result') return RESULT_TIME;
   const { id, isIdle } = match.seats[match.turn];
-  if (!members.has(id)) return LEFT_TIME;
-  if (!online.has(id)) return AWAY_TIME;
-  return isIdle ? IDLE_TIME : TURN_TIME;
+  const extra = isJustDealt(match) ? DEAL_TIME : 0;
+  if (!members.has(id)) return LEFT_TIME + extra;
+  if (!online.has(id)) return AWAY_TIME + extra;
+  return (isIdle ? IDLE_TIME : TURN_TIME) + extra;
 }
 
 export const isWaitingForMove = ({ phase }: Match) =>
