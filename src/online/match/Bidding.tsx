@@ -9,7 +9,7 @@ interface Props {
   match: MatchView;
   endsAt: number | null;
   isCompact: boolean;
-  reactButton: ReactNode;
+  social: ReactNode;
   onMove: (move: Move) => void;
 }
 
@@ -90,7 +90,7 @@ function Predict({ match, onMove }: Pick<Props, 'match' | 'onMove'>) {
   );
 }
 
-export function Bidding({ match, endsAt, isCompact, reactButton, onMove }: Props) {
+export function Bidding({ match, endsAt, isCompact, social, onMove }: Props) {
   const { players, dealer, turn, phase } = match;
   const isMyTurn = turn === 0;
   const order = players.map((_, i) => (dealer + 1 + i) % players.length);
@@ -107,9 +107,9 @@ export function Bidding({ match, endsAt, isCompact, reactButton, onMove }: Props
         </h1>
         {endsAt !== null && <Clock key={endsAt} endsAt={endsAt} total={match.turnTime} />}
       </div>
-      {!isMyTurn && <div className="react-wait">{reactButton}</div>}
       {isMyTurn && phase === 'predict' && <Predict match={match} onMove={onMove} />}
       {isMyTurn && phase === 'trump' && <ChooseTrump onMove={onMove} />}
+      {!(isMyTurn && isCompact) && social}
     </section>
   );
 }

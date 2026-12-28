@@ -33,6 +33,7 @@ export interface PlayedCard {
 }
 
 interface MatchPlayer {
+  id: string;
   name: string;
   status: 'here' | 'away' | 'left';
   isComputer: boolean;
@@ -73,6 +74,15 @@ export type Move =
   | { type: 'play'; card: Card }
   | { type: 'ready' };
 
+export const CHAT_LENGTH = 120;
+
+export interface ChatLine {
+  id: number;
+  from: string;
+  name: string;
+  text: string;
+}
+
 export const REACTIONS = ['😂', '👏', '😱', '😭', '🔥', '🎉'];
 
 export type RefusedReason = 'missing' | 'full' | 'started' | 'removed';
@@ -85,11 +95,18 @@ export type ClientMessage =
   | { type: 'addComputer' }
   | { type: 'endGame' }
   | { type: 'react'; emoji: number }
+  | { type: 'chat'; text: string }
   | Move;
 
-export type ServerMessage =
-  | { type: 'room'; room: RoomView; reaction?: { player: number; emoji: number } }
-  | { type: 'refused'; reason: RefusedReason };
+// Reactions and chat come together with the room, so every version of the app understands them.
+interface RoomMessage {
+  type: 'room';
+  room: RoomView;
+  reaction?: { player: number; emoji: number };
+  chat?: { lines: ChatLine[]; isNew: boolean };
+}
+
+export type ServerMessage = RoomMessage | { type: 'refused'; reason: RefusedReason };
 
 export const cleanCode = (text: string) =>
   [...text.toUpperCase()]

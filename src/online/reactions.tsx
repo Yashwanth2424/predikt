@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSeatAnchor } from './anchor';
 import { REACTIONS } from './protocol';
 
 export interface Reaction {
@@ -7,28 +8,11 @@ export interface Reaction {
   emoji: number;
 }
 
-const EDGE = 34;
-
 function Bubble({ reaction, name }: { reaction: Reaction; name: string }) {
-  const { player, emoji } = reaction;
-  const bubble = useRef<HTMLDivElement>(null);
-  const [hasSeat, setHasSeat] = useState(true);
-
-  useLayoutEffect(() => {
-    const seat = document.querySelector(`[data-seat="${player}"]`);
-    if (!seat || !bubble.current) {
-      setHasSeat(false);
-      return;
-    }
-    const box = seat.getBoundingClientRect();
-    const x = Math.min(innerWidth - EDGE, Math.max(EDGE, box.x + box.width / 2));
-    bubble.current.style.left = `${x}px`;
-    bubble.current.style.top = `${box.y + Math.min(box.height, 48) / 2}px`;
-  }, [player]);
-
+  const { box, hasSeat } = useSeatAnchor(reaction.player, 'middle');
   return (
-    <div ref={bubble} className={hasSeat ? 'reaction' : 'reaction no-seat'}>
-      <span>{REACTIONS[emoji]}</span>
+    <div ref={box} className={hasSeat ? 'reaction' : 'reaction no-seat'}>
+      <span>{REACTIONS[reaction.emoji]}</span>
       <small>{name}</small>
     </div>
   );

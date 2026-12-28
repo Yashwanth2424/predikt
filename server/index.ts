@@ -3,8 +3,10 @@ import {
   isCode,
   MAX_PLAYERS,
   MIN_PLAYERS,
+  type ChatLine,
   type Move,
   type RefusedReason,
+  type RoomView,
   type ServerMessage,
 } from '../src/online/protocol';
 import {
@@ -18,6 +20,7 @@ import {
   type Match,
 } from './match';
 import {
+  addToChat,
   hostOf,
   join,
   newCode,
@@ -36,10 +39,13 @@ interface Env {
   ALLOWED_ORIGINS: string;
 }
 
+type Extra = Omit<Extract<ServerMessage, { type: 'room' }>, 'type' | 'room'>;
+
 const KEEP_FOR = 12 * 60 * 60 * 1000;
 const MAX_SOCKETS = 24;
 const MAX_MESSAGE = 1000;
 const REACTION_PAUSE = 600;
+const CHAT_PAUSE = 500;
 
 const send = (socket: WebSocket, message: ServerMessage) => {
   try {
@@ -57,7 +63,7 @@ export class GameRoom extends DurableObject<Env> {
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
-  private lastReactions = new Map<string, number>();
+  private lastTimes = new Map<string, number>();
 
   private get room() {
     return this.ctx.storage.kv.get<Room>('room');
@@ -141,6 +147,8 @@ export class GameRoom extends DurableObject<Env> {
         return;
       case 'react':
         return this.react(room, playerId, message.emoji);
+      case 'chat':
+        return this.chat(room, playerId, message.text);
       default:
         return this.play(room, playerId, message);
     }
@@ -156,13 +164,37 @@ export class GameRoom extends DurableObject<Env> {
     else await this.updateMatch(room, next);
   }
 
+  private isTooFast(key: string, pause: number) {
+    const now = Date.now();
+    if (now - (this.lastTimes.get(key) ?? 0) < pause) return true;
+    this.lastTimes.set(key, now);
+    return false;
+  }
+
   private react(room: Room, playerId: string, emoji: number) {
     const seat = seatOf(room, playerId);
-    const now = Date.now();
-    const last = this.lastReactions.get(playerId) ?? 0;
-    if (seat < 0 || now - last < REACTION_PAUSE) return;
-    this.lastReactions.set(playerId, now);
-    this.tellEveryone(undefined, { seat, emoji });
+    if (seat < 0 || this.isTooFast(`react ${playerId}`, REACTION_PAUSE)) return;
+    this.sendToAll(room, (view, id) => {
+      const players = view.match?.players.length;
+      if (!players) return null;
+      return {
+        reaction: { player: (seat - seatOf(room, id) + players) % players, emoji },
+      };
+    });
+  }
+
+  private get chatLines() {
+    return this.ctx.storage.kv.get<ChatLine[]>('chat') ?? [];
+  }
+
+  private chat(room: Room, playerId: string, text: string) {
+    const player = room.players.find((p) => p.id === playerId);
+    if (!player || this.isTooFast(`chat ${playerId}`, CHAT_PAUSE)) return;
+    const before = this.chatLines;
+    const lines = addToChat(before, player, text);
+    if (lines === before) return;
+    this.ctx.storage.kv.put('chat', lines);
+    this.sendToAll(room, () => ({ chat: { lines: lines.slice(-1), isNew: true } }));
   }
 
   webSocketClose(socket: WebSocket) {
@@ -211,6 +243,9 @@ export class GameRoom extends DurableObject<Env> {
     } else {
       await this.update(next);
     }
+    const view = viewFor(next, result.player.id, this.online(), Date.now());
+    const chat = { lines: this.chatLines, isNew: false };
+    send(socket, { type: 'room', room: view, chat });
   }
 
   private async removePlayer(room: Room, id: string, reason?: RefusedReason) {
@@ -241,21 +276,23 @@ export class GameRoom extends DurableObject<Env> {
     return new Set(ids.filter((id) => id !== null));
   }
 
-  private tellEveryone(leaving?: WebSocket, reacted?: { seat: number; emoji: number }) {
+  private tellEveryone(leaving?: WebSocket) {
     const room = this.room;
-    if (!room) return;
+    if (room) this.sendToAll(room, () => ({}), leaving);
+  }
+
+  private sendToAll(
+    room: Room,
+    extraFor: (view: RoomView, id: string) => Extra | null,
+    leaving?: WebSocket,
+  ) {
     const online = this.online(leaving);
     for (const socket of this.ctx.getWebSockets()) {
       const id = playerIdOf(socket);
       if (socket === leaving || !id) continue;
       const view = viewFor(room, id, online, Date.now());
-      const players = view.match?.players.length;
-      if (!reacted) send(socket, { type: 'room', room: view });
-      else if (players) {
-        const player = (reacted.seat - seatOf(room, id) + players) % players;
-        const reaction = { player, emoji: reacted.emoji };
-        send(socket, { type: 'room', room: view, reaction });
-      }
+      const extra = extraFor(view, id);
+      if (extra) send(socket, { type: 'room', room: view, ...extra });
     }
   }
 }

@@ -1,7 +1,8 @@
 import { Sheet } from '../../components/Sheet';
 import { switchLookSmoothly } from '../../hooks/switchLook';
 import { useApp } from '../../hooks/useApp';
-import { useSoundSetting } from '../sounds';
+import { chatSwitch, soundSwitch } from '../settings';
+import { play } from '../sounds';
 
 interface Props {
   onHelp: () => void;
@@ -11,7 +12,8 @@ interface Props {
 
 export function Menu({ onHelp, onLeave, onClose }: Props) {
   const { game, dispatch } = useApp();
-  const [hasSound, setHasSound] = useSoundSetting();
+  const hasSound = soundSwitch.use();
+  const hasChat = chatSwitch.use();
   return (
     <Sheet title="Menu" onClose={onClose}>
       <div className="menu">
@@ -19,9 +21,20 @@ export function Menu({ onHelp, onLeave, onClose }: Props) {
           type="button"
           role="switch"
           aria-checked={hasSound}
-          onClick={() => setHasSound(!hasSound)}
+          onClick={() => {
+            soundSwitch.set(!hasSound);
+            play('shuffle');
+          }}
         >
           Sound <b>{hasSound ? 'On' : 'Off'}</b>
+        </button>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={hasChat}
+          onClick={() => chatSwitch.set(!hasChat)}
+        >
+          Chat <b>{hasChat ? 'On' : 'Off'}</b>
         </button>
         <button
           type="button"

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { HowToPlay } from '../../components/HowToPlay';
 import { MenuIcon } from '../../components/Icons';
 import { Heading, Screen } from '../../components/Layout';
@@ -14,7 +14,7 @@ import { ReactButton, Reactions, type Reaction } from '../reactions';
 import { LastTrick } from './LastTrick';
 import { Menu } from './Menu';
 import { TableScreen } from './TableScreen';
-import { namesOf, predictedText } from './texts';
+import { isMyMove, namesOf, predictedText } from './texts';
 import { TrumpCard, TrumpChip } from './Trump';
 import { useDeal } from './useDeal';
 import { useMatchSounds } from './useMatchSounds';
@@ -22,6 +22,7 @@ import { useMatchSounds } from './useMatchSounds';
 interface Props {
   match: MatchView;
   reactions: Reaction[];
+  chatButton: ReactNode;
   onReact: (emoji: number) => boolean;
   endsAt: number | null;
   isHost: boolean;
@@ -42,9 +43,6 @@ function useShowsResult({ phase }: MatchView) {
   return isShown && isDone;
 }
 
-const isMyMove = ({ phase, turn }: MatchView) =>
-  turn === 0 && (phase === 'play' || phase === 'predict' || phase === 'trump');
-
 function readyLabel({ ready, players, round, rounds }: MatchView) {
   if (!ready[0]) return round === rounds ? 'Final scores' : 'Next round';
   const waiting = players.filter(
@@ -58,6 +56,7 @@ function readyLabel({ ready, players, round, rounds }: MatchView) {
 export function MatchScreen({
   match,
   reactions,
+  chatButton,
   onReact,
   endsAt,
   isHost,
@@ -90,6 +89,12 @@ export function MatchScreen({
   useMatchSounds(match, { ...deal, isMyTurn, showsResult });
 
   const reactButton = <ReactButton onReact={onReact} />;
+  const social = (
+    <div className="social">
+      {chatButton}
+      {reactButton}
+    </div>
+  );
   const isPlaying = !showsScores && !showsResult && !isOver;
 
   const page = () => {
@@ -114,7 +119,7 @@ export function MatchScreen({
           <Heading title={isOver ? winnerTitle(names, scores) : 'Scores'}>
             {isOver ? 'Final scores' : `After ${plural(match.scores.length, 'round')}`}
           </Heading>
-          {isOver && <div className="react-over">{reactButton}</div>}
+          {isOver && social}
           <Ranking
             names={names}
             totals={scores}
@@ -136,7 +141,7 @@ export function MatchScreen({
     if (showsResult) {
       return (
         <Screen
-          extra={reactButton}
+          extra={social}
           next={{
             label: readyLabel(match),
             onClick: match.ready[0] ? undefined : () => send({ type: 'ready' }),
@@ -152,6 +157,7 @@ export function MatchScreen({
         endsAt={endsAt}
         isDealing={deal.isDealing}
         showsTrump={deal.showsTrump}
+        chatButton={chatButton}
         reactButton={reactButton}
         onLastTrick={() => setSheet('trick')}
         onMove={send}

@@ -8,6 +8,9 @@ import { FriendsScreen } from './screens/FriendsScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { leaveSeat, loadOnline } from './seat';
 import { allowSound } from './sounds';
+import { Bubbles, ChatButton, ChatWindow } from './chat';
+import { isMyMove } from './match/texts';
+import { chatSwitch } from './settings';
 import { useRoom } from './useRoom';
 
 const PROBLEMS: Record<RefusedReason, string> = {
@@ -24,7 +27,22 @@ interface RoomProps {
 }
 
 function Room({ code, onRefused, onLeave }: RoomProps) {
-  const { room, react, reactions, endsAt, isConnected, send } = useRoom(code, onRefused);
+  const { room, react, chat, bubbles, reactions, endsAt, isConnected, send } = useRoom(
+    code,
+    onRefused,
+  );
+
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [readUpTo, setReadUpTo] = useState<number | null>(null);
+  const hasChat = chatSwitch.use();
+  const you = room?.you;
+  const lines = chat ?? [];
+  const lastLine = lines.at(-1)?.id ?? 0;
+  // Messages from before I came in don't count as new.
+  if (readUpTo === null && chat) setReadUpTo(lastLine);
+  if (isChatOpen && readUpTo !== lastLine) setReadUpTo(lastLine);
+  const unread = lines.filter((l) => l.id > (readUpTo ?? 0) && l.from !== you).length;
+  const chatButton = <ChatButton unread={unread} onOpen={() => setIsChatOpen(true)} />;
 
   const leave = () => {
     send({ type: 'leave' });
@@ -46,23 +64,25 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
   }
   const canStart = room.players.length >= MIN_PLAYERS;
   const isHost = room.players.some((p) => p.id === room.you && p.isHost);
-  if (room.match) {
-    return (
-      <MatchScreen
-        match={room.match}
-        reactions={reactions}
-        onReact={react}
-        endsAt={endsAt}
-        isHost={isHost}
-        canStart={canStart}
-        isConnected={isConnected}
-        send={send}
-        onLeave={leave}
-      />
-    );
-  }
-  return (
+  const { match } = room;
+  const playerOf = (id: string) => (match ?? room).players.findIndex((p) => p.id === id);
+
+  const screen = match ? (
+    <MatchScreen
+      match={match}
+      reactions={reactions}
+      chatButton={chatButton}
+      onReact={react}
+      endsAt={endsAt}
+      isHost={isHost}
+      canStart={canStart}
+      isConnected={isConnected}
+      send={send}
+      onLeave={leave}
+    />
+  ) : (
     <LobbyScreen
+      chatButton={chatButton}
       room={room}
       isHost={isHost}
       canStart={canStart}
@@ -72,6 +92,22 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
       onAddComputer={() => send({ type: 'addComputer' })}
       onRemove={(id) => send({ type: 'remove', id })}
     />
+  );
+
+  return (
+    <>
+      {screen}
+      {hasChat && !isChatOpen && <Bubbles lines={bubbles} playerOf={playerOf} />}
+      {isChatOpen && (
+        <ChatWindow
+          lines={lines}
+          you={room.you}
+          isMyTurn={match !== null && isMyMove(match)}
+          onSend={(text) => send({ type: 'chat', text })}
+          onClose={() => setIsChatOpen(false)}
+        />
+      )}
+    </>
   );
 }
 

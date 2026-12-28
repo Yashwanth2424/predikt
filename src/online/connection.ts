@@ -1,4 +1,10 @@
-import type { ClientMessage, RefusedReason, RoomView, ServerMessage } from './protocol';
+import type {
+  ChatLine,
+  ClientMessage,
+  RefusedReason,
+  RoomView,
+  ServerMessage,
+} from './protocol';
 
 const SERVER: string = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:8787';
 const PING_EVERY = 20_000;
@@ -16,6 +22,7 @@ export async function createRoom(): Promise<string> {
 
 interface Listener {
   onRoom: (room: RoomView) => void;
+  onChat: (lines: ChatLine[], isNew: boolean) => void;
   onReaction: (player: number, emoji: number) => void;
   onLost: () => void;
   onRefused: (reason: RefusedReason) => void;
@@ -26,7 +33,7 @@ export function connect(
   code: string,
   name: string,
   key: string,
-  { onRoom, onReaction, onLost, onRefused }: Listener,
+  { onRoom, onChat, onReaction, onLost, onRefused }: Listener,
 ) {
   let socket: WebSocket | null = null;
   let failures = 0;
@@ -85,7 +92,9 @@ export function connect(
         return;
       }
       failures = 0;
-      if (message.reaction) onReaction(message.reaction.player, message.reaction.emoji);
+      if (message.chat) onChat(message.chat.lines, message.chat.isNew);
+      else if (message.reaction)
+        onReaction(message.reaction.player, message.reaction.emoji);
       else onRoom(message.room);
     };
     current.onclose = () => {

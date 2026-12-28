@@ -8,6 +8,9 @@ export const namesOf = (match: MatchView) =>
 export const isBidding = ({ phase }: MatchView) =>
   phase === 'trump' || phase === 'predict';
 
+export const isMyMove = (match: MatchView) =>
+  match.turn === 0 && (isBidding(match) || match.phase === 'play');
+
 export function trumpText({ trump, turnedUp, phase, dealer, players }: MatchView) {
   if (trump) return `${SUIT_NAMES[trump]} is trump`;
   if (phase !== 'trump') return turnedUp ? 'Jester: no trump' : 'No trump this round';

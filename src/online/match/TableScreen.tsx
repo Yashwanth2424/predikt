@@ -16,14 +16,18 @@ interface Props {
   endsAt: number | null;
   isDealing: boolean;
   showsTrump: boolean;
+  chatButton: ReactNode;
   reactButton: ReactNode;
   onLastTrick: () => void;
   onMove: (move: Move) => void;
 }
 
-type PlayingProps = Pick<Props, 'match' | 'endsAt' | 'reactButton' | 'onLastTrick'>;
+type PlayingProps = Pick<
+  Props,
+  'match' | 'endsAt' | 'chatButton' | 'reactButton' | 'onLastTrick'
+>;
 
-function Playing({ match, endsAt, reactButton, onLastTrick }: PlayingProps) {
+function Playing({ match, endsAt, chatButton, reactButton, onLastTrick }: PlayingProps) {
   const { phase, turn, winner } = match;
   const look = winner !== null ? 'trick-won' : turn === 0 ? 'my-turn' : '';
   return (
@@ -31,18 +35,19 @@ function Playing({ match, endsAt, reactButton, onLastTrick }: PlayingProps) {
       <div className="board-area">
         <Board match={match} />
         <div className="corners">
-          {match.lastTrick ? (
-            <button
-              type="button"
-              className="round-button"
-              aria-label="Last trick"
-              onClick={onLastTrick}
-            >
-              <CardsIcon />
-            </button>
-          ) : (
-            <span />
-          )}
+          <div>
+            {chatButton}
+            {match.lastTrick && (
+              <button
+                type="button"
+                className="round-button"
+                aria-label="Last trick"
+                onClick={onLastTrick}
+              >
+                <CardsIcon />
+              </button>
+            )}
+          </div>
           {reactButton}
         </div>
       </div>
@@ -60,7 +65,7 @@ function Playing({ match, endsAt, reactButton, onLastTrick }: PlayingProps) {
 }
 
 export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
-  const { match, endsAt, reactButton } = rest;
+  const { match, endsAt, chatButton, reactButton } = rest;
   const { phase, turn, hand, playable, round } = match;
   const canPlay = phase === 'play' && turn === 0;
   const isLong = hand.length > TWO_ROWS;
@@ -74,7 +79,12 @@ export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
           match={match}
           endsAt={endsAt}
           isCompact={isLong}
-          reactButton={reactButton}
+          social={
+            <div className="social">
+              {chatButton}
+              {reactButton}
+            </div>
+          }
           onMove={onMove}
         />
       ) : (

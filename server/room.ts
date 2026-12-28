@@ -1,10 +1,12 @@
 import { SUITS, type Card, type Suit } from '../src/game/cards';
 import {
+  CHAT_LENGTH,
   CODE_LENGTH,
   CODE_LETTERS,
   MAX_PLAYERS,
   NAME_LENGTH,
   REACTIONS,
+  type ChatLine,
   type ClientMessage,
   type RoomView,
 } from '../src/online/protocol';
@@ -41,6 +43,18 @@ export const newCode = () =>
 // Counts whole characters, so an emoji is never cut in half.
 const shorten = (text: string, length: number) =>
   [...text].slice(0, length).join('').trim();
+
+const CHAT_LINES = 50;
+// Invisible characters that could break or turn around the text of others.
+const INVISIBLE = /[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu;
+
+export function addToChat(lines: ChatLine[], { id: from, name }: Player, text: string) {
+  const visible = text.replace(/\s+/g, ' ').replace(INVISIBLE, '');
+  const clean = shorten(visible.replace(/ +/g, ' ').trim(), CHAT_LENGTH);
+  if (!clean) return lines;
+  const id = (lines.at(-1)?.id ?? 0) + 1;
+  return [...lines, { id, from, name, text: clean }].slice(-CHAT_LINES);
+}
 
 function freeName(players: Player[], wanted: string) {
   const name =
@@ -151,6 +165,8 @@ export function readMessage(text: string): ClientMessage | null {
           ? { type: 'react', emoji }
           : null;
       }
+      case 'chat':
+        return isText(message.text, 500) ? { type: 'chat', text: message.text } : null;
       case 'play':
         return isText(message.card, 3)
           ? { type: 'play', card: message.card as Card }

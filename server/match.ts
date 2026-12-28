@@ -334,6 +334,7 @@ export function matchFor(
     table.map((played) => ({ ...played, player: turned(played.player) }));
   return {
     players: view(match.seats).map(({ id, name, isComputer = false }) => ({
+      id,
       name,
       isComputer,
       status: !members.has(id) ? 'left' : online.has(id) ? 'here' : 'away',

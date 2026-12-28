@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { cleanCode, isCode } from '../src/online/protocol';
 import { startMatch } from './match';
 import {
+  addToChat,
   hostOf,
   join,
   newCode,
@@ -82,6 +83,18 @@ it('fills seats with computer players that nobody can take over', () => {
   expect(stranger).toMatchObject({ player: { name: 'Nova 2' } });
   const view = viewFor(room, room.players[0].id, new Set(), 0);
   expect(view.players.map((p) => p.isOnline)).toEqual([false, true, true]);
+});
+
+it('cleans chat messages and keeps the last fifty', () => {
+  const [anna] = roomWith('Anna').players;
+  const lines = addToChat([], anna, '  Hi \n\u202e there\u0007  ');
+  expect(lines).toEqual([{ id: 1, from: anna.id, name: 'Anna', text: 'Hi there' }]);
+  expect(addToChat(lines, anna, ' \n ')).toBe(lines);
+  expect([...addToChat([], anna, '🎉'.repeat(200))[0].text]).toHaveLength(120);
+  let many = lines;
+  for (let i = 0; i < 80; i++) many = addToChat(many, anna, `Message ${i}`);
+  expect(many).toHaveLength(50);
+  expect(many.at(-1)).toMatchObject({ id: 81, text: 'Message 79' });
 });
 
 it('never sends the secret keys', () => {

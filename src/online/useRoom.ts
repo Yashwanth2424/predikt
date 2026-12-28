@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rememberTable } from '../hooks/cardMotion';
 import { connect } from './connection';
-import type { ClientMessage, RefusedReason, RoomView } from './protocol';
+import type { ChatLine, ClientMessage, RefusedReason, RoomView } from './protocol';
 import type { Reaction } from './reactions';
 import { loadOnline } from './seat';
+import { chatSwitch } from './settings';
 import { play } from './sounds';
 
 const REACTION_TIME = 2200;
+const BUBBLE_TIME = 4500;
 let reactionId = 0;
 
 export function useRoom(code: string, onRefused: (reason: RefusedReason) => void) {
@@ -14,6 +16,8 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [reactions, setReactions] = useState<Reaction[]>([]);
+  const [chat, setChat] = useState<ChatLine[] | null>(null);
+  const [bubbles, setBubbles] = useState<ChatLine[]>([]);
   const connection = useRef<ReturnType<typeof connect>>(null);
 
   const show = useCallback((player: number, emoji: number) => {
@@ -41,6 +45,20 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
       onReaction: (player, emoji) => {
         if (player !== 0) show(player, emoji);
       },
+      onChat: (lines, isNew) => {
+        setChat((old) => {
+          const known = old ?? [];
+          const last = known.at(-1)?.id ?? 0;
+          return [...known, ...lines.filter(({ id }) => id > last)].slice(-50);
+        });
+        if (!isNew) return;
+        if (chatSwitch.get()) play('message');
+        setBubbles((old) => [...old, ...lines]);
+        window.setTimeout(
+          () => setBubbles((old) => old.filter((line) => !lines.includes(line))),
+          BUBBLE_TIME,
+        );
+      },
       onLost: () => setIsConnected(false),
       onRefused,
     });
@@ -62,5 +80,5 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
     [send, show],
   );
 
-  return { room, react, reactions, endsAt, isConnected, send };
+  return { room, react, chat, bubbles, reactions, endsAt, isConnected, send };
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CrownIcon } from '../../components/Icons';
 import { Screen } from '../../components/Layout';
 import { TopBar } from '../../components/TopBar';
@@ -9,6 +9,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, type RoomView } from '../protocol';
 
 interface Props {
   room: RoomView;
+  chatButton: ReactNode;
   isHost: boolean;
   canStart: boolean;
   isConnected: boolean;
@@ -46,6 +47,7 @@ function progress(count: number, host?: string) {
 
 export function LobbyScreen({
   room,
+  chatButton,
   isHost,
   canStart,
   isConnected,
@@ -62,7 +64,7 @@ export function LobbyScreen({
 
   return (
     <div className="app">
-      <TopBar />
+      <TopBar>{chatButton}</TopBar>
       <Screen
         back={{ label: 'Leave', onClick: onLeave }}
         next={{
@@ -92,7 +94,9 @@ export function LobbyScreen({
         <ol className="seats">
           {players.map((player, i) => (
             <li key={player.id} className={player.isOnline ? undefined : 'away'}>
-              <i className={`avatar player-${i}`}>{[...player.name][0].toUpperCase()}</i>
+              <i data-seat={i} className={`avatar player-${i}`}>
+                {[...player.name][0].toUpperCase()}
+              </i>
               <span>
                 {player.name}
                 {player.id === you && ' (you)'}
