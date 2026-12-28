@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cardName, colourOf, faceOf, isSpecial, type Card } from '../game/cards';
-import { EyeIcon, MistIcon } from './Icons';
+import { OracleIcon, MistIcon } from './Icons';
 
 interface Props {
   card: Card;
@@ -29,7 +29,7 @@ export function PlayingCard({
       ) : text === 'name' ? (
         cardName(card)
       ) : card === 'W' ? (
-        <EyeIcon />
+        <OracleIcon />
       ) : (
         <MistIcon />
       )}

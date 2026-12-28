@@ -49,6 +49,14 @@ const tree = (x: number, y: number, h: number, o: number) =>
   `<path d="M${x} ${y}V${y - h}M${x} ${y - h * 0.45}l${-h * 0.2} ${-h * 0.22}M${x} ${y - h * 0.6}l${h * 0.18} ${-h * 0.2}M${x} ${y - h * 0.75}l${-h * 0.13} ${-h * 0.16}" stroke="#22343f" stroke-width="${h * 0.055}" stroke-linecap="round" fill="none" opacity="${o}"/>`;
 const wisp = (y: number, o: number, h: number) =>
   `<path d="M-6 ${y}q16-9 32-2t34-1 46 1v${h}q-30 7-46 1t-34 1-32-2z" fill="#f2f8f7" opacity="${o}"/>`;
+const GALAXY = Array.from({ length: 34 }, (_, i) => {
+  const r = 3 + i * 0.78;
+  return [
+    50 + r * Math.cos(i * 0.62) * 1.05,
+    70 + r * Math.sin(i * 0.62) * 0.62,
+    0.5 + (i % 4) * 0.28,
+  ].map((n) => Number(n.toFixed(2)));
+});
 const SIGN =
   'M12 40L10 13 32 27 50 5 68 27 90 13 88 40Q70 25 50 25T12 40zM5 66Q50 21 95 66 50 111 5 66z';
 const SCENES: Record<Suit | Special | 'back', string> = {
@@ -129,20 +137,45 @@ ${dots(
 <path d="M0 118l16-20 10 12 14-24 16 26 12-16 12 12 20-22v54H0z" fill="#173a8f"/><path d="M40 86l6 10-6 4-5-6zM100 86l-9 10 5 4 4-3zM16 98l5 6-5 3-5-3z" fill="#d8ecff" opacity=".9"/>
 <path d="M0 118h100v22H0z" fill="#0e2468"/><path d="M36 122h34M42 127h22M46 132h14M50 137h6" stroke="#cfe8ff" stroke-width="1.800" stroke-linecap="round" opacity=".85"/>
 <path d="M-4 104q16-10 30-2 14-7 26 1 16-7 52-1v8q-30-5-52 1-14-7-26 1-14-6-30 0z" fill="#e6f4ff" opacity=".4"/>${sparkle(20, 34, 5)}${sparkle(84, 50, 4)}`,
-  W: `<defs><radialGradient id="o1" gradientUnits="userSpaceOnUse" cx="50" cy="72" r="95"><stop offset="0" stop-color="#e7a8ff"/><stop offset=".35" stop-color="#7a35d6"/><stop offset="1" stop-color="#150636"/></radialGradient>
-<radialGradient id="o2" gradientUnits="userSpaceOnUse" cx="42" cy="58" r="42"><stop offset="0" stop-color="#e9fbff"/><stop offset=".4" stop-color="#7fb4ff"/><stop offset=".8" stop-color="#4a2bc4"/><stop offset="1" stop-color="#1e064c"/></radialGradient>
-<radialGradient id="o3" gradientUnits="userSpaceOnUse" cx="50" cy="71" r="10"><stop offset="0" stop-color="#fff6bd"/><stop offset=".6" stop-color="#ffb81f"/><stop offset="1" stop-color="#b85c00"/></radialGradient>
-<linearGradient id="o4" x1="0" x2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#b86a00"/></linearGradient></defs>
-<rect width="100" height="140" fill="url(#o1)"/>${rays(50, 71, 16, '#f3d0ff', 0.11)}
-<circle cx="50" cy="71" r="45" fill="none" stroke="#ffe9a0" stroke-width="1" opacity=".6" stroke-dasharray="1 4"/><circle cx="50" cy="71" r="40" fill="none" stroke="#ffe9a0" opacity=".5"/>
-<ellipse cx="50" cy="123" rx="36" ry="6" fill="#0c0224" opacity=".65"/>
-<path d="M28 98q22 13 44 0l8 20q-30 11-60 0z" fill="url(#o4)"/><path d="M20 118q30 11 60 0l1 4q-31 11-62 0z" fill="#8a4a00"/><path d="M29 104q21 11 42 0" fill="none" stroke="#fff3b8" stroke-width="1.500" opacity=".8"/>
-<circle cx="35" cy="112" r="2.600" fill="#e2367f"/><circle cx="50" cy="115" r="2.600" fill="#38c6c0"/><circle cx="65" cy="112" r="2.600" fill="#e2367f"/>
-<circle cx="50" cy="71" r="33" fill="url(#o2)"/><circle cx="50" cy="71" r="33" fill="none" stroke="#e6d6ff" stroke-width="1.600" opacity=".8"/>
-<path d="M24 71Q50 44 76 71Q50 98 24 71z" fill="#fffaf0"/><path d="M24 71Q50 44 76 71" fill="none" stroke="#2a0f6b" stroke-width="2.500" stroke-linecap="round"/><path d="M24 71Q50 98 76 71" fill="none" stroke="#2a0f6b" stroke-width="1.300" stroke-linecap="round"/>
-<circle cx="50" cy="71" r="12" fill="url(#o3)" stroke="#2a0f6b" stroke-width="1.500"/>${sparkle(50, 71, 9, '#1e064c')}<circle cx="46" cy="66.500" r="2.200" fill="#fff"/>
-<path d="M22 62a29 29 0 0 1 13-16" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".85"/>
-${sparkle(78, 32, 6, '#fff6c8')}${sparkle(14, 54, 5)}${sparkle(88, 60, 4)}${sparkle(56, 22, 4, '#ffe27a')}${sparkle(88, 98, 4, '#ffe27a')}${sparkle(11, 98, 4)}`,
+  W: `<defs>${radialGradient('b1', 50, 70, 100, [0, '#c07bff'], [0.35, '#6a2fd0'], [1, '#130534'])}${radialGradient('b2', 42, 56, 46, [0, '#9b7bff'], [0.45, '#3d1fa8'], [1, '#0a0430'])}${radialGradient('b3', 50, 70, 30, [0, '#fff'], [0.18, '#b9fff0', 0.9], [0.6, '#4df0c0', 0.25], [1, '#4df0c0', 0])}${linearGradient('b4', 26, 0, 74, 0, [0, '#fff0a8'], [0.5, '#ffc53d'], [1, '#a85c00'])}</defs>
+<rect width="100" height="140" fill="url(#b1)"/>${rays(50, 70, 18, '#f3d0ff', 0.12)}${dots(
+    [
+      [12, 30, 1],
+      [22, 18, 0.8],
+      [84, 22, 1],
+      [91, 44, 0.9],
+      [9, 60, 0.9],
+      [73, 12, 0.8],
+      [92, 78, 1],
+      [8, 88, 1],
+    ],
+    '#fff',
+  )}
+<ellipse cx="50" cy="126" rx="34" ry="5.500" fill="#0c0224" opacity=".65"/>
+<path d="M33 97h34l3 9-6 5 9 14H27l9-14-6-5z" fill="url(#b4)"/><path d="M27 125h46v3.500H27z" fill="#8a4a00"/><path d="M31 106h38" stroke="#a85c00" stroke-width="1.500"/>${sparkle(50, 117.5, 5, '#5b34e6')}
+<circle cx="50" cy="70" r="33" fill="url(#b2)"/>
+<g transform="rotate(-18 50 70)"><ellipse cx="50" cy="70" rx="29" ry="17" fill="url(#b3)"/>${dots(GALAXY, '#fff')}</g>
+${dots(
+  [
+    [33, 52, 1],
+    [64, 50, 0.9],
+    [71, 66, 1],
+    [30, 74, 0.9],
+    [60, 92, 1],
+    [40, 93, 0.8],
+  ],
+  '#fff',
+)}${sparkle(50, 70, 15, '#fff')}${sparkle(50, 70, 8, '#ffe27a')}
+<circle cx="50" cy="70" r="33" fill="none" stroke="#ecdcff" stroke-width="1.800"/><path d="M23 60a30 30 0 0 1 14-16" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round" opacity=".85"/><path d="M75 82a30 30 0 0 1-8 11" fill="none" stroke="#4df0c0" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<path d="M35 33l-3-15 11 7 7-12 7 12 11-7-3 15q-15-5-30 0z" fill="url(#b4)" stroke="#7a3f00" stroke-width="1" stroke-linejoin="round"/>${dots(
+    [
+      [32, 17, 2],
+      [68, 17, 2],
+      [50, 12, 2.3],
+    ],
+    '#4df0c0',
+  )}<path d="M36 31q14-4.500 28 0" fill="none" stroke="#7a3f00" stroke-width="1" opacity=".6"/>
+${sparkle(14, 46, 5, '#fff6c8')}${sparkle(87, 54, 5, '#fff6c8')}${sparkle(13, 104, 4, '#ffe27a')}${sparkle(87, 102, 4, '#ffe27a')}`,
   J: `<defs><linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33505f"/><stop offset=".5" stop-color="#7f9da5"/><stop offset="1" stop-color="#c9d8d6"/></linearGradient><radialGradient id="m2"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#eef6f3" stop-opacity=".55"/><stop offset="1" stop-color="#eef6f3" stop-opacity="0"/></radialGradient><radialGradient id="m3"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".25" stop-color="#ffc861" stop-opacity=".6"/><stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient><linearGradient id="m4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7a86" stop-opacity="0"/><stop offset="1" stop-color="#3a5664" stop-opacity=".85"/></linearGradient></defs>
 <rect width="100" height="140" fill="url(#m1)"/><circle cx="60" cy="50" r="40" fill="url(#m2)"/>
 <path d="M0 92l18-22 14 14 20-26 20 28 12-12 16 16v50H0z" fill="#4c6a76" opacity=".45"/>${wisp(80, 0.45, 9)}
