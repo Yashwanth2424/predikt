@@ -32,6 +32,7 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
     onRefused,
   );
 
+  const [wasInLobby, setWasInLobby] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [readUpTo, setReadUpTo] = useState<number | null>(null);
   const hasChat = chatSwitch.use();
@@ -65,11 +66,13 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
   const canStart = room.players.length >= MIN_PLAYERS;
   const isHost = room.players.some((p) => p.id === room.you && p.isHost);
   const { match } = room;
+  if (!match && !wasInLobby) setWasInLobby(true);
   const playerOf = (id: string) => (match ?? room).players.findIndex((p) => p.id === id);
 
   const screen = match ? (
     <MatchScreen
       match={match}
+      hasJustStarted={wasInLobby}
       reactions={reactions}
       chatButton={chatButton}
       onReact={react}

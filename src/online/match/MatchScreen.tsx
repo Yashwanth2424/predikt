@@ -21,6 +21,7 @@ import { useMatchSounds } from './useMatchSounds';
 
 interface Props {
   match: MatchView;
+  hasJustStarted: boolean;
   reactions: Reaction[];
   chatButton: ReactNode;
   onReact: (emoji: number) => boolean;
@@ -55,6 +56,7 @@ function readyLabel({ ready, players, round, rounds }: MatchView) {
 
 export function MatchScreen({
   match,
+  hasJustStarted,
   reactions,
   chatButton,
   onReact,
@@ -74,7 +76,7 @@ export function MatchScreen({
   const names = namesOf(match);
   const scores = totals(match.scores, names.length);
   const isOver = match.phase === 'over';
-  const deal = useDeal(match);
+  const deal = useDeal(match, hasJustStarted);
   const isMyTurn = isMyMove(match) && !deal.isDealing;
   const predicted = predictedText(match);
 

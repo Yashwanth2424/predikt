@@ -61,7 +61,11 @@ export const LookIcon = () => (
 );
 
 export const CrownIcon = ({ label = 'Leader' }: { label?: string }) => (
-  <svg className="crown" viewBox="0 0 24 24" role="img" aria-label={label}>
+  <svg
+    className="crown"
+    viewBox="0 0 24 24"
+    {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+  >
     <path d="M2 6l5.5 5L12 3l4.5 8L22 6l-2 13H4z" />
   </svg>
 );

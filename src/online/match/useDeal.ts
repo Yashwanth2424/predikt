@@ -3,14 +3,10 @@ import { dealTime } from '../../hooks/cardMotion';
 import type { MatchView } from '../protocol';
 import { isBidding } from './texts';
 
-// The server adds time for dealing, so a longer turn means that the round has just started.
-const hasJustStarted = (match: MatchView) =>
-  isBidding(match) && (match.timeLeft ?? 0) > match.turnTime;
-
 // First the cards are dealt, then the trump card is shown, then the predictions start.
-export function useDeal(match: MatchView) {
+export function useDeal(match: MatchView, hasJustStarted: boolean) {
   const { round, trump } = match;
-  const [dealtRound, setDealtRound] = useState(() => (hasJustStarted(match) ? 0 : round));
+  const [dealtRound, setDealtRound] = useState(() => (hasJustStarted ? 0 : round));
   const [seen, setSeen] = useState({ round, trump });
   const [showsTrump, setShowsTrump] = useState(false);
   const isDealing = isBidding(match) && dealtRound !== round;

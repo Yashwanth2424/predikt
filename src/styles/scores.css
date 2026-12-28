@@ -292,3 +292,7 @@
     sans-serif;
   margin-top: 6px;
 }
+
+.results .best td {
+  color: var(--ink);
+}
