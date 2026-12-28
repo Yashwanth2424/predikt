@@ -26,11 +26,11 @@ const roundOfTwo: Partial<Game> = {
 };
 
 describe('my hand', () => {
-  it('has at most 4 Wizards, including the one that was turned up', () => {
+  it('has at most 4 Oracles, including the one that was turned up', () => {
     const state = start({ round: 8, turnedUp: 'W', dealersChoice: 'r', step: 'cards' });
     const next = run(state, add('W'), add('W'), add('W'), add('W'));
     expect(next.game.hand).toEqual(['W', 'W', 'W']);
-    expect(next.note).toBe('All 4 Wizards are used.');
+    expect(next.note).toBe('All 4 Oracles are used.');
   });
 
   it('cannot be bigger than the round', () => {

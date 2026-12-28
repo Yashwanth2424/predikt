@@ -187,8 +187,8 @@ export function replay(game: Game): RoundState {
     state.handSizes[player]--;
 
     if (suit !== NO_SUIT) {
-      const { led, hasWizard } = state.trick;
-      if (led !== NO_SUIT && !hasWizard && suit !== led) state.voids[player].add(led);
+      const { led, hasOracle } = state.trick;
+      if (led !== NO_SUIT && !hasOracle && suit !== led) state.voids[player].add(led);
       state.voids[player].delete(suit);
     }
     playInto(state.trick, player, code, state.trump);

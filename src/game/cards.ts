@@ -20,8 +20,8 @@ export const cardOf = (suit: Suit, rank: number): Card => `${suit}${rank}`;
 export const faceOf = (card: Card) => (isSpecial(card) ? card : card.slice(1));
 
 export function cardName(card: Card) {
-  if (card === 'W') return 'Wizard';
-  if (card === 'J') return 'Jester';
+  if (card === 'W') return 'Oracle';
+  if (card === 'J') return 'Mist';
   return `${SUIT_NAMES[card[0] as Suit]} ${card.slice(1)}`;
 }
 
@@ -36,27 +36,27 @@ export function sortCards(cards: Card[]) {
 }
 
 // The simulation plays thousands of rounds, so it uses numbers instead of strings:
-// 0-51 are suit * 13 + (rank - 1), then Wizard and Jester.
-export const WIZARD = 52;
-export const JESTER = 53;
+// 0-51 are suit * 13 + (rank - 1), then Oracle and Mist.
+export const ORACLE = 52;
+export const MIST = 53;
 
 export const suitIndex = (code: number) => (code > 51 ? -1 : Math.floor(code / 13));
 export const rankOf = (code: number) => (code % 13) + 1;
 
 export function toCode(card: Card) {
-  if (card === 'W') return WIZARD;
-  if (card === 'J') return JESTER;
+  if (card === 'W') return ORACLE;
+  if (card === 'J') return MIST;
   return SUITS.indexOf(card[0] as Suit) * 13 + Number(card.slice(1)) - 1;
 }
 
 export function fromCode(code: number): Card {
-  if (code === WIZARD) return 'W';
-  if (code === JESTER) return 'J';
+  if (code === ORACLE) return 'W';
+  if (code === MIST) return 'J';
   return cardOf(SUITS[suitIndex(code)], rankOf(code));
 }
 
 export function fullDeck() {
   const deck = Array.from({ length: 52 }, (_, i) => i);
-  for (let i = 0; i < COPIES_OF_SPECIAL; i++) deck.push(WIZARD, JESTER);
+  for (let i = 0; i < COPIES_OF_SPECIAL; i++) deck.push(ORACLE, MIST);
   return deck;
 }

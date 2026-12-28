@@ -16,7 +16,7 @@ export function TopBar({ start, children }: Props) {
       <button
         type="button"
         className="small-button look-button"
-        aria-label={`Change the look to ${game.look === 'blue' ? 'white' : 'blue'}`}
+        aria-label={`Change the look to ${game.look === 'blue' ? 'light' : 'dark'}`}
         onClick={() => switchLookSmoothly(() => dispatch({ type: 'switchLook' }))}
       >
         <LookIcon />

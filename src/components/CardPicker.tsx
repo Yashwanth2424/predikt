@@ -5,6 +5,8 @@ import { useApp } from '../hooks/useApp';
 import { SuitIcon } from './Icons';
 import { PlayingCard } from './PlayingCard';
 
+const REAL_NAMES: Record<Special, string> = { W: 'Wizard', J: 'Jester' };
+
 interface Props {
   stateOf: (card: Card) => 'picked' | 'blocked' | undefined;
   noteFor?: (card: Special) => ReactNode;
@@ -43,6 +45,7 @@ export function CardPicker({ stateOf, noteFor, onPick }: Props) {
               state={stateOf(card)}
               onClick={() => onPick(card)}
             >
+              <small>({REAL_NAMES[card]})</small>
               <small>{noteFor?.(card)}</small>
             </PlayingCard>
           ))}

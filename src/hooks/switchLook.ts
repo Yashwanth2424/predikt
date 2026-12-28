@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom';
 import type { Look } from '../game/game';
 
-const BACKGROUND: Record<Look, string> = { blue: '#1d3fc4', white: '#ffffff' };
+const BACKGROUND: Record<Look, string> = { blue: '#1b1144', white: '#ffffff' };
 
 export function applyLook(look: Look) {
   document.documentElement.dataset.look = look;

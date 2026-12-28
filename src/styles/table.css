@@ -1,7 +1,7 @@
 .table {
   --t1: #3b2fae;
   --t2: #160f58;
-  --rim: #ffe04a;
+  --rim: #4df0c0;
   position: relative;
   width: min(100%, 370px);
   aspect-ratio: 1;
@@ -12,7 +12,7 @@
 [data-look='white'] .table {
   --t1: #7d5bff;
   --t2: #32129c;
-  --rim: #ffc53d;
+  --rim: #4df0c0;
 }
 
 .table::before {
@@ -76,7 +76,7 @@
 }
 
 .chair {
-  --k: #ffd35c;
+  --k: #4df0c0;
   position: absolute;
   transform: translate(-50%, -50%);
   display: grid;
@@ -146,7 +146,7 @@
 }
 
 .player-2 {
-  --k: #46d8c3;
+  --k: #6fbcff;
 }
 
 .player-3 {

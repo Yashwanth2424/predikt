@@ -21,21 +21,21 @@ describe('who wins a trick', () => {
     expect(playTrick(['b13', 'r1', 'b2'], 'r').winner).toBe(1);
   });
 
-  it('is won by the first Wizard', () => {
+  it('is won by the first Oracle', () => {
     expect(playTrick(['b13', 'W', 'g1', 'W'], 'b').winner).toBe(1);
   });
 
-  it('takes the colour of the first normal card after a Jester', () => {
+  it('takes the colour of the first normal card after a Mist', () => {
     expect(playTrick(['J', 'y2', 'g9', 'y5']).winner).toBe(3);
   });
 
-  it('is won by the first Jester if there are only Jesters', () => {
+  it('is won by the first Mist if there are only Mists', () => {
     expect(playTrick(['J', 'J', 'J']).winner).toBe(0);
   });
 });
 
 describe('which cards may be played', () => {
-  it('forces following the led colour, but always allows Wizards and Jesters', () => {
+  it('forces following the led colour, but always allows Oracles and Mists', () => {
     expect(canPlay(['b2', 'g1', 'J', 'W'], ['b13'])).toBe(3);
   });
 
@@ -43,7 +43,7 @@ describe('which cards may be played', () => {
     expect(canPlay(['g1', 'r5'], ['b13'])).toBe(2);
   });
 
-  it('allows everything after a Wizard', () => {
+  it('allows everything after an Oracle', () => {
     expect(canPlay(['b2', 'g1'], ['b13', 'W'])).toBe(2);
   });
 });

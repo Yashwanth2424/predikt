@@ -43,7 +43,15 @@ const crystal = (x: number, y: number, w: number, h: number, lean: number) => {
 };
 const cloud = (y: number, f: string, o: number) =>
   `<path d="M-5 ${y + 40}V${y + 8}q8-12 20-6 8-14 24-5 12-9 22 1 14-8 22 4 12-4 22 6v${32}z" fill="${f}" opacity="${o}"/>`;
-const SCENES: Record<Suit | Special, string> = {
+const puff = (x: number, y: number, size: number, f: string, o: number) =>
+  `<path transform="translate(${x} ${y}) scale(${size})" d="M0 20a10 10 0 0 1 3-19 14 14 0 0 1 26-5 11 11 0 0 1 18 6 9 9 0 0 1 2 18z" fill="${f}" opacity="${o}"/>`;
+const tree = (x: number, y: number, h: number, o: number) =>
+  `<path d="M${x} ${y}V${y - h}M${x} ${y - h * 0.45}l${-h * 0.2} ${-h * 0.22}M${x} ${y - h * 0.6}l${h * 0.18} ${-h * 0.2}M${x} ${y - h * 0.75}l${-h * 0.13} ${-h * 0.16}" stroke="#22343f" stroke-width="${h * 0.055}" stroke-linecap="round" fill="none" opacity="${o}"/>`;
+const wisp = (y: number, o: number, h: number) =>
+  `<path d="M-6 ${y}q16-9 32-2t34-1 46 1v${h}q-30 7-46 1t-34 1-32-2z" fill="#f2f8f7" opacity="${o}"/>`;
+const SIGN =
+  'M12 40L10 13 32 27 50 5 68 27 90 13 88 40Q70 25 50 25T12 40zM5 66Q50 21 95 66 50 111 5 66z';
+const SCENES: Record<Suit | Special | 'back', string> = {
   r: `<defs>${radialGradient('a', 50, 88, 95, [0, '#ffb35c'], [0.35, '#d8361f'], [1, '#3a0610'])}${radialGradient('b', 44, 80, 38, [0, '#fff0a0'], [0.35, '#ff8a2a'], [1, '#a80f1c'])}${linearGradient('c', 0, 112, 0, 140, [0, '#7a3018'], [1, '#240608'])}</defs>
 <rect width="100" height="140" fill="url(#a)"/>${rays(50, 88, 14, '#ffd08a', 0.08)}
 <path d="M0 113h100v27H0z" fill="url(#c)"/><path d="M0 113h100v2H0z" fill="#d97b42"/><path d="M0 125h100M0 134h100" stroke="#1d0405" opacity=".5"/>
@@ -121,52 +129,36 @@ ${dots(
 <path d="M0 118l16-20 10 12 14-24 16 26 12-16 12 12 20-22v54H0z" fill="#173a8f"/><path d="M40 86l6 10-6 4-5-6zM100 86l-9 10 5 4 4-3zM16 98l5 6-5 3-5-3z" fill="#d8ecff" opacity=".9"/>
 <path d="M0 118h100v22H0z" fill="#0e2468"/><path d="M36 122h34M42 127h22M46 132h14M50 137h6" stroke="#cfe8ff" stroke-width="1.800" stroke-linecap="round" opacity=".85"/>
 <path d="M-4 104q16-10 30-2 14-7 26 1 16-7 52-1v8q-30-5-52 1-14-7-26 1-14-6-30 0z" fill="#e6f4ff" opacity=".4"/>${sparkle(20, 34, 5)}${sparkle(84, 50, 4)}`,
-  W: `<defs>${radialGradient('a', 50, 80, 95, [0, '#e7a8ff'], [0.35, '#7a35d6'], [1, '#150636'])}${linearGradient('h', 24, 0, 78, 0, [0, '#9a66ff'], [0.5, '#5a25c0'], [1, '#26095e'])}${linearGradient('k', 10, 0, 90, 0, [0, '#8a55f2'], [1, '#1e064c'])}</defs>
-<rect width="100" height="140" fill="url(#a)"/>${rays(50, 84, 16, '#f3d0ff', 0.1)}
-<circle cx="50" cy="80" r="44" fill="none" stroke="#ffe9a0" stroke-width="1" opacity=".6" stroke-dasharray="1 4"/><circle cx="50" cy="80" r="39" fill="none" stroke="#ffe9a0" stroke-width="1" opacity=".5"/>
-<ellipse cx="50" cy="118" rx="42" ry="8" fill="#0c0224" opacity=".6"/><ellipse cx="50" cy="110" rx="42" ry="11" fill="url(#k)"/><ellipse cx="50" cy="107" rx="30" ry="6" fill="#16043c"/>
-<path d="M22 107C32 84 36 60 48 40c5-8 16-12 26-7-8 1-11 6-10 14 3 22 8 42 14 60-14 8-42 8-56 0z" fill="url(#h)"/>
-<path d="M25 100q25 10 51 0l3 8q-28 11-57 0z" fill="#f0b429"/><path d="M42 101h15v11H42z" fill="#fff0b5"/><path d="M45.500 104h8v5h-8z" fill="#8a4a00"/>
-<path d="M34 92C40 74 44 58 52 44" stroke="#d9c0ff" stroke-width="2.500" fill="none" opacity=".6" stroke-linecap="round"/>
-${sparkle(54, 70, 7, '#ffe27a')}${sparkle(43, 86, 4, '#ffe27a')}${sparkle(64, 90, 4, '#ffe27a')}${sparkle(76, 33, 6, '#fff6c8')}${sparkle(16, 62, 6)}${sparkle(88, 68, 5)}${sparkle(24, 36, 4)}${dots(
-    [
-      [86, 100, 1.3],
-      [12, 92, 1.3],
-      [34, 50, 1],
-      [82, 50, 1.2],
-      [60, 24, 1.2],
-    ],
-    '#fff',
-  )}`,
-  J: `<defs>${radialGradient('v', 50, 74, 90, [0, '#fff', 0.35], [0.4, '#fff', 0], [1, '#200012', 0.75])}${linearGradient('p', 14, 0, 52, 0, [0, '#ffd75a'], [1, '#d98200'])}${linearGradient('q', 48, 0, 88, 0, [0, '#38c6c0'], [1, '#0a5f76'])}</defs>
-<rect width="100" height="140" fill="#c22a78"/>${Array.from({ length: 40 }, (_, i) => {
-    const x = (i % 5) * 25,
-      y = Math.floor(i / 5) * 20;
-    return (i + Math.floor(i / 5)) % 2
-      ? `<path d="M${x + 12.5} ${y - 20}l12.500 20-12.500 20-12.500-20z" fill="#7d1257"/>`
-      : '';
-  }).join('')}<rect width="100" height="140" fill="url(#v)"/>
-<ellipse cx="50" cy="121" rx="34" ry="6" fill="#200012" opacity=".6"/>
-<path d="M24 106C26 80 20 66 8 70c2-18 26-18 36 6l6 30z" fill="url(#p)"/><path d="M76 106c-2-26 4-40 16-36-2-18-26-18-36 6l-6 30z" fill="url(#q)"/>
-<path d="M32 106C34 80 38 56 50 38c12 18 16 42 18 68z" fill="#f3f0ff"/><path d="M50 38c12 18 16 42 18 68H50z" fill="#e2367f"/>
-<path d="M22 102q28 9 56 0v14q-28 9-56 0z" fill="#ffcf3d"/><path d="M22 112q28 9 56 0v4q-28 9-56 0z" fill="#b86a00"/>${dots(
-    [
-      [32, 110, 2.5],
-      [50, 112.5, 2.5],
-      [68, 110, 2.5],
-    ],
-    '#c2185b',
-  )}
-${[
-  [8, 73],
-  [92, 73],
-  [50, 36],
-]
-  .map(
-    ([x, y]) =>
-      `<circle cx="${x}" cy="${y}" r="6" fill="#e39a10"/><circle cx="${x - 1.5}" cy="${y - 1.5}" r="3.600" fill="#fff0a8"/><path d="M${x - 3} ${y + 2.5}h6" stroke="#6a3500" stroke-width="1.300"/>`,
-  )
-  .join('')}${sparkle(22, 42, 5, '#fff3b8')}${sparkle(80, 44, 5, '#fff3b8')}`,
+  W: `<defs><radialGradient id="o1" gradientUnits="userSpaceOnUse" cx="50" cy="72" r="95"><stop offset="0" stop-color="#e7a8ff"/><stop offset=".35" stop-color="#7a35d6"/><stop offset="1" stop-color="#150636"/></radialGradient>
+<radialGradient id="o2" gradientUnits="userSpaceOnUse" cx="42" cy="58" r="42"><stop offset="0" stop-color="#e9fbff"/><stop offset=".4" stop-color="#7fb4ff"/><stop offset=".8" stop-color="#4a2bc4"/><stop offset="1" stop-color="#1e064c"/></radialGradient>
+<radialGradient id="o3" gradientUnits="userSpaceOnUse" cx="50" cy="71" r="10"><stop offset="0" stop-color="#fff6bd"/><stop offset=".6" stop-color="#ffb81f"/><stop offset="1" stop-color="#b85c00"/></radialGradient>
+<linearGradient id="o4" x1="0" x2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#b86a00"/></linearGradient></defs>
+<rect width="100" height="140" fill="url(#o1)"/>${rays(50, 71, 16, '#f3d0ff', 0.11)}
+<circle cx="50" cy="71" r="45" fill="none" stroke="#ffe9a0" stroke-width="1" opacity=".6" stroke-dasharray="1 4"/><circle cx="50" cy="71" r="40" fill="none" stroke="#ffe9a0" opacity=".5"/>
+<ellipse cx="50" cy="123" rx="36" ry="6" fill="#0c0224" opacity=".65"/>
+<path d="M28 98q22 13 44 0l8 20q-30 11-60 0z" fill="url(#o4)"/><path d="M20 118q30 11 60 0l1 4q-31 11-62 0z" fill="#8a4a00"/><path d="M29 104q21 11 42 0" fill="none" stroke="#fff3b8" stroke-width="1.500" opacity=".8"/>
+<circle cx="35" cy="112" r="2.600" fill="#e2367f"/><circle cx="50" cy="115" r="2.600" fill="#38c6c0"/><circle cx="65" cy="112" r="2.600" fill="#e2367f"/>
+<circle cx="50" cy="71" r="33" fill="url(#o2)"/><circle cx="50" cy="71" r="33" fill="none" stroke="#e6d6ff" stroke-width="1.600" opacity=".8"/>
+<path d="M24 71Q50 44 76 71Q50 98 24 71z" fill="#fffaf0"/><path d="M24 71Q50 44 76 71" fill="none" stroke="#2a0f6b" stroke-width="2.500" stroke-linecap="round"/><path d="M24 71Q50 98 76 71" fill="none" stroke="#2a0f6b" stroke-width="1.300" stroke-linecap="round"/>
+<circle cx="50" cy="71" r="12" fill="url(#o3)" stroke="#2a0f6b" stroke-width="1.500"/>${sparkle(50, 71, 9, '#1e064c')}<circle cx="46" cy="66.500" r="2.200" fill="#fff"/>
+<path d="M22 62a29 29 0 0 1 13-16" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".85"/>
+${sparkle(78, 32, 6, '#fff6c8')}${sparkle(14, 54, 5)}${sparkle(88, 60, 4)}${sparkle(56, 22, 4, '#ffe27a')}${sparkle(88, 98, 4, '#ffe27a')}${sparkle(11, 98, 4)}`,
+  J: `<defs><linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33505f"/><stop offset=".5" stop-color="#7f9da5"/><stop offset="1" stop-color="#c9d8d6"/></linearGradient><radialGradient id="m2"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="#eef6f3" stop-opacity=".55"/><stop offset="1" stop-color="#eef6f3" stop-opacity="0"/></radialGradient><radialGradient id="m3"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".25" stop-color="#ffc861" stop-opacity=".6"/><stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient><linearGradient id="m4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7a86" stop-opacity="0"/><stop offset="1" stop-color="#3a5664" stop-opacity=".85"/></linearGradient></defs>
+<rect width="100" height="140" fill="url(#m1)"/><circle cx="60" cy="50" r="40" fill="url(#m2)"/>
+<path d="M0 92l18-22 14 14 20-26 20 28 12-12 16 16v50H0z" fill="#4c6a76" opacity=".45"/>${wisp(80, 0.45, 9)}
+${tree(16, 122, 62, 0.75)}${tree(86, 120, 54, 0.6)}${tree(31, 112, 34, 0.35)}${tree(72, 110, 30, 0.3)}
+${wisp(92, 0.55, 10)}
+<circle cx="50" cy="98" r="24" fill="url(#m3)"/><path d="M50 70q7 3 8.500 12 1 6-1.500 9 6 8 9 33H34q3-25 9-33-2.500-3-1.500-9Q43 73 50 70z" fill="#1b2a34"/><path d="M50 77q4.500 3 5 9 0 4-5 4t-5-4q.5-6 5-9z" fill="#0c151b"/><path d="M57 95q6 1 11 1" stroke="#1b2a34" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="65.500" y="99" width="7" height="9" rx="1.500" fill="#ffdf7a" stroke="#1b2a34" stroke-width="1.500"/><circle cx="69" cy="103.500" r="13" fill="url(#m3)" opacity=".9"/>
+${wisp(108, 0.6, 11)}${wisp(119, 0.6, 30)}${puff(-10, 118, 1, '#dfe9e8', 0.9)}${puff(26, 122, 1.1, '#cfdcdc', 0.95)}${puff(66, 117, 1.1, '#dfe9e8', 0.9)}<path d="M0 122h100v18H0z" fill="url(#m4)"/>${puff(50, 22, 0.6, '#fff', 0.5)}${puff(8, 44, 0.45, '#fff', 0.4)}`,
+  back: `<rect width="100" height="140" fill="#5b34e6"/>${Array.from(
+    { length: 63 },
+    (_, i) => {
+      const row = Math.floor(i / 7);
+      return `<path transform="translate(${(i % 7) * 18 - (row % 2 ? 9 : 0)} ${row * 17 - 3}) scale(.1)" d="${SIGN}" fill="#4df0c0" opacity=".22"/>`;
+    },
+  ).join(
+    '',
+  )}<rect x="6" y="6" width="88" height="128" rx="5" fill="none" stroke="#4df0c0" stroke-width="1.500" opacity=".7"/><circle cx="50" cy="70" r="29" fill="#1b1144"/><g transform="translate(29 50) scale(.42)"><path d="${SIGN}" fill="#4df0c0" stroke="#4df0c0" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="66" r="15.500" fill="#1b1144"/>${sparkle(50, 66, 11, '#4df0c0')}</g>`,
 };
 
 export function applyCardArt() {

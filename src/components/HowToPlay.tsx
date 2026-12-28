@@ -35,21 +35,22 @@ export const HowToPlay = ({ onClose }: { onClose: () => void }) => (
       <p className="with-cards">
         <RuleCard card="W" />
         <span>
-          <b>Wizard</b> always wins. The first one in a trick counts. After a Wizard,
+          <b>Oracle</b> always wins. The first one in a trick counts. After an Oracle,
           everyone may play any card.
         </span>
       </p>
       <p className="with-cards">
         <RuleCard card="J" />
         <span>
-          <b>Jester</b> always loses, unless everyone plays one. You may play Wizards and
-          Jesters at any time.
+          <b>Mist</b> always loses, unless everyone plays one. You may play Oracles and
+          Mists at any time.
         </span>
       </p>
       <p>
-        If a Wizard shows up as the trump card, the dealer picks the colour. A Jester
-        means no trump.
+        If an Oracle shows up as the trump card, the dealer picks the colour. A Mist means
+        no trump.
       </p>
+      <p>Real Wizard cards on the table? Oracle is the Wizard, and Mist is the Jester.</p>
       <h3>Points</h3>
       <ul>
         <li>

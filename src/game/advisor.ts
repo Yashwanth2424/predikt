@@ -1,4 +1,4 @@
-import { JESTER, rankOf, suitIndex, WIZARD } from './cards';
+import { MIST, rankOf, suitIndex, ORACLE } from './cards';
 import { points } from './scores';
 import { legalCards, newTrick, playInto, power, type Trick } from './trick';
 
@@ -33,8 +33,8 @@ interface Candidate {
 }
 
 const value = (card: number, trump: number) => {
-  if (card === WIZARD) return 100;
-  if (card === JESTER) return -1;
+  if (card === ORACLE) return 100;
+  if (card === MIST) return -1;
   return suitIndex(card) === trump ? 20 + rankOf(card) : rankOf(card);
 };
 
@@ -42,8 +42,8 @@ const PLAIN_STRENGTH = [0.02, 0.05, 0.12, 0.24, 0.42, 0.68];
 
 // Rough chance that a card wins a trick.
 function strength(card: number, trump: number, players: number) {
-  if (card === WIZARD) return 0.97;
-  if (card === JESTER) return 0;
+  if (card === ORACLE) return 0.97;
+  if (card === MIST) return 0;
   const rank = rankOf(card);
   const fewPlayers = (6 - players) * 0.04;
   if (suitIndex(card) === trump) return Math.min(0.95, 0.25 + rank * 0.052 + fewPlayers);
@@ -82,17 +82,17 @@ function chooseCard(
 
   const winning = legal.filter((c) => power(c, trick, trump) > trick.best);
   if (!winning.length) return pickByValue(legal, trump, false);
-  const withoutWizard = winning.filter((c) => c !== WIZARD);
+  const withoutOracle = winning.filter((c) => c !== ORACLE);
   if (isLast)
-    return withoutWizard.length ? pickByValue(withoutWizard, trump, false) : WIZARD;
+    return withoutOracle.length ? pickByValue(withoutOracle, trump, false) : ORACLE;
 
-  const top = withoutWizard.length ? pickByValue(withoutWizard, trump, true) : null;
-  if (top !== null && top !== JESTER) {
+  const top = withoutOracle.length ? pickByValue(withoutOracle, trump, true) : null;
+  if (top !== null && top !== MIST) {
     const strongTrump = suitIndex(top) === trump && rankOf(top) >= 6;
     if (rankOf(top) >= 11 || strongTrump) return top;
   }
   const mustHurry = need >= hand.length - 1 || hand.length < 4;
-  if (winning.includes(WIZARD) && mustHurry) return WIZARD;
+  if (winning.includes(ORACLE) && mustHurry) return ORACLE;
   if (need >= hand.length && top !== null) return top;
   return pickByValue(legal, trump, false);
 }
@@ -286,6 +286,6 @@ export function isSureWin({ trick, trump, players, unseen }: Situation, card: nu
   const next = { ...trick };
   playInto(next, 0, card, trump);
   if (next.winner !== 0) return false;
-  if (next.size === players || card === WIZARD) return true;
+  if (next.size === players || card === ORACLE) return true;
   return !unseen.some((other) => power(other, next, trump) > next.best);
 }

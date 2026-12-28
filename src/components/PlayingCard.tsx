@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { cardName, colourOf, faceOf, type Card } from '../game/cards';
+import { cardName, colourOf, faceOf, isSpecial, type Card } from '../game/cards';
+import { EyeIcon, MistIcon } from './Icons';
 
 interface Props {
   card: Card;
@@ -23,7 +24,15 @@ export function PlayingCard({
   const className = ['card', `card-${colourOf(card)}`, state].filter(Boolean).join(' ');
   const content = (
     <>
-      {text === 'name' && card.length === 1 ? cardName(card) : faceOf(card)}
+      {!isSpecial(card) ? (
+        faceOf(card)
+      ) : text === 'name' ? (
+        cardName(card)
+      ) : card === 'W' ? (
+        <EyeIcon />
+      ) : (
+        <MistIcon />
+      )}
       {children}
     </>
   );
@@ -31,7 +40,11 @@ export function PlayingCard({
 
   if (!onClick) {
     return (
-      <span className={className} {...data}>
+      <span
+        className={className}
+        {...(isSpecial(card) && text === 'face' && { role: 'img', 'aria-label': label })}
+        {...data}
+      >
         {content}
       </span>
     );

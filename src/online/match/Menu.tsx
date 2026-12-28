@@ -43,7 +43,7 @@ export function Menu({ isAlone, onHelp, onLeave, onClose }: Props) {
           type="button"
           onClick={() => switchLookSmoothly(() => dispatch({ type: 'switchLook' }))}
         >
-          Look <b>{game.look === 'white' ? 'White' : 'Blue'}</b>
+          Look <b>{game.look === 'white' ? 'Light' : 'Dark'}</b>
         </button>
         <button type="button" onClick={onHelp}>
           How to play

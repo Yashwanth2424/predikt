@@ -13,7 +13,7 @@ const lastTwoCards: Game = {
   predictions: [1, 0, 0],
 };
 
-it('knows that a Wizard is a sure win', () => {
+it('knows that an Oracle is a sure win', () => {
   const state = replay(lastTwoCards);
   expect(isSureWin(state, toCode('W'))).toBe(true);
   expect(isSureWin(state, toCode('r1'))).toBe(false);

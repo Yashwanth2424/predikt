@@ -17,11 +17,31 @@ export function SuitIcon({ suit }: { suit: Tab }) {
       )}
       {suit === 'b' && <path d="M14.5 1a11 11 0 1 0 8.3 15.2A9.5 9.5 0 0 1 14.5 1z" />}
       {suit === 'special' && (
-        <path d="M13 1l5 15c3 .5 5 1.5 5 3 0 2-5 3.5-11 3.5S1 21 1 19c0-1.5 2-2.5 5-3z" />
+        <path
+          d="M12 4.500Q19 4.500 23.500 12 19 19.500 12 19.500T.5 12Q5 4.500 12 4.500zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"
+          fillRule="evenodd"
+        />
       )}
     </svg>
   );
 }
+
+export const EyeIcon = () => (
+  <svg className="special-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M1.500 12Q12 1.500 22.500 12 12 22.500 1.500 12z" />
+    <circle cx="12" cy="12" r="3.800" />
+  </svg>
+);
+
+export const MistIcon = () => (
+  <svg className="special-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 17.500h13M8 21.800h12" />
+    <path
+      className="cloud"
+      d="M6.500 13.500a4 4 0 0 1 .3-8 5.500 5.500 0 0 1 10.400.6 3.700 3.700 0 0 1 .3 7.400z"
+    />
+  </svg>
+);
 
 export const PersonIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">

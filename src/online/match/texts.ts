@@ -13,14 +13,14 @@ export const isMyMove = (match: MatchView) =>
 
 export function trumpText({ trump, turnedUp, phase, dealer, players }: MatchView) {
   if (trump) return `${SUIT_NAMES[trump]} is trump`;
-  if (phase !== 'trump') return turnedUp ? 'Jester: no trump' : 'No trump this round';
+  if (phase !== 'trump') return turnedUp ? 'Mist: no trump' : 'No trump this round';
   return dealer === 0
     ? 'You choose the trump'
     : `${players[dealer].name} chooses the trump`;
 }
 
 const withCard = (card: Card) =>
-  isSpecial(card) ? `a ${cardName(card)}` : cardName(card);
+  isSpecial(card) ? `${card === 'W' ? 'an' : 'a'} ${cardName(card)}` : cardName(card);
 
 function waitingText({ players, turn, phase }: MatchView) {
   const { name, status } = players[turn];

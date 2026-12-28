@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FannedCards } from '../components/FannedCards';
 import { FullScreenHelp } from '../components/FullScreenHelp';
+import { Mark, Wordmark } from '../components/Logo';
 import { HowToPlay } from '../components/HowToPlay';
 import { TopBar } from '../components/TopBar';
 import { useInstall } from '../hooks/useInstall';
@@ -18,7 +19,10 @@ export function HomeScreen() {
       <TopBar />
       <main className="home">
         <div className="brand">
-          <h1 tabIndex={-1}>Predikt</h1>
+          <Mark />
+          <h1 tabIndex={-1}>
+            <Wordmark />
+          </h1>
           <p>Call your tricks. Win the table.</p>
         </div>
         <button

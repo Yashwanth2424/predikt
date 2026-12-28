@@ -1,6 +1,6 @@
 # Predikt
 
-A browser card game with Wizards and Jesters. Predict your tricks, then win exactly that many.
+A browser card game with Oracles and Mists. Predict your tricks, then win exactly that many.
 No download and no sign-up. It has three sections:
 
 - **Play with friends** – an online game for 3 to 6 people, each on their own phone. Computer
@@ -8,7 +8,7 @@ No download and no sign-up. It has three sections:
   picture, chat and send emoji reactions
 - **Play with computer** – the same game against 2 to 5 computer players. It runs completely in
   the browser, so it works without internet and has no time limit
-- **Trick helper** – used next to a real game with real cards. It tracks every card, suggests
+- **Trick helper** – used next to a real game with real cards, also with Wizard cards. It tracks every card, suggests
   a prediction and a card to play, and keeps the score
 
 The app remembers the last 10 finished online and computer games on your own phone.
@@ -22,7 +22,7 @@ The app remembers the last 10 finished online and computer games on your own pho
 - Works for 3 to 6 players
 - Enter your hand, everyone's predictions and each card that is played
 - Suggests how many tricks to predict and which card to play, with a short reason
-- Blocks things the rules don't allow, such as a fifth Wizard
+- Blocks things the rules don't allow, such as a fifth Oracle
 - Adds up the points after every round, shows who moved up and lets you fix mistakes
 - Works without internet after the first visit, and keeps the screen on during a round
 - Saves the game in the browser, without an account
@@ -50,8 +50,8 @@ will surprise it.
 
 ## Rules it uses
 
-- Follow the led colour if you can. Wizards and Jesters are always allowed
-- House rule: after a Wizard, any card may be played
+- Follow the led colour if you can. Oracles and Mists are always allowed
+- House rule: after an Oracle, any card may be played
 - The last round has no trump
 - Predictions may not add up to the number of tricks
 - Exact prediction: 20 points plus 10 per trick. Otherwise minus 10 for each trick off

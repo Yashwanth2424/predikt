@@ -152,7 +152,7 @@
 }
 
 .tray-special .card-J {
-  background-color: #8c1a5e;
+  background-color: #3a5664;
 }
 
 .tray-colours .card {
@@ -297,4 +297,24 @@
   display: block;
   position: static;
   transform-origin: 50% 50%;
+}
+
+.special-icon {
+  display: none;
+  width: 0.95em;
+  height: 0.95em;
+  fill: #fff;
+  filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 3px #000a);
+}
+
+.special-icon path:not(.cloud) {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fan-row .special-icon {
+  display: block;
 }

@@ -9,7 +9,7 @@ function DealersChoice() {
   return (
     <>
       <Heading title="Which colour did the dealer choose?">
-        A Wizard was turned up
+        An Oracle (Wizard) was turned up
       </Heading>
       <div className="tray tray-colours">
         {SUITS.map((suit) => (

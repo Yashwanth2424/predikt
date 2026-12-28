@@ -80,18 +80,18 @@ it('only accepts moves from the person whose turn it is', () => {
   expect(move(match, 0, { type: 'play', card: 'r5' }, here)?.turn).toBe(1);
 });
 
-it('makes players follow the colour, except after a Wizard', () => {
+it('makes players follow the colour, except after an Oracle', () => {
   const led = playing({ turn: 1, table: [{ player: 0, card: 'r5', index: 0 }] });
   expect(move(led, 1, { type: 'play', card: 'b1' }, here)).toBeNull();
   expect(move(led, 1, { type: 'play', card: 'r9' }, here)).not.toBeNull();
-  const wizard = playing({
+  const oracle = playing({
     turn: 1,
     table: [
       { player: 0, card: 'r5', index: 0 },
       { player: 2, card: 'W', index: 1 },
     ],
   });
-  expect(move(wizard, 1, { type: 'play', card: 'b1' }, here)).not.toBeNull();
+  expect(move(oracle, 1, { type: 'play', card: 'b1' }, here)).not.toBeNull();
 });
 
 it('gives the trick to the winner, who leads the next one', () => {
@@ -125,7 +125,7 @@ it('blocks the prediction that would add up to the number of tricks', () => {
   expect(matchFor(match, 0, here, 0).forbidden).toBeNull();
 });
 
-it('lets the dealer choose the trump colour after a Wizard', () => {
+it('lets the dealer choose the trump colour after an Oracle', () => {
   const match = playing({ phase: 'trump', turn: 2, trump: null, turnedUp: 'W' });
   expect(move(match, 0, { type: 'chooseTrump', suit: 'g' }, here)).toBeNull();
   expect(move(match, 2, { type: 'chooseTrump', suit: 'g' }, here)).toMatchObject({
