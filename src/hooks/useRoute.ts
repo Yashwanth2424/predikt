@@ -5,11 +5,13 @@ export type Route =
   | { page: 'home' }
   | { page: 'helper' }
   | { page: 'friends' }
+  | { page: 'computer'; isPlaying?: boolean }
   | { page: 'room'; code: string };
 
 function parse(hash: string): Route {
   const [page, value = ''] = hash.replace(/^#\/?/, '').split('/');
   if (page === 'helper' || page === 'friends') return { page };
+  if (page === 'computer') return { page, isPlaying: value === 'game' };
   const code = cleanCode(value);
   if (page === 'room') return isCode(code) ? { page, code } : { page: 'friends' };
   return { page: 'home' };
@@ -17,6 +19,9 @@ function parse(hash: string): Route {
 
 const hashOf = (route: Route) => {
   if (route.page === 'home') return '#/';
+  if (route.page === 'computer') {
+    return route.isPlaying ? '#/computer/game' : '#/computer';
+  }
   return route.page === 'room' ? `#/room/${route.code}` : `#/${route.page}`;
 };
 

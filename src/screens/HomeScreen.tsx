@@ -27,10 +27,25 @@ export function HomeScreen() {
           <strong>Play with friends</strong>
           <span>3–6 players · No sign-up</span>
         </button>
-        <button type="button" className="choice" onClick={() => goTo({ page: 'helper' })}>
-          <strong>Trick helper</strong>
-          <span>Tips and scores for real-card games</span>
-        </button>
+        <div className="choices">
+          {' '}
+          <button
+            type="button"
+            className="choice"
+            onClick={() => goTo({ page: 'computer' })}
+          >
+            <strong>Play with computer</strong>
+            <span>No waiting, no internet needed</span>
+          </button>
+          <button
+            type="button"
+            className="choice"
+            onClick={() => goTo({ page: 'helper' })}
+          >
+            <strong>Trick helper</strong>
+            <span>Tips and scores for real cards</span>
+          </button>
+        </div>{' '}
         <div className="home-links">
           <button type="button" onClick={() => setSheet('rules')}>
             How to play

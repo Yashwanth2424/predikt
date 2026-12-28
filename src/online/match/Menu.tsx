@@ -5,12 +5,13 @@ import { chatSwitch, soundSwitch } from '../settings';
 import { play } from '../sounds';
 
 interface Props {
+  isAlone: boolean;
   onHelp: () => void;
   onLeave: () => void;
   onClose: () => void;
 }
 
-export function Menu({ onHelp, onLeave, onClose }: Props) {
+export function Menu({ isAlone, onHelp, onLeave, onClose }: Props) {
   const { game, dispatch } = useApp();
   const hasSound = soundSwitch.use();
   const hasChat = chatSwitch.use();
@@ -28,14 +29,16 @@ export function Menu({ onHelp, onLeave, onClose }: Props) {
         >
           Sound <b>{hasSound ? 'On' : 'Off'}</b>
         </button>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={hasChat}
-          onClick={() => chatSwitch.set(!hasChat)}
-        >
-          Chat <b>{hasChat ? 'On' : 'Off'}</b>
-        </button>
+        {!isAlone && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={hasChat}
+            onClick={() => chatSwitch.set(!hasChat)}
+          >
+            Chat <b>{hasChat ? 'On' : 'Off'}</b>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => switchLookSmoothly(() => dispatch({ type: 'switchLook' }))}

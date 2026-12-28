@@ -22,10 +22,11 @@ import { useMatchSounds } from './useMatchSounds';
 
 interface Props {
   match: MatchView;
+  isAlone?: boolean;
   hasJustStarted: boolean;
-  reactions: Reaction[];
-  chatButton: ReactNode;
-  onReact: (emoji: number) => boolean;
+  reactions?: Reaction[];
+  chatButton?: ReactNode;
+  onReact?: (emoji: number) => boolean;
   endsAt: number | null;
   isHost: boolean;
   canStart: boolean;
@@ -57,8 +58,9 @@ function readyLabel({ ready, players, round, rounds }: MatchView) {
 
 export function MatchScreen({
   match,
+  isAlone = false,
   hasJustStarted,
-  reactions,
+  reactions = [],
   chatButton,
   onReact,
   endsAt,
@@ -90,8 +92,8 @@ export function MatchScreen({
   useScreenAwake(!isOver);
   useMatchSounds(match, { ...deal, isMyTurn, showsResult });
 
-  const reactButton = <ReactButton onReact={onReact} />;
-  const social = (
+  const reactButton = onReact && <ReactButton onReact={onReact} />;
+  const social = !isAlone && (
     <div className="social">
       {chatButton}
       {reactButton}
@@ -103,7 +105,10 @@ export function MatchScreen({
     if (showsScores || isOver) {
       return (
         <Screen
-          back={{ label: 'Leave', onClick: () => setQuestion('leave') }}
+          back={{
+            label: 'Leave',
+            onClick: isOver && isAlone ? onLeave : () => setQuestion('leave'),
+          }}
           next={
             !isOver
               ? {
@@ -131,13 +136,17 @@ export function MatchScreen({
           {isOver && match.scores.length > 0 && (
             <Awards names={names} scores={match.scores} />
           )}
-          {isHost && (
+          {isHost && (isOver || !isAlone) && (
             <button
               type="button"
               className="link centred"
               onClick={() => (isOver ? send({ type: 'endGame' }) : setQuestion('end'))}
             >
-              {isOver ? 'Back to room' : 'End game for everyone'}
+              {!isOver
+                ? 'End game for everyone'
+                : isAlone
+                  ? 'Change game'
+                  : 'Back to room'}
             </button>
           )}
         </Screen>
@@ -210,6 +219,7 @@ export function MatchScreen({
       )}
       {sheet === 'menu' && (
         <Menu
+          isAlone={isAlone}
           onHelp={() => setSheet('rules')}
           onLeave={() => {
             setSheet(null);
@@ -226,7 +236,13 @@ export function MatchScreen({
       {question === 'leave' && (
         <Confirm
           question={isOver ? 'Leave the room?' : 'Leave the game?'}
-          detail={isOver ? undefined : 'Auto-play will finish your cards.'}
+          detail={
+            isOver
+              ? undefined
+              : isAlone
+                ? 'Your game is saved. You can continue later.'
+                : 'Auto-play will finish your cards.'
+          }
           answer="Leave"
           onYes={onLeave}
           onNo={() => setQuestion(null)}

@@ -14,7 +14,6 @@ import {
   continueIfReady,
   isWaitingForMove,
   move,
-  startMatch,
   timeUp,
   withDeadline,
   withTimeToLook,
@@ -29,6 +28,7 @@ import {
   presenceOf,
   readMessage,
   seatOf,
+  startIn,
   viewFor,
   withComputer,
   withLook,
@@ -144,19 +144,7 @@ export class GameRoom extends DurableObject<Env> {
       case 'start':
         if (!isHost || room.players.length < MIN_PLAYERS) return;
         if (room.match && room.match.phase !== 'over') return;
-        return this.updateMatch(
-          room,
-          startMatch(
-            room.players.map(({ id, name, look, isComputer }) => ({
-              id,
-              name,
-              look,
-              isComputer,
-            })),
-            undefined,
-            room.length,
-          ),
-        );
+        return this.updateMatch(room, startIn(room));
       case 'endGame':
         if (isHost) await this.update({ ...room, match: null });
         return;

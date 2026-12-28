@@ -15,7 +15,7 @@ import {
   type Look,
   type RoomView,
 } from '../src/online/protocol';
-import { matchFor, type Match, type Presence } from './match';
+import { matchFor, startMatch, type Match, type Presence } from './match';
 
 interface Player {
   id: string;
@@ -137,6 +137,13 @@ export const withoutPlayer = (room: Room, id: string): Room => ({
   ...room,
   players: room.players.filter((p) => p.id !== id),
 });
+
+export const startIn = ({ players, length }: Room) =>
+  startMatch(
+    players.map(({ id, name, look, isComputer }) => ({ id, name, look, isComputer })),
+    undefined,
+    length,
+  );
 
 export const hostOf = (room: Room, online: Set<string>) =>
   room.players.find((p) => online.has(p.id))?.id;

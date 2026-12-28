@@ -6,6 +6,7 @@ import { applyLook } from './hooks/switchLook';
 import { AppContext } from './hooks/useApp';
 import { useAppUpdates } from './hooks/useAppUpdates';
 import { useRoute } from './hooks/useRoute';
+import { Computer } from './online/computer/Computer';
 import { Online } from './online/Online';
 import { HomeScreen } from './screens/HomeScreen';
 
@@ -25,6 +26,7 @@ function CurrentPage() {
   }, [route.page]);
   if (route.page === 'helper') return <Helper />;
   if (route.page === 'home') return <HomeScreen />;
+  if (route.page === 'computer') return <Computer isPlaying={route.isPlaying} />;
   return <Online code={route.page === 'room' ? route.code : undefined} />;
 }
 

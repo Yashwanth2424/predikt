@@ -60,7 +60,7 @@
 }
 
 .fanned > span {
-  width: 68px;
+  width: min(68px, 17vw);
   margin-inline: -11px;
   transform-origin: 50% 130%;
   rotate: var(--turn);

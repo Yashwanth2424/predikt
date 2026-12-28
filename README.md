@@ -1,11 +1,13 @@
 # Predikt
 
 A browser card game with Wizards and Jesters. Predict your tricks, then win exactly that many.
-No download and no sign-up. It has two sections:
+No download and no sign-up. It has three sections:
 
 - **Play with friends** – an online game for 3 to 6 people, each on their own phone. Computer
   players can fill empty seats, the host can choose a shorter game, and everyone can pick a
   picture, chat and send emoji reactions
+- **Play with computer** – the same game against 2 to 5 computer players. It runs completely in
+  the browser, so it works without internet and has no time limit
 - **Trick helper** – used next to a real game with real cards. It tracks every card, suggests
   a prediction and a card to play, and keeps the score
 
