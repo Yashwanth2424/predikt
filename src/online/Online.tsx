@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Heading, Screen } from '../components/Layout';
 import { TopBar } from '../components/TopBar';
 import { goTo } from '../hooks/useRoute';
@@ -7,6 +7,7 @@ import { MIN_PLAYERS, type RefusedReason } from './protocol';
 import { FriendsScreen } from './screens/FriendsScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { leaveSeat, loadOnline } from './seat';
+import { allowSound } from './sounds';
 import { useRoom } from './useRoom';
 
 const PROBLEMS: Record<RefusedReason, string> = {
@@ -74,6 +75,8 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
 export function Online({ code }: { code?: string }) {
   const [problem, setProblem] = useState('');
   const [seat, setSeat] = useState(() => loadOnline().seat);
+
+  useEffect(allowSound, []);
 
   const giveUpSeat = useCallback(() => {
     leaveSeat();

@@ -30,6 +30,14 @@ export const PersonIcon = () => (
   </svg>
 );
 
+export const MenuIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="4.5" cy="12" r="2.3" />
+    <circle cx="12" cy="12" r="2.3" />
+    <circle cx="19.5" cy="12" r="2.3" />
+  </svg>
+);
+
 export const LookIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path

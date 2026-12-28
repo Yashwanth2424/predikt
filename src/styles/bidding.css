@@ -364,7 +364,7 @@
     display: none;
   }
 
-  .small-button:not(.look-button) {
+  .small-button:not(.look-button, .menu-button) {
     padding-inline: 10px;
   }
 }

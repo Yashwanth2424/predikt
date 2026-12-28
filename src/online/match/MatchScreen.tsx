@@ -1,18 +1,21 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
+import { HowToPlay } from '../../components/HowToPlay';
+import { MenuIcon } from '../../components/Icons';
 import { Heading, Screen } from '../../components/Layout';
 import { Ranking } from '../../components/Ranking';
 import { RoundResult } from '../../components/RoundResult';
-import { TopBar } from '../../components/TopBar';
 import { plural } from '../../game/game';
 import { totals, winnerTitle } from '../../game/scores';
 import { animateTable, COLLECT_TIME } from '../../hooks/cardMotion';
 import { useScreenAwake } from '../../hooks/useScreenAwake';
 import { Confirm } from '../Confirm';
 import { MIN_PLAYERS, type ClientMessage, type MatchView } from '../protocol';
+import { Menu } from './Menu';
 import { TableScreen } from './TableScreen';
 import { namesOf, predictedText } from './texts';
 import { TrumpCard, TrumpChip } from './Trump';
 import { useDeal } from './useDeal';
+import { useMatchSounds } from './useMatchSounds';
 
 interface Props {
   match: MatchView;
@@ -57,6 +60,7 @@ export function MatchScreen({
 }: Props) {
   const [scoresFor, setScoresFor] = useState<number | null>(null);
   const [question, setQuestion] = useState<'leave' | 'end' | null>(null);
+  const [sheet, setSheet] = useState<'menu' | 'rules' | null>(null);
   // Closes by itself when a round ends.
   const showsScores = scoresFor === match.scores.length;
   const showsResult = useShowsResult(match);
@@ -75,6 +79,7 @@ export function MatchScreen({
     window.scrollTo(0, 0);
   }, [showsResult, showsScores]);
   useScreenAwake(!isOver);
+  useMatchSounds(match, { ...deal, isMyTurn, showsResult });
 
   const isPlaying = !showsScores && !showsResult && !isOver;
 
@@ -143,30 +148,21 @@ export function MatchScreen({
 
   return (
     <div className="app">
-      <TopBar
-        start={
-          <>
-            <p className="round-title" role="status">
-              {isConnected ? (
-                <>
-                  <span>Round </span>
-                  {match.round} of {match.rounds}
-                </>
-              ) : (
-                'Reconnecting…'
-              )}
-              {isConnected && !deal.isDealing && predicted && <small>{predicted}</small>}
-            </p>
-            {isPlaying && (
-              <TrumpChip
-                match={match}
-                isHidden={deal.isDealing}
-                onClick={deal.showTrump}
-              />
-            )}
-          </>
-        }
-      >
+      <header>
+        <p className="round-title" role="status">
+          {isConnected ? (
+            <>
+              <span>Round </span>
+              {match.round} of {match.rounds}
+            </>
+          ) : (
+            'Reconnecting…'
+          )}
+          {isConnected && !deal.isDealing && predicted && <small>{predicted}</small>}
+        </p>
+        {isPlaying && (
+          <TrumpChip match={match} isHidden={deal.isDealing} onClick={deal.showTrump} />
+        )}
         {!isOver && (
           <button
             type="button"
@@ -176,11 +172,30 @@ export function MatchScreen({
             {showsScores ? 'Close' : 'Scores'}
           </button>
         )}
-      </TopBar>
+        <button
+          type="button"
+          className="small-button menu-button"
+          aria-label="Menu"
+          onClick={() => setSheet('menu')}
+        >
+          <MenuIcon />
+        </button>
+      </header>
       {page()}
       {isPlaying && deal.showsTrump && (
         <TrumpCard match={match} isNew={deal.isDealing} onClose={deal.hideTrump} />
       )}
+      {sheet === 'menu' && (
+        <Menu
+          onHelp={() => setSheet('rules')}
+          onLeave={() => {
+            setSheet(null);
+            setQuestion('leave');
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === 'rules' && <HowToPlay onClose={() => setSheet(null)} />}
       {question === 'leave' && (
         <Confirm
           question={isOver ? 'Leave the room?' : 'Leave the game?'}

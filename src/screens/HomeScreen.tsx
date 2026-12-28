@@ -1,8 +1,15 @@
+import { useState } from 'react';
 import { FannedCards } from '../components/FannedCards';
+import { FullScreenHelp } from '../components/FullScreenHelp';
+import { HowToPlay } from '../components/HowToPlay';
 import { TopBar } from '../components/TopBar';
+import { useInstall } from '../hooks/useInstall';
 import { goTo } from '../hooks/useRoute';
 
 export function HomeScreen() {
+  const [sheet, setSheet] = useState<'rules' | 'fullScreen' | null>(null);
+  const { canInstall, install } = useInstall();
+  const close = () => setSheet(null);
   return (
     <div className="app">
       <TopBar />
@@ -24,7 +31,19 @@ export function HomeScreen() {
           <strong>Trick helper</strong>
           <span>Tips and scores for real-card games</span>
         </button>
+        <div className="home-links">
+          <button type="button" onClick={() => setSheet('rules')}>
+            How to play
+          </button>
+          {canInstall && (
+            <button type="button" onClick={install ?? (() => setSheet('fullScreen'))}>
+              Play in full screen
+            </button>
+          )}
+        </div>
       </main>
+      {sheet === 'rules' && <HowToPlay onClose={close} />}
+      {sheet === 'fullScreen' && <FullScreenHelp onClose={close} />}
     </div>
   );
 }

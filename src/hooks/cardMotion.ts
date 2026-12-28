@@ -239,7 +239,7 @@ export function animateCards({
   });
 }
 
-const dealGap = (cards: number) => Math.min(70, 900 / cards);
+export const dealGap = (cards: number) => Math.min(70, 900 / cards);
 
 export const dealTime = (cards: number) => 250 + TRAVEL + dealGap(cards) * (cards - 1);
 
