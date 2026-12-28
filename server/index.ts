@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
   isCode,
+  MAX_PLAYERS,
   MIN_PLAYERS,
   type Move,
   type RefusedReason,
@@ -25,6 +26,7 @@ import {
   readMessage,
   seatOf,
   viewFor,
+  withComputer,
   withoutPlayer,
   type Room,
 } from './room';
@@ -121,12 +123,18 @@ export class GameRoom extends DurableObject<Env> {
       case 'remove':
         if (!isHost || room.match || message.id === playerId) return;
         return this.removePlayer(room, message.id, 'removed');
+      case 'addComputer':
+        if (!isHost || room.players.length >= MAX_PLAYERS) return;
+        if (!room.match) await this.update(withComputer(room));
+        return;
       case 'start':
         if (!isHost || room.players.length < MIN_PLAYERS) return;
         if (room.match && room.match.phase !== 'over') return;
         return this.updateMatch(
           room,
-          startMatch(room.players.map(({ id, name }) => ({ id, name }))),
+          startMatch(
+            room.players.map(({ id, name, isComputer }) => ({ id, name, isComputer })),
+          ),
         );
       case 'endGame':
         if (isHost) await this.update({ ...room, match: null });

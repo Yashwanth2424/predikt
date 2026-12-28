@@ -13,11 +13,14 @@ import { saveScore, sum, type RoundScore } from '../src/game/scores';
 import { legalCards, newTrick, NO_SUIT, playInto, power } from '../src/game/trick';
 import type { MatchView, Move, Phase, PlayedCard } from '../src/online/protocol';
 
+import { expectedTricks } from './computer';
+
 export const TURN_TIME = 45_000;
 const IDLE_TIME = 15_000;
 const AWAY_TIME = 8_000;
 const LEFT_TIME = 1_500;
 const TRICK_TIME = 3_000;
+const COMPUTER_TIME = 1_400;
 const DEAL_TIME = 4_000;
 const RESULT_TIME = 40_000;
 
@@ -25,6 +28,7 @@ export interface Seat {
   id: string;
   name: string;
   isIdle?: boolean;
+  isComputer?: boolean;
 }
 
 export interface Match {
@@ -205,7 +209,9 @@ export function continueIfReady(
   random: Random = secureRandom,
 ): Match {
   if (match.phase !== 'result' || !match.ready.includes(true)) return match;
-  const isWaiting = match.seats.some((s, p) => !match.ready[p] && isPresent(presence, s));
+  const isWaiting = match.seats.some(
+    (s, p) => !s.isComputer && !match.ready[p] && isPresent(presence, s),
+  );
   return isWaiting ? match : nextRound(match, random);
 }
 
@@ -243,10 +249,6 @@ function takeTurn(match: Match, action: Exclude<Move, { type: 'ready' }>): Match
   }
 }
 
-const isStrong = (card: Card, trump: Suit | null) =>
-  card === 'W' ||
-  (!isSpecial(card) && Number(card.slice(1)) >= (card[0] === trump ? 8 : 13));
-
 // Plays from the person's own hand, the way they would try to reach their prediction.
 function automaticCard(match: Match): Card {
   const { turn, table, wins, predictions, seats } = match;
@@ -271,8 +273,10 @@ function automaticMove(match: Match): Match | null {
     return { ...match, trump: suit, phase: 'predict', turn: after(match, match.dealer) };
   }
   if (match.phase === 'predict') {
-    const guess = hand.filter((card) => isStrong(card, match.trump)).length;
-    return predict(match, guess) ?? predict(match, guess ? guess - 1 : 1);
+    const expected = expectedTricks(hand, match.trump, match.seats.length);
+    const guess = Math.min(match.round, Math.max(0, Math.round(expected)));
+    const other = guess === 0 || (expected > guess && guess < match.round) ? 1 : -1;
+    return predict(match, guess) ?? predict(match, guess + other);
   }
   return play(match, automaticCard(match));
 }
@@ -293,8 +297,9 @@ function timeFor(match: Match, { online, members }: Presence) {
   if (match.phase === 'over') return null;
   if (match.phase === 'trick') return TRICK_TIME;
   if (match.phase === 'result') return RESULT_TIME;
-  const { id, isIdle } = match.seats[match.turn];
+  const { id, isIdle, isComputer } = match.seats[match.turn];
   const extra = isJustDealt(match) ? DEAL_TIME : 0;
+  if (isComputer) return COMPUTER_TIME + extra;
   if (!members.has(id)) return LEFT_TIME + extra;
   if (!online.has(id)) return AWAY_TIME + extra;
   return (isIdle ? IDLE_TIME : TURN_TIME) + extra;
@@ -328,8 +333,9 @@ export function matchFor(
   const cards = (table: PlayedCard[]) =>
     table.map((played) => ({ ...played, player: turned(played.player) }));
   return {
-    players: view(match.seats).map(({ id, name }) => ({
+    players: view(match.seats).map(({ id, name, isComputer = false }) => ({
       name,
+      isComputer,
       status: !members.has(id) ? 'left' : online.has(id) ? 'here' : 'away',
     })),
     phase: match.phase,

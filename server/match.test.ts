@@ -168,6 +168,14 @@ it('does not wait for someone who drops out after a round', () => {
   expect(continueIfReady(nobodyReady, gone)).toBe(nobodyReady);
 });
 
+it('lets computer players play by themselves and never waits for them', () => {
+  const seats = seatsFor(3).map((seat, i) => ({ ...seat, isComputer: i > 0 }));
+  const turn = playing({ seats, turn: 1 });
+  expect(withDeadline(turn, here, 0).deadline).toBeLessThan(2000);
+  const result = playing({ seats, phase: 'result', ready: [false, false, false] });
+  expect(move(result, 0, { type: 'ready' }, here)?.round).toBe(3);
+});
+
 it('waits less for someone who let the time run out, until they play again', () => {
   const missed = timeUp(playing({}));
   const theirTurn = { ...missed, turn: 0, table: [] };

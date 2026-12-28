@@ -46,7 +46,9 @@ const isMyMove = ({ phase, turn }: MatchView) =>
 
 function readyLabel({ ready, players, round, rounds }: MatchView) {
   if (!ready[0]) return round === rounds ? 'Final scores' : 'Next round';
-  const waiting = players.filter((p, i) => !ready[i] && p.status === 'here');
+  const waiting = players.filter(
+    (p, i) => !ready[i] && !p.isComputer && p.status === 'here',
+  );
   return waiting.length === 1
     ? `Waiting for ${waiting[0].name}`
     : `Waiting for ${plural(waiting.length, 'player')}`;

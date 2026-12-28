@@ -14,6 +14,7 @@ interface Player {
   id: string;
   name: string;
   key: string;
+  isComputer?: boolean;
 }
 
 export interface Room {
@@ -57,12 +58,21 @@ function freeName(players: Player[], wanted: string) {
 
 // The key is a secret that only the player's own device knows. It gives them their seat back.
 export function join(room: Room, name: string, key: string): JoinResult {
-  const known = room.players.find((p) => p.key === key);
+  const known = room.players.find((p) => !p.isComputer && p.key === key);
   if (known) return { room, player: known };
   if (room.match && room.match.phase !== 'over') return { refused: 'started' };
   if (room.players.length >= MAX_PLAYERS) return { refused: 'full' };
   const player = { id: crypto.randomUUID(), name: freeName(room.players, name), key };
   return { room: { ...room, players: [...room.players, player] }, player };
+}
+
+const COMPUTER_NAMES = ['Nova', 'Pixel', 'Byte', 'Chip', 'Luna'];
+
+export function withComputer(room: Room): Room {
+  const isFree = (name: string) => room.players.every((p) => p.name !== name);
+  const name = freeName(room.players, COMPUTER_NAMES.find(isFree) ?? 'Nova');
+  const player = { id: crypto.randomUUID(), name, key: '', isComputer: true };
+  return { ...room, players: [...room.players, player] };
 }
 
 export const withoutPlayer = (room: Room, id: string): Room => ({
@@ -74,7 +84,10 @@ export const hostOf = (room: Room, online: Set<string>) =>
   room.players.find((p) => online.has(p.id))?.id;
 
 export const presenceOf = (room: Room, online: Set<string>): Presence => ({
-  online,
+  online: new Set([
+    ...online,
+    ...room.players.filter((p) => p.isComputer).map((p) => p.id),
+  ]),
   members: new Set(room.players.map((p) => p.id)),
 });
 
@@ -92,11 +105,12 @@ export function viewFor(
   return {
     code: room.code,
     you,
-    players: room.players.map(({ id, name }) => ({
+    players: room.players.map(({ id, name, isComputer = false }) => ({
       id,
       name,
+      isComputer,
       isHost: id === host,
-      isOnline: online.has(id),
+      isOnline: isComputer || online.has(id),
     })),
     match:
       room.match && seat >= 0
@@ -119,6 +133,7 @@ export function readMessage(text: string): ClientMessage | null {
       }
       case 'leave':
       case 'start':
+      case 'addComputer':
       case 'endGame':
       case 'ready':
         return { type: message.type };

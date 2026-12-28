@@ -1,7 +1,16 @@
 import { expect, it } from 'vitest';
 import { cleanCode, isCode } from '../src/online/protocol';
 import { startMatch } from './match';
-import { hostOf, join, newCode, newRoom, readMessage, viewFor, type Room } from './room';
+import {
+  hostOf,
+  join,
+  newCode,
+  newRoom,
+  readMessage,
+  viewFor,
+  withComputer,
+  type Room,
+} from './room';
 
 const keyOf = (name: string) => `secret-key-of-${name}`.padEnd(16, '-');
 
@@ -63,6 +72,16 @@ it('makes the first player who is online the host', () => {
   const [anna, ravi, mia] = room.players.map((p) => p.id);
   expect(hostOf(room, new Set([anna, ravi, mia]))).toBe(anna);
   expect(hostOf(room, new Set([ravi, mia]))).toBe(ravi);
+});
+
+it('fills seats with computer players that nobody can take over', () => {
+  const room = withComputer(withComputer(roomWith('Anna')));
+  expect(room.players.map((p) => p.name)).toEqual(['Anna', 'Nova', 'Pixel']);
+  expect(hostOf(room, new Set())).toBeUndefined();
+  const stranger = join(room, 'Nova', '');
+  expect(stranger).toMatchObject({ player: { name: 'Nova 2' } });
+  const view = viewFor(room, room.players[0].id, new Set(), 0);
+  expect(view.players.map((p) => p.isOnline)).toEqual([false, true, true]);
 });
 
 it('never sends the secret keys', () => {

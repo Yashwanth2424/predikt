@@ -68,6 +68,7 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
       isConnected={isConnected}
       onLeave={leave}
       onStart={() => send({ type: 'start' })}
+      onAddComputer={() => send({ type: 'addComputer' })}
       onRemove={(id) => send({ type: 'remove', id })}
     />
   );

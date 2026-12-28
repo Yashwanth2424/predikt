@@ -14,6 +14,7 @@ interface PlayerView {
   name: string;
   isHost: boolean;
   isOnline: boolean;
+  isComputer: boolean;
 }
 
 export interface RoomView {
@@ -34,6 +35,7 @@ export interface PlayedCard {
 interface MatchPlayer {
   name: string;
   status: 'here' | 'away' | 'left';
+  isComputer: boolean;
 }
 
 export interface TrickView {
@@ -80,6 +82,7 @@ export type ClientMessage =
   | { type: 'leave' }
   | { type: 'remove'; id: string }
   | { type: 'start' }
+  | { type: 'addComputer' }
   | { type: 'endGame' }
   | { type: 'react'; emoji: number }
   | Move;

@@ -14,6 +14,7 @@ interface Props {
   isConnected: boolean;
   onStart: () => void;
   onLeave: () => void;
+  onAddComputer: () => void;
   onRemove: (id: string) => void;
 }
 
@@ -34,7 +35,11 @@ async function invite(code: string) {
 
 function progress(count: number, host?: string) {
   const missing = MIN_PLAYERS - count;
-  if (missing > 0) return `Waiting for ${plural(missing, 'more player')}`;
+  if (missing > 0) {
+    return host
+      ? `Waiting for ${plural(missing, 'more player')}`
+      : `${plural(missing, 'more player')} needed`;
+  }
   if (host) return `Waiting for ${host} to start`;
   return count === MAX_PLAYERS ? 'Everyone is here' : 'Ready to start';
 }
@@ -46,6 +51,7 @@ export function LobbyScreen({
   isConnected,
   onStart,
   onLeave,
+  onAddComputer,
   onRemove,
 }: Props) {
   const [message, setMessage] = useState('');
@@ -92,13 +98,16 @@ export function LobbyScreen({
                 {player.id === you && ' (you)'}
               </span>
               {player.isHost && <CrownIcon label="Host" />}
+              {player.isComputer && <small>Computer</small>}
               {!player.isOnline && <small>Offline</small>}
               {isHost && player.id !== you && (
                 <button
                   type="button"
                   className="small-button"
                   aria-label={`Remove ${player.name}`}
-                  onClick={() => setToRemove(player.id)}
+                  onClick={() =>
+                    player.isComputer ? onRemove(player.id) : setToRemove(player.id)
+                  }
                 >
                   Remove
                 </button>
@@ -109,6 +118,15 @@ export function LobbyScreen({
             <li className="free">
               <i />
               <span>Open seat</span>
+              {isHost && (
+                <button
+                  type="button"
+                  className="small-button add-computer"
+                  onClick={onAddComputer}
+                >
+                  Add computer
+                </button>
+              )}
             </li>
           )}
         </ol>
