@@ -4,6 +4,7 @@ import {
   CODE_LETTERS,
   MAX_PLAYERS,
   NAME_LENGTH,
+  REACTIONS,
   type ClientMessage,
   type RoomView,
 } from '../src/online/protocol';
@@ -129,6 +130,12 @@ export function readMessage(text: string): ClientMessage | null {
         return typeof message.tricks === 'number'
           ? { type: 'predict', tricks: message.tricks }
           : null;
+      case 'react': {
+        const emoji = message.emoji as number;
+        return Number.isInteger(emoji) && REACTIONS[emoji]
+          ? { type: 'react', emoji }
+          : null;
+      }
       case 'play':
         return isText(message.card, 3)
           ? { type: 'play', card: message.card as Card }

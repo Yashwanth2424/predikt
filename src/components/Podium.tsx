@@ -19,6 +19,7 @@ export function Podium({ names, totals }: Props) {
         {order.slice(0, 3).map((p, i) => (
           <li
             key={p}
+            data-seat={p}
             className={`step-${placeOf(p)}`}
             style={{ '--order': i } as CSSProperties}
           >
@@ -35,7 +36,7 @@ export function Podium({ names, totals }: Props) {
       {order.length > 3 && (
         <ol className="ranking">
           {order.slice(3).map((p) => (
-            <li key={p}>
+            <li key={p} data-seat={p}>
               <em>{placeOf(p)}</em>
               <Avatar player={p} name={names[p]} />
               <span>{names[p]}</span>

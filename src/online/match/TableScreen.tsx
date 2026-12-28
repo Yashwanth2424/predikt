@@ -1,6 +1,7 @@
 import { Fan } from '../../components/Fan';
-import { CrownIcon } from '../../components/Icons';
+import { CardsIcon, CrownIcon } from '../../components/Icons';
 import { PlayingCard } from '../../components/PlayingCard';
+import type { ReactNode } from 'react';
 import type { MatchView, Move } from '../protocol';
 import { Bidding } from './Bidding';
 import { Board } from './Board';
@@ -15,15 +16,36 @@ interface Props {
   endsAt: number | null;
   isDealing: boolean;
   showsTrump: boolean;
+  reactButton: ReactNode;
+  onLastTrick: () => void;
   onMove: (move: Move) => void;
 }
 
-function Playing({ match, endsAt }: Pick<Props, 'match' | 'endsAt'>) {
+type PlayingProps = Pick<Props, 'match' | 'endsAt' | 'reactButton' | 'onLastTrick'>;
+
+function Playing({ match, endsAt, reactButton, onLastTrick }: PlayingProps) {
   const { phase, turn, winner } = match;
   const look = winner !== null ? 'trick-won' : turn === 0 ? 'my-turn' : '';
   return (
     <section className="playing">
-      <Board match={match} />
+      <div className="board-area">
+        <Board match={match} />
+        <div className="corners">
+          {match.lastTrick ? (
+            <button
+              type="button"
+              className="round-button"
+              aria-label="Last trick"
+              onClick={onLastTrick}
+            >
+              <CardsIcon />
+            </button>
+          ) : (
+            <span />
+          )}
+          {reactButton}
+        </div>
+      </div>
       <h1 key={winner === null ? 'turn' : 'won'} className={`question ${look}`}>
         {winner !== null && <CrownIcon label="" />}
         <span role="status">{statusText(match)}</span>
@@ -37,7 +59,8 @@ function Playing({ match, endsAt }: Pick<Props, 'match' | 'endsAt'>) {
   );
 }
 
-export function TableScreen({ match, endsAt, isDealing, showsTrump, onMove }: Props) {
+export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
+  const { match, endsAt, reactButton } = rest;
   const { phase, turn, hand, playable, round } = match;
   const canPlay = phase === 'play' && turn === 0;
   const isLong = hand.length > TWO_ROWS;
@@ -47,9 +70,15 @@ export function TableScreen({ match, endsAt, isDealing, showsTrump, onMove }: Pr
       {isDealing ? (
         <Deal round={round} isDone={showsTrump} />
       ) : isBidding(match) ? (
-        <Bidding match={match} endsAt={endsAt} isCompact={isLong} onMove={onMove} />
+        <Bidding
+          match={match}
+          endsAt={endsAt}
+          isCompact={isLong}
+          reactButton={reactButton}
+          onMove={onMove}
+        />
       ) : (
-        <Playing match={match} endsAt={endsAt} />
+        <Playing {...rest} />
       )}
       <Fan
         cards={hand}

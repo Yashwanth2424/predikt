@@ -154,3 +154,199 @@
   height: 22px;
   fill: currentColor;
 }
+
+.round-button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 24px;
+}
+
+.round-button svg {
+  width: 23px;
+  height: 23px;
+  fill: var(--soft);
+}
+
+.board-area {
+  position: relative;
+}
+
+.corners {
+  position: absolute;
+  inset: auto 0 -6px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.corners > * {
+  pointer-events: auto;
+}
+
+.corners > span {
+  visibility: hidden;
+}
+
+.react {
+  position: relative;
+}
+
+.react-wait,
+.react-over {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.react-list {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--felt);
+  box-shadow: 0 6px 22px #0006;
+  animation: pop-in 0.22s ease-out;
+}
+
+.corners .react-list {
+  right: 0;
+}
+
+.react-wait .react-list,
+.react-over .react-list {
+  left: 50%;
+  translate: -50%;
+}
+
+footer .react-list {
+  left: 0;
+}
+
+.react-list button {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 27px;
+}
+
+footer .round-button {
+  width: 54px;
+  min-height: 54px;
+}
+
+.reaction {
+  position: fixed;
+  z-index: 24;
+  display: grid;
+  justify-items: center;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: react 2.2s ease-out both;
+}
+
+.reaction span {
+  font-size: 50px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 6px #0006);
+}
+
+.reaction small {
+  display: none;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: #0d1440;
+  color: #fff;
+  font-size: 13px;
+}
+
+.reaction.no-seat {
+  left: 50%;
+  top: 74vh;
+}
+
+.no-seat small {
+  display: block;
+}
+
+.last-trick {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 12px;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.last-trick li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 84px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.last-trick li > span:last-of-type {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.last-trick .card {
+  width: 70px;
+  height: 98px;
+  font-size: 42px;
+}
+
+.last-trick :is(.card-W, .card-J) {
+  place-content: end center;
+  padding-bottom: 9px;
+  font-size: 20px;
+}
+
+.last-trick .best .card {
+  box-shadow: 0 0 0 4px #ffc53d;
+}
+
+.last-trick .crown {
+  position: absolute;
+  top: -22px;
+  width: 30px;
+  height: 30px;
+  fill: #ffc53d;
+  stroke: #1a1238;
+  stroke-width: 1;
+}
+
+@keyframes react {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  14% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  24%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}

@@ -37,6 +37,7 @@ interface Env {
 const KEEP_FOR = 12 * 60 * 60 * 1000;
 const MAX_SOCKETS = 24;
 const MAX_MESSAGE = 1000;
+const REACTION_PAUSE = 600;
 
 const send = (socket: WebSocket, message: ServerMessage) => {
   try {
@@ -53,6 +54,8 @@ export class GameRoom extends DurableObject<Env> {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
+
+  private lastReactions = new Map<string, number>();
 
   private get room() {
     return this.ctx.storage.kv.get<Room>('room');
@@ -128,6 +131,8 @@ export class GameRoom extends DurableObject<Env> {
       case 'endGame':
         if (isHost) await this.update({ ...room, match: null });
         return;
+      case 'react':
+        return this.react(room, playerId, message.emoji);
       default:
         return this.play(room, playerId, message);
     }
@@ -141,6 +146,15 @@ export class GameRoom extends DurableObject<Env> {
     // Being ready for the next round doesn't restart the clock for the others.
     if (next.phase === 'result') await this.update({ ...room, match: next });
     else await this.updateMatch(room, next);
+  }
+
+  private react(room: Room, playerId: string, emoji: number) {
+    const seat = seatOf(room, playerId);
+    const now = Date.now();
+    const last = this.lastReactions.get(playerId) ?? 0;
+    if (seat < 0 || now - last < REACTION_PAUSE) return;
+    this.lastReactions.set(playerId, now);
+    this.tellEveryone(undefined, { seat, emoji });
   }
 
   webSocketClose(socket: WebSocket) {
@@ -219,14 +233,21 @@ export class GameRoom extends DurableObject<Env> {
     return new Set(ids.filter((id) => id !== null));
   }
 
-  private tellEveryone(leaving?: WebSocket) {
+  private tellEveryone(leaving?: WebSocket, reacted?: { seat: number; emoji: number }) {
     const room = this.room;
     if (!room) return;
     const online = this.online(leaving);
     for (const socket of this.ctx.getWebSockets()) {
       const id = playerIdOf(socket);
       if (socket === leaving || !id) continue;
-      send(socket, { type: 'room', room: viewFor(room, id, online, Date.now()) });
+      const view = viewFor(room, id, online, Date.now());
+      const players = view.match?.players.length;
+      if (!reacted) send(socket, { type: 'room', room: view });
+      else if (players) {
+        const player = (reacted.seat - seatOf(room, id) + players) % players;
+        const reaction = { player, emoji: reacted.emoji };
+        send(socket, { type: 'room', room: view, reaction });
+      }
     }
   }
 }

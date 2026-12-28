@@ -41,6 +41,7 @@ export interface Match {
   playedCount: number;
   wins: number[];
   winner: number | null;
+  lastTrick?: { table: PlayedCard[]; winner: number } | null;
   ready: boolean[];
   scores: RoundScore[];
   deadline: number | null;
@@ -89,6 +90,7 @@ function deal(match: Match, random: Random): Match {
     playedCount: 0,
     wins: hands.map(() => 0),
     winner: null,
+    lastTrick: null,
     ready: hands.map(() => false),
   };
 }
@@ -168,7 +170,14 @@ function play(match: Match, card: Card): Match | null {
 }
 
 function finishTrick(match: Match): Match {
-  const cleared: Match = { ...match, table: [], winner: null, phase: 'play' };
+  const { table, winner } = match;
+  const cleared: Match = {
+    ...match,
+    table: [],
+    winner: null,
+    lastTrick: winner === null ? null : { table, winner },
+    phase: 'play',
+  };
   if (match.hands.some((hand) => hand.length)) return cleared;
   const said = match.predictions.map((p) => p ?? 0);
   const scores = saveScore(match.scores, { round: match.round, said, won: match.wins });
@@ -316,6 +325,8 @@ export function matchFor(
   const turned = (p: number) => (p - seat + players) % players;
   const view = <T>(values: T[]) => values.map((_, p) => values[(p + seat) % players]);
   const isMyTurn = match.turn === seat;
+  const cards = (table: PlayedCard[]) =>
+    table.map((played) => ({ ...played, player: turned(played.player) }));
   return {
     players: view(match.seats).map(({ id, name }) => ({
       name,
@@ -332,9 +343,15 @@ export function matchFor(
     trump: match.trump,
     predictions: view(match.predictions),
     forbidden: isMyTurn && match.phase === 'predict' ? forbidden(match) : null,
-    table: match.table.map((played) => ({ ...played, player: turned(played.player) })),
+    table: cards(match.table),
     wins: view(match.wins),
     winner: match.winner === null ? null : turned(match.winner),
+    lastTrick: match.lastTrick
+      ? {
+          table: cards(match.lastTrick.table),
+          winner: turned(match.lastTrick.winner),
+        }
+      : null,
     ready: view(match.ready),
     scores: match.scores.map(({ round, said, won }) => ({
       round,

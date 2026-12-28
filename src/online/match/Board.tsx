@@ -44,7 +44,7 @@ function Place({ match, player, side, style }: PlaceProps) {
   ];
   return (
     <div className={className.filter(Boolean).join(' ')} style={style}>
-      <div className="person">
+      <div className="person" data-seat={player}>
         {isWinner && <span className="rays" aria-hidden="true" />}
         {isWinner && <CrownIcon label="Trick winner" />}
         <Avatar player={player} name={name} />

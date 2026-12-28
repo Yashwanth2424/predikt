@@ -24,7 +24,7 @@ interface RoomProps {
 }
 
 function Room({ code, onRefused, onLeave }: RoomProps) {
-  const { room, endsAt, isConnected, send } = useRoom(code, onRefused);
+  const { room, reactions, endsAt, isConnected, send } = useRoom(code, onRefused);
 
   const leave = () => {
     send({ type: 'leave' });
@@ -50,6 +50,7 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
     return (
       <MatchScreen
         match={room.match}
+        reactions={reactions}
         endsAt={endsAt}
         isHost={isHost}
         canStart={canStart}

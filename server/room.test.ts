@@ -76,5 +76,7 @@ it('ignores messages that make no sense', () => {
   for (const text of ['', 'null', '[]', '{"type":"dance"}', '{"type":"join","name":4}']) {
     expect(readMessage(text)).toBeNull();
   }
+  expect(readMessage('{"type":"react","emoji":99}')).toBeNull();
+  expect(readMessage('{"type":"react","emoji":"length"}')).toBeNull();
   expect(readMessage('{"type":"join","name":"Anna","key":"short"}')).toBeNull();
 });

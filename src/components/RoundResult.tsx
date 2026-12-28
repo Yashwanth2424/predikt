@@ -79,7 +79,7 @@ export function RoundResult({ names, scores, round }: Props) {
               className={`player-${p}${winners.includes(p) ? ' best' : ''}`}
             >
               <td>
-                <i />
+                <i data-seat={p} />
                 {names[p]}
               </td>
               <td>{said[p]}</td>

@@ -36,6 +36,11 @@ interface MatchPlayer {
   status: 'here' | 'away' | 'left';
 }
 
+export interface TrickView {
+  table: PlayedCard[];
+  winner: number;
+}
+
 // Player 0 is always the person who receives this. Nobody receives another person's hand.
 export interface MatchView {
   players: MatchPlayer[];
@@ -53,6 +58,7 @@ export interface MatchView {
   table: PlayedCard[];
   wins: number[];
   winner: number | null;
+  lastTrick: TrickView | null;
   ready: boolean[];
   scores: RoundScore[];
   timeLeft: number | null;
@@ -65,6 +71,8 @@ export type Move =
   | { type: 'play'; card: Card }
   | { type: 'ready' };
 
+export const REACTIONS = ['😂', '👏', '😱', '😭', '🔥', '🎉'];
+
 export type RefusedReason = 'missing' | 'full' | 'started' | 'removed';
 
 export type ClientMessage =
@@ -73,10 +81,12 @@ export type ClientMessage =
   | { type: 'remove'; id: string }
   | { type: 'start' }
   | { type: 'endGame' }
+  | { type: 'react'; emoji: number }
   | Move;
 
 export type ServerMessage =
-  { type: 'room'; room: RoomView } | { type: 'refused'; reason: RefusedReason };
+  | { type: 'room'; room: RoomView; reaction?: { player: number; emoji: number } }
+  | { type: 'refused'; reason: RefusedReason };
 
 export const cleanCode = (text: string) =>
   [...text.toUpperCase()]

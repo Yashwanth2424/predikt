@@ -16,6 +16,7 @@ export async function createRoom(): Promise<string> {
 
 interface Listener {
   onRoom: (room: RoomView) => void;
+  onReaction: (player: number, emoji: number) => void;
   onLost: () => void;
   onRefused: (reason: RefusedReason) => void;
 }
@@ -25,7 +26,7 @@ export function connect(
   code: string,
   name: string,
   key: string,
-  { onRoom, onLost, onRefused }: Listener,
+  { onRoom, onReaction, onLost, onRefused }: Listener,
 ) {
   let socket: WebSocket | null = null;
   let failures = 0;
@@ -84,7 +85,8 @@ export function connect(
         return;
       }
       failures = 0;
-      onRoom(message.room);
+      if (message.reaction) onReaction(message.reaction.player, message.reaction.emoji);
+      else onRoom(message.room);
     };
     current.onclose = () => {
       if (current === socket) retry();

@@ -10,6 +10,8 @@ import { animateTable, COLLECT_TIME } from '../../hooks/cardMotion';
 import { useScreenAwake } from '../../hooks/useScreenAwake';
 import { Confirm } from '../Confirm';
 import { MIN_PLAYERS, type ClientMessage, type MatchView } from '../protocol';
+import { ReactButton, Reactions, type Reaction } from '../reactions';
+import { LastTrick } from './LastTrick';
 import { Menu } from './Menu';
 import { TableScreen } from './TableScreen';
 import { namesOf, predictedText } from './texts';
@@ -19,6 +21,7 @@ import { useMatchSounds } from './useMatchSounds';
 
 interface Props {
   match: MatchView;
+  reactions: Reaction[];
   endsAt: number | null;
   isHost: boolean;
   canStart: boolean;
@@ -51,6 +54,7 @@ function readyLabel({ ready, players, round, rounds }: MatchView) {
 
 export function MatchScreen({
   match,
+  reactions,
   endsAt,
   isHost,
   canStart,
@@ -60,7 +64,7 @@ export function MatchScreen({
 }: Props) {
   const [scoresFor, setScoresFor] = useState<number | null>(null);
   const [question, setQuestion] = useState<'leave' | 'end' | null>(null);
-  const [sheet, setSheet] = useState<'menu' | 'rules' | null>(null);
+  const [sheet, setSheet] = useState<'menu' | 'rules' | 'trick' | null>(null);
   // Closes by itself when a round ends.
   const showsScores = scoresFor === match.scores.length;
   const showsResult = useShowsResult(match);
@@ -81,6 +85,7 @@ export function MatchScreen({
   useScreenAwake(!isOver);
   useMatchSounds(match, { ...deal, isMyTurn, showsResult });
 
+  const reactButton = <ReactButton onReact={(emoji) => send({ type: 'react', emoji })} />;
   const isPlaying = !showsScores && !showsResult && !isOver;
 
   const page = () => {
@@ -105,6 +110,7 @@ export function MatchScreen({
           <Heading title={isOver ? winnerTitle(names, scores) : 'Scores'}>
             {isOver ? 'Final scores' : `After ${plural(match.scores.length, 'round')}`}
           </Heading>
+          {isOver && <div className="react-over">{reactButton}</div>}
           <Ranking
             names={names}
             totals={scores}
@@ -126,6 +132,7 @@ export function MatchScreen({
     if (showsResult) {
       return (
         <Screen
+          extra={reactButton}
           next={{
             label: readyLabel(match),
             onClick: match.ready[0] ? undefined : () => send({ type: 'ready' }),
@@ -141,6 +148,8 @@ export function MatchScreen({
         endsAt={endsAt}
         isDealing={deal.isDealing}
         showsTrump={deal.showsTrump}
+        reactButton={reactButton}
+        onLastTrick={() => setSheet('trick')}
         onMove={send}
       />
     );
@@ -194,6 +203,10 @@ export function MatchScreen({
           }}
           onClose={() => setSheet(null)}
         />
+      )}
+      <Reactions list={reactions} names={names} />
+      {sheet === 'trick' && match.lastTrick && (
+        <LastTrick trick={match.lastTrick} names={names} onClose={() => setSheet(null)} />
       )}
       {sheet === 'rules' && <HowToPlay onClose={() => setSheet(null)} />}
       {question === 'leave' && (

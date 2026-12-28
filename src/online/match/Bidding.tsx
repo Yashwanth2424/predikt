@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { SUIT_NAMES, SUITS } from '../../game/cards';
 import type { MatchView, Move } from '../protocol';
@@ -9,6 +9,7 @@ interface Props {
   match: MatchView;
   endsAt: number | null;
   isCompact: boolean;
+  reactButton: ReactNode;
   onMove: (move: Move) => void;
 }
 
@@ -20,7 +21,7 @@ function Bidder({ match, player }: { match: MatchView; player: number }) {
   const className = [isTurn && 'current', players[player].status !== 'here' && 'away'];
   return (
     <li className={className.filter(Boolean).join(' ')}>
-      <div>
+      <div data-seat={player}>
         <Avatar player={player} name={name} />
         {player === dealer && <em>Dealer</em>}
       </div>
@@ -89,7 +90,7 @@ function Predict({ match, onMove }: Pick<Props, 'match' | 'onMove'>) {
   );
 }
 
-export function Bidding({ match, endsAt, isCompact, onMove }: Props) {
+export function Bidding({ match, endsAt, isCompact, reactButton, onMove }: Props) {
   const { players, dealer, turn, phase } = match;
   const isMyTurn = turn === 0;
   const order = players.map((_, i) => (dealer + 1 + i) % players.length);
@@ -106,6 +107,7 @@ export function Bidding({ match, endsAt, isCompact, onMove }: Props) {
         </h1>
         {endsAt !== null && <Clock key={endsAt} endsAt={endsAt} total={match.turnTime} />}
       </div>
+      {!isMyTurn && <div className="react-wait">{reactButton}</div>}
       {isMyTurn && phase === 'predict' && <Predict match={match} onMove={onMove} />}
       {isMyTurn && phase === 'trump' && <ChooseTrump onMove={onMove} />}
     </section>

@@ -38,6 +38,13 @@ export const MenuIcon = () => (
   </svg>
 );
 
+export const CardsIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M9.6 3.4l9-1.2a2 2 0 0 1 2.2 1.7l1.6 11.6a2 2 0 0 1-1.7 2.2l-3.2.4V7.3a3 3 0 0 0-3-3H9.2a2 2 0 0 1 .4-.9z" />
+    <rect x="2.5" y="6.2" width="12.8" height="16" rx="2.2" />
+  </svg>
+);
+
 export const LookIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path

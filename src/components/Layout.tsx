@@ -15,14 +15,16 @@ export const Heading = ({ title, children }: HeadingProps) => (
 interface ScreenProps {
   className?: string;
   children: ReactNode;
+  extra?: ReactNode;
   back?: { label: string; onClick: () => void };
   next: { label: string; onClick?: () => void; disabled?: boolean };
 }
 
-export const Screen = ({ className, children, back, next }: ScreenProps) => (
+export const Screen = ({ className, children, extra, back, next }: ScreenProps) => (
   <>
     <main className={className}>{children}</main>
     <footer>
+      {extra}
       {back && (
         <button type="button" onClick={back.onClick}>
           {back.label}

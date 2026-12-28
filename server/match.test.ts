@@ -101,7 +101,16 @@ it('gives the trick to the winner, who leads the next one', () => {
   match = move(match, 2, { type: 'play', card: 'y4' }, here)!;
   expect(match).toMatchObject({ phase: 'trick', winner: 1, turn: 1, wins: [0, 1, 0] });
   expect(match.table).toHaveLength(3);
-  expect(timeUp(match)).toMatchObject({ phase: 'play', table: [], turn: 1 });
+  const next = timeUp(match);
+  expect(next).toMatchObject({ phase: 'play', table: [], turn: 1 });
+  expect(matchFor(next, 1, here, 0).lastTrick).toMatchObject({
+    winner: 0,
+    table: [
+      { player: 2, card: 'r5' },
+      { player: 0, card: 'r9' },
+      { player: 1, card: 'y4' },
+    ],
+  });
 });
 
 it('blocks the prediction that would add up to the number of tricks', () => {
