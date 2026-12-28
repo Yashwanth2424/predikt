@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSeatAnchor } from './anchor';
+import { useBubblePlace } from './anchor';
 import { REACTIONS } from './protocol';
 
 export interface Reaction {
@@ -9,11 +9,12 @@ export interface Reaction {
 }
 
 function Bubble({ reaction, name }: { reaction: Reaction; name: string }) {
-  const { box, hasSeat } = useSeatAnchor(reaction.player, 'middle');
+  const { player, emoji } = reaction;
+  const { box, place } = useBubblePlace(`[data-seat="${player}"]`);
   return (
-    <div ref={box} className={hasSeat ? 'reaction' : 'reaction no-seat'}>
-      <span>{REACTIONS[reaction.emoji]}</span>
-      <small>{name}</small>
+    <div ref={box} className={`speech reaction player-${player} place-${place}`}>
+      <span>{REACTIONS[emoji]}</span>
+      <b>{name}</b>
     </div>
   );
 }
@@ -92,6 +93,7 @@ export function ReactButton({ onReact }: { onReact: (emoji: number) => boolean }
       </button>
       {look && (
         <small className="react-note" role="status">
+          {wasSent && <span>{REACTIONS[chosen!]}</span>}
           {wasSent ? 'Sent' : 'Not sent'}
         </small>
       )}

@@ -65,8 +65,14 @@
 }
 
 .bidding {
-  gap: 18px;
-  padding-top: 22px;
+  flex: 1;
+  justify-content: space-evenly;
+  gap: 8px;
+}
+
+.playing {
+  flex: 1;
+  justify-content: center;
 }
 
 .bidders {
@@ -74,11 +80,10 @@
   list-style: none;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 92px);
-  justify-content: center;
-  gap: 4px;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
   margin: 0;
-  padding: 8px 0 0;
+  padding: 10px 0 0;
 }
 
 [data-look='white'] .bidders {
@@ -88,6 +93,19 @@
 .bidders li {
   display: grid;
   justify-items: center;
+  gap: 4px;
+  padding: 14px 3px 8px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.bidders .current {
+  background: color-mix(in srgb, var(--rim) 22%, var(--bg));
+  box-shadow: inset 0 0 0 3px var(--rim);
+}
+
+.bidders[data-players='5'],
+.bidders[data-players='6'] {
   gap: 5px;
 }
 
@@ -96,9 +114,9 @@
 }
 
 .bidders .avatar {
-  width: 48px;
-  height: 48px;
-  font-size: 23px;
+  width: 54px;
+  height: 54px;
+  font-size: 26px;
 }
 
 .bidders .avatar svg {
@@ -110,14 +128,10 @@
   opacity: 0.45;
 }
 
-.bidders .current .avatar {
-  box-shadow: 0 0 0 4px var(--rim);
-}
-
 .bidders em {
   position: absolute;
   left: 50%;
-  top: -11px;
+  top: -21px;
   translate: -50%;
   padding: 2px 6px;
   border-radius: 99px;
@@ -218,9 +232,89 @@
   font-size: 22px;
 }
 
-.compact {
-  gap: 8px;
-  padding-top: 8px;
+.predict-wait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 130px;
+  border-radius: var(--rad);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.predict-wait strong {
+  font:
+    700 40px/1 var(--h),
+    sans-serif;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar .react {
+  flex: none;
+}
+
+.chat-button {
+  flex: none;
+}
+
+.meter {
+  flex: 1;
+  text-align: center;
+}
+
+.meter p {
+  font-size: 15px;
+}
+
+.meter div {
+  display: flex;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.meter i {
+  flex: 1;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--k, var(--panel));
+  transition: background-color 0.3s;
+}
+
+.meter .player-0 {
+  --k: var(--go);
+}
+
+.compact .bidders li {
+  padding: 13px 3px 5px;
+  gap: 2px;
+}
+
+.compact .bidders .avatar {
+  width: 46px;
+  height: 46px;
+  font-size: 22px;
+}
+
+.compact .predict-wait {
+  min-height: 54px;
+}
+
+.tight .bidders .avatar {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+}
+
+.tight .bidders li > :is(strong, span) {
+  height: 28px;
+  font-size: 25px;
 }
 
 .compact .predict {
@@ -374,18 +468,47 @@
 
 @media (max-height: 620px) {
   .bidding {
-    gap: 8px;
-    padding-top: 4px;
+    gap: 4px;
   }
 
-  .bidders .avatar {
-    width: 38px;
-    height: 38px;
-    font-size: 19px;
+  .bidding .bidders .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
   }
 
-  .bidders li {
-    gap: 2px;
+  .bidders li > :is(strong, span) {
+    height: 28px;
+    font-size: 25px;
+  }
+
+  .bidders {
+    padding-top: 8px;
+  }
+
+  .bidding .bidders li {
+    padding: 10px 3px 3px;
+  }
+
+  .predict-wait {
+    min-height: 54px;
+  }
+
+  .bidding .predict {
+    grid-template-columns: 56px 48px 56px 1fr;
+  }
+
+  .bidding .predict button {
+    min-height: 50px;
+  }
+
+  .bidding .predict strong {
+    font-size: 38px;
+  }
+
+  .bidding .predict .primary {
+    grid-column: auto;
+    font-size: 18px;
   }
 }
 

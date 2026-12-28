@@ -315,8 +315,31 @@
 }
 
 .table-screen .fan {
-  margin-top: auto;
-  padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  --below: max(18px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  height: calc(var(--fan-h) + 18px + var(--below));
+  margin-top: 6px;
+  padding-block: 0 var(--below);
+  background: radial-gradient(
+    ellipse 62% 50% at 50% 50%,
+    color-mix(in srgb, var(--go) 40%, var(--felt)),
+    var(--felt) 45%,
+    #0000 100%
+  );
+  transition: height 0.45s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.table-screen .no-cards {
+  height: 24px;
+  background: none;
+}
+
+.table-screen .fan-row {
+  flex: none;
 }
 
 .clock {
@@ -370,8 +393,7 @@
   }
 
   .table-screen .fan {
-    margin-top: auto;
-    padding-top: 10px;
-    padding-bottom: 12px;
+    --below: 12px;
+    margin-top: 2px;
   }
 }

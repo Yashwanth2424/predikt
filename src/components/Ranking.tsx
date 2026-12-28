@@ -20,7 +20,7 @@ export function Ranking({ names, totals, hasScores, isOver }: Props) {
         return (
           <li key={p} className={isLeader ? 'leader' : undefined}>
             <em>{totals.filter((s) => s > totals[p]).length + 1}</em>
-            <Avatar player={p} name={names[p]} />
+            <Avatar player={p} name={names[p]} isSeat />
             <span>{names[p]}</span>
             {isLeader && <CrownIcon />}
             <b>{plainScore(totals[p])}</b>

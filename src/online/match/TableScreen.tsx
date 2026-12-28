@@ -1,6 +1,7 @@
 import { Fan } from '../../components/Fan';
 import { CardsIcon, CrownIcon } from '../../components/Icons';
 import { PlayingCard } from '../../components/PlayingCard';
+import { useTallScreen } from '../../hooks/useTallScreen';
 import type { ReactNode } from 'react';
 import type { MatchView, Move } from '../protocol';
 import { Bidding } from './Bidding';
@@ -68,6 +69,7 @@ export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
   const { match, endsAt, chatButton, reactButton } = rest;
   const { phase, turn, hand, playable, round } = match;
   const canPlay = phase === 'play' && turn === 0;
+  const isTall = useTallScreen();
   const isLong = hand.length > TWO_ROWS;
 
   return (
@@ -78,13 +80,9 @@ export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
         <Bidding
           match={match}
           endsAt={endsAt}
-          isCompact={isLong}
-          social={
-            <div className="social">
-              {chatButton}
-              {reactButton}
-            </div>
-          }
+          isCompact={isLong && !isTall}
+          chatButton={chatButton}
+          reactButton={reactButton}
           onMove={onMove}
         />
       ) : (
@@ -93,6 +91,7 @@ export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
       <Fan
         cards={hand}
         small={isLong}
+        tall={isTall}
         renderCard={(card) => (
           <PlayingCard
             card={card}

@@ -7,7 +7,7 @@ import { loadOnline } from './seat';
 import { chatSwitch } from './settings';
 import { play } from './sounds';
 
-const REACTION_TIME = 2200;
+const REACTION_TIME = 2800;
 const BUBBLE_TIME = 4500;
 let reactionId = 0;
 
@@ -41,7 +41,7 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
         setRoom(next);
         setIsConnected(true);
       },
-      // My own reaction was already shown when I tapped it.
+      // My own reaction is shown at the button that I tapped.
       onReaction: (player, emoji) => {
         if (player !== 0) show(player, emoji);
       },
@@ -74,10 +74,10 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
   const react = useCallback(
     (emoji: number) => {
       const isSent = send({ type: 'react', emoji });
-      if (isSent) show(0, emoji);
+      if (isSent) play('pop');
       return isSent;
     },
-    [send, show],
+    [send],
   );
 
   return { room, react, chat, bubbles, reactions, endsAt, isConnected, send };

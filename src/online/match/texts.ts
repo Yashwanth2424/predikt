@@ -56,7 +56,6 @@ export function statusText(match: MatchView) {
   return turn === 0 ? myText(match) : waitingText(match);
 }
 
-export function predictedText({ phase, predictions, round }: MatchView) {
-  if (phase !== 'predict') return '';
-  return `${sum(predictions.map((p) => p ?? 0))} of ${round} predicted`;
+export function predictedText({ predictions, round }: MatchView) {
+  return `Predicted: ${sum(predictions.map((p) => p ?? 0))} of ${round}`;
 }

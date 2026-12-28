@@ -14,7 +14,7 @@ import { ReactButton, Reactions, type Reaction } from '../reactions';
 import { LastTrick } from './LastTrick';
 import { Menu } from './Menu';
 import { TableScreen } from './TableScreen';
-import { isMyMove, namesOf, predictedText } from './texts';
+import { isMyMove, namesOf } from './texts';
 import { TrumpCard, TrumpChip } from './Trump';
 import { useDeal } from './useDeal';
 import { useMatchSounds } from './useMatchSounds';
@@ -78,7 +78,6 @@ export function MatchScreen({
   const isOver = match.phase === 'over';
   const deal = useDeal(match, hasJustStarted);
   const isMyTurn = isMyMove(match) && !deal.isDealing;
-  const predicted = predictedText(match);
 
   useLayoutEffect(() => animateTable(), [match]);
   useEffect(() => {
@@ -179,7 +178,6 @@ export function MatchScreen({
           ) : (
             'Reconnecting…'
           )}
-          {isConnected && !deal.isDealing && predicted && <small>{predicted}</small>}
         </p>
         {isPlaying && (
           <TrumpChip match={match} isHidden={deal.isDealing} onClick={deal.showTrump} />

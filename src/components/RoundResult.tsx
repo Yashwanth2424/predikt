@@ -79,8 +79,10 @@ export function RoundResult({ names, scores, round }: Props) {
               className={`player-${p}${winners.includes(p) ? ' best' : ''}`}
             >
               <td>
-                <i data-seat={p} />
-                {names[p]}
+                <i />
+                <span data-seat={p} data-bubble="after">
+                  {names[p]}
+                </span>
               </td>
               <td>{said[p]}</td>
               <td>{won[p]}</td>

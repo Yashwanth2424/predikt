@@ -19,12 +19,11 @@ export function Podium({ names, totals }: Props) {
         {order.slice(0, 3).map((p, i) => (
           <li
             key={p}
-            data-seat={p}
             className={`step-${placeOf(p)}`}
             style={{ '--order': i } as CSSProperties}
           >
             {placeOf(p) === 1 && <CrownIcon label="Winner" />}
-            <Avatar player={p} name={names[p]} />
+            <Avatar player={p} name={names[p]} isSeat />
             <span>{names[p]}</span>
             <div>
               <em>{placeOf(p)}</em>
@@ -36,9 +35,9 @@ export function Podium({ names, totals }: Props) {
       {order.length > 3 && (
         <ol className="ranking">
           {order.slice(3).map((p) => (
-            <li key={p} data-seat={p}>
+            <li key={p}>
               <em>{placeOf(p)}</em>
-              <Avatar player={p} name={names[p]} />
+              <Avatar player={p} name={names[p]} isSeat />
               <span>{names[p]}</span>
               <b>{plainScore(totals[p])}</b>
             </li>

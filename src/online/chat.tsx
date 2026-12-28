@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { ChatIcon } from '../components/Icons';
-import { useSeatAnchor } from './anchor';
+import { useBubblePlace } from './anchor';
 import { CHAT_LENGTH, type ChatLine } from './protocol';
 import { chatSwitch } from './settings';
 
@@ -17,10 +17,14 @@ const QUICK = [
 const PAUSE = 700;
 
 function Bubble({ line, player }: { line: ChatLine; player: number }) {
-  const { box, hasSeat } = useSeatAnchor(player, 'beside');
+  // My own message comes out of the chat button, so it never covers my card.
+  const { box, place } = useBubblePlace(
+    player === 0 ? '.chat-button' : `[data-seat="${player}"]:not([data-bubble='after'])`,
+    true,
+  );
   return (
-    <div ref={box} className={hasSeat ? 'speech' : 'speech no-seat'}>
-      {!hasSeat && <b>{line.name}: </b>}
+    <div ref={box} className={`speech player-${player} place-${place}`}>
+      {place === 'none' && <b>{line.name}: </b>}
       {line.text}
     </div>
   );
