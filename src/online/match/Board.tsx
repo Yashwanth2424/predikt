@@ -74,15 +74,15 @@ const SEATS: Record<number, [Side, number][]> = {
     ['right', 42],
   ],
   4: [
-    ['left', 50],
+    ['left', 55],
     ['top', 0],
-    ['right', 50],
+    ['right', 55],
   ],
   5: [
-    ['left', 70],
-    ['left', 28],
-    ['right', 28],
-    ['right', 70],
+    ['left', 56],
+    ['left', 22],
+    ['right', 22],
+    ['right', 56],
   ],
   6: [
     ['left', 71],

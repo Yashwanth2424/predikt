@@ -1,14 +1,14 @@
 .board {
-  --card-h: min(33cqh, 112px);
+  --card-h: min(34cqh, 128px);
   --card-w: calc(var(--card-h) * 0.72);
   --person: 66px;
   --avatar: 46px;
   --rim: var(--go);
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 100%;
   z-index: 2;
 }
 
@@ -17,15 +17,19 @@
 }
 
 .board[data-players='5'] {
-  --card-h: min(25cqh, 88px);
+  --card-h: min(27cqh, 108px);
 }
 
 .board.has-top {
-  --card-h: min(26cqh, 92px);
+  --card-h: min(27cqh, 116px);
 }
 
 .board[data-players='6'] {
-  --card-h: min(24cqh, 88px);
+  --card-h: min(23cqh, 88px);
+}
+
+.board[data-players='6'] .place {
+  gap: 4px;
 }
 
 .ring {
@@ -75,6 +79,11 @@
 .board > .place.right {
   right: var(--inset);
   flex-direction: row-reverse;
+}
+
+.place.top {
+  flex-direction: column;
+  gap: 5px;
 }
 
 .place.me {

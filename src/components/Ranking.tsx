@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { plainScore, rankPlayers } from '../game/scores';
 import { Avatar } from './Avatar';
 import { CrownIcon } from './Icons';
@@ -14,7 +15,7 @@ export function Ranking({ names, totals, hasScores, isOver }: Props) {
   if (isOver) return <Podium names={names} totals={totals} />;
   const best = Math.max(...totals);
   return (
-    <ol className="ranking">
+    <ol className="ranking" style={{ '--rows': names.length } as CSSProperties}>
       {rankPlayers(totals).map((p) => {
         const isLeader = hasScores && totals[p] === best;
         return (

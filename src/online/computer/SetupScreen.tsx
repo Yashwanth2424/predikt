@@ -36,6 +36,7 @@ export function SetupScreen() {
       <div className="app">
         <TopBar />
         <Screen
+          className={canContinue ? undefined : 'roomy'}
           back={{ label: 'Home', onClick: () => goTo({ page: 'home' }) }}
           next={{ label: canContinue ? 'Start new game' : 'Start game', onClick: start }}
         >

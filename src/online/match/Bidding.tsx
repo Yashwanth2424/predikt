@@ -147,12 +147,13 @@ export function Bidding({
   const { players, dealer, turn, phase, round } = match;
   const isMyTurn = turn === 0;
   const order = players.map((_, i) => (dealer + 1 + i) % players.length);
-  const size = round > THREE_ROWS ? 'compact tight' : isCompact ? 'compact' : '';
-  const columns = round < 6 ? round + 1 : round < 10 ? 5 : 7;
+  const size =
+    round > THREE_ROWS ? 'compact tight' : isCompact || round > 15 ? 'compact' : '';
+  const columns = round < 6 ? round + 1 : round < 10 ? 5 : round < 14 ? 7 : 8;
   const grid = { '--columns': columns, '--rows': Math.ceil((round + 1) / columns) };
   return (
     <section className={`bidding ${size}`} style={grid as CSSProperties}>
-      <ol className="bidders">
+      <ol className="bidders" data-players={players.length}>
         {order.map((p) => (
           <Bidder key={p} match={match} player={p} />
         ))}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FannedCards } from '../../components/FannedCards';
 import { Heading } from '../../components/Layout';
 import { TopBar } from '../../components/TopBar';
 import { goTo } from '../../hooks/useRoute';
@@ -41,12 +42,13 @@ export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
   return (
     <div className="app">
       <TopBar />
-      <main>
+      <main className="friends-page">
         <Heading title={invitedTo ? `Room ${invitedTo}` : 'Play with friends'}>
           {invitedTo
             ? 'Enter your name to join'
             : 'Create a private room or join with a code'}
         </Heading>
+        <FannedCards cards={['r13', 'W', 'b12', 'J', 'g11']} />
         <form
           className="friends"
           onSubmit={(event) => {

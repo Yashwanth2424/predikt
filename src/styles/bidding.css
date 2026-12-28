@@ -568,3 +568,17 @@
     padding-inline: 10px;
   }
 }
+
+.bidders[data-players='6'] .avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 21px;
+}
+
+@media (max-height: 620px) {
+  .bidders[data-players='6'] .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+}

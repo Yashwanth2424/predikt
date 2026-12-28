@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import {
   explainPoints,
   joinNames,
@@ -61,7 +62,7 @@ export function RoundResult({ names, scores, round }: Props) {
           <b>{signed(best)}</b>
         </div>
       )}
-      <table className="results">
+      <table className="results" style={{ '--rows': players } as CSSProperties}>
         <thead>
           <tr>
             <th>Player</th>

@@ -53,7 +53,7 @@ body {
 
 .app {
   max-width: 520px;
-  min-height: 100%;
+  min-height: 100dvh;
   margin: auto;
   display: flex;
   flex-direction: column;
