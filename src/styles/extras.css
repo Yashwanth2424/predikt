@@ -255,7 +255,7 @@ footer .round-button {
 }
 
 .reaction span {
-  font-size: 50px;
+  font-size: 64px;
   line-height: 1;
   filter: drop-shadow(0 3px 6px #0006);
 }
@@ -356,4 +356,61 @@ footer .round-button {
   color: var(--ink);
   text-decoration: none;
   font-weight: 700;
+}
+
+.react-list button {
+  transition:
+    scale 0.12s,
+    opacity 0.15s,
+    background-color 0.12s;
+}
+
+.react-list button:active:not(:disabled) {
+  scale: 1.25;
+  background: var(--go);
+}
+
+.choosing button {
+  opacity: 0.25;
+}
+
+.choosing .chosen {
+  opacity: 1;
+  scale: 1.5;
+  background: var(--go);
+}
+
+.round-button.sent {
+  background: var(--go);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--go) 40%, #0000);
+  animation: pop-in 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+.round-button.failed {
+  animation: shake 0.35s;
+}
+
+.react-note {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 7px);
+  translate: -50%;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #0d1440;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  animation: pop-in 0.25s ease-out;
+}
+
+@keyframes shake {
+  25%,
+  75% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
 }

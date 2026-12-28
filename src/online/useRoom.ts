@@ -16,6 +16,16 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const connection = useRef<ReturnType<typeof connect>>(null);
 
+  const show = useCallback((player: number, emoji: number) => {
+    const id = ++reactionId;
+    play('pop');
+    setReactions((list) => [...list, { id, player, emoji }]);
+    window.setTimeout(
+      () => setReactions((list) => list.filter((r) => r.id !== id)),
+      REACTION_TIME,
+    );
+  }, []);
+
   useEffect(() => {
     const { name, seat } = loadOnline();
     if (seat?.code !== code) return;
@@ -27,26 +37,30 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
         setRoom(next);
         setIsConnected(true);
       },
+      // My own reaction was already shown when I tapped it.
       onReaction: (player, emoji) => {
-        const id = ++reactionId;
-        play('pop');
-        setReactions((list) => [...list, { id, player, emoji }]);
-        window.setTimeout(
-          () => setReactions((list) => list.filter((r) => r.id !== id)),
-          REACTION_TIME,
-        );
+        if (player !== 0) show(player, emoji);
       },
       onLost: () => setIsConnected(false),
       onRefused,
     });
     connection.current = current;
     return () => current.stop();
-  }, [code, onRefused]);
+  }, [code, onRefused, show]);
 
   const send = useCallback(
     (message: ClientMessage) => connection.current?.send(message) ?? false,
     [],
   );
 
-  return { room, reactions, endsAt, isConnected, send };
+  const react = useCallback(
+    (emoji: number) => {
+      const isSent = send({ type: 'react', emoji });
+      if (isSent) show(0, emoji);
+      return isSent;
+    },
+    [send, show],
+  );
+
+  return { room, react, reactions, endsAt, isConnected, send };
 }

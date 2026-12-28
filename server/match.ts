@@ -21,7 +21,7 @@ const AWAY_TIME = 8_000;
 const LEFT_TIME = 1_500;
 const TRICK_TIME = 3_000;
 const COMPUTER_TIME = 1_400;
-const DEAL_TIME = 4_000;
+const DEAL_TIME = 5_000;
 const RESULT_TIME = 40_000;
 
 export interface Seat {

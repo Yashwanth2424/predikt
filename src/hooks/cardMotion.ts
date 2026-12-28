@@ -140,7 +140,7 @@ export function collectTrick() {
   slideToWinner([...movingCards()].filter((e) => !isInHand(idOf(e))).map(snapshot));
 }
 
-function flyIn(element: HTMLElement, from: Point, delay = 0) {
+function flyIn(element: HTMLElement, from: Point, delay = 0, isHidden = false) {
   const to = centre(element);
   const { transform } = getComputedStyle(element);
   const end = transform === 'none' ? '' : transform;
@@ -149,8 +149,10 @@ function flyIn(element: HTMLElement, from: Point, delay = 0) {
       {
         transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(0.6) ${end}`,
         zIndex: 9,
+        opacity: isHidden ? 0 : 1,
       },
-      { transform: `translate(0, 0) scale(1) ${end}`, zIndex: 9 },
+      { opacity: 1, offset: 0.12 },
+      { transform: `translate(0, 0) scale(1) ${end}`, zIndex: 9, opacity: 1 },
     ],
     { duration: TRAVEL, delay, easing: EASING, fill: 'backwards' },
   );
@@ -241,7 +243,10 @@ export function animateCards({
 
 export const dealGap = (cards: number) => Math.min(70, 900 / cards);
 
-export const dealTime = (cards: number) => 250 + TRAVEL + dealGap(cards) * (cards - 1);
+export const SHUFFLE_TIME = 700;
+
+export const dealTime = (cards: number) =>
+  SHUFFLE_TIME + 250 + TRAVEL + dealGap(cards) * (cards - 1);
 
 // For online games: cards move because a message arrived, not because of a tap.
 export function rememberTable() {
@@ -265,7 +270,7 @@ export function animateTable() {
       return;
     }
     if (isInHand(id)) {
-      if (deck) flyIn(element, centre(deck), dealt++ * gap);
+      if (deck) flyIn(element, centre(deck), SHUFFLE_TIME + dealt++ * gap, true);
       return;
     }
     const seat = element.closest('.seat, .place');

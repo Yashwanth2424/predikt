@@ -52,6 +52,18 @@
   transform: translate(-2px, 2px);
 }
 
+.deck i {
+  animation: riffle-left 0.62s ease-in-out;
+}
+
+.deck i:nth-child(2) {
+  animation-name: riffle-right;
+}
+
+.deck i:nth-child(3) {
+  animation-name: riffle-top;
+}
+
 .bidding {
   gap: 18px;
   padding-top: 22px;
@@ -320,6 +332,30 @@
 .trump-card svg {
   width: 20px;
   height: 20px;
+}
+
+@keyframes riffle-left {
+  25%,
+  60% {
+    transform: translate(-46px, 4px) rotate(-9deg);
+  }
+}
+
+@keyframes riffle-right {
+  25%,
+  60% {
+    transform: translate(46px, 2px) rotate(9deg);
+  }
+}
+
+@keyframes riffle-top {
+  25%,
+  60% {
+    transform: translate(-40px, 0) rotate(-6deg);
+  }
+  78% {
+    transform: translateY(-7px);
+  }
 }
 
 @keyframes stage-in {

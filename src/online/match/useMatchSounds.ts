@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { points } from '../../game/scores';
-import { dealGap } from '../../hooks/cardMotion';
+import { dealGap, SHUFFLE_TIME } from '../../hooks/cardMotion';
 import type { MatchView } from '../protocol';
 import { play } from '../sounds';
 
-const LANDING = 620;
+const LANDING = 560;
 const WINNER_SHOWS = 850;
 
 interface State {
@@ -45,8 +45,9 @@ export function useMatchSounds(
 
   useEffect(() => {
     if (!isDealing) return;
+    play('shuffle');
     const timers = Array.from({ length: round }, (_, i) =>
-      window.setTimeout(() => play('deal'), 200 + i * dealGap(round)),
+      window.setTimeout(() => play('deal'), SHUFFLE_TIME + 100 + i * dealGap(round)),
     );
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [isDealing, round]);

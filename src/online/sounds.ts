@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import * as cards from './cardSounds';
 
 // All sounds are made here, so there are no sound files to load.
 
@@ -23,7 +24,7 @@ function setIsOn(value: boolean) {
     // Without storage the choice only lasts until the page closes.
   }
   listeners.forEach((listener) => listener());
-  if (value) play('turn');
+  if (value) play('shuffle');
 }
 
 const subscribe = (listener: () => void) => {
@@ -69,44 +70,39 @@ function tone(
   oscillator.stop(start + length + 0.02);
 }
 
-function paper(ctx: AudioContext, at: number, length: number, volume: number) {
-  const start = ctx.currentTime + at;
-  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * length), ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) {
-    data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
-  }
-  const source = ctx.createBufferSource();
-  const filter = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
-  source.buffer = buffer;
-  filter.type = 'bandpass';
-  filter.frequency.value = 2400;
-  filter.Q.value = 0.7;
-  gain.gain.value = volume;
-  source.connect(filter).connect(gain).connect(ctx.destination);
-  source.start(start);
-}
-
-const melody = (ctx: AudioContext, pitches: number[], gap: number, volume = 0.13) =>
-  pitches.forEach((pitch, i) => tone(ctx, pitch, i * gap, 0.4, volume));
+const melody = (
+  ctx: AudioContext,
+  pitches: number[],
+  gap: number,
+  volume: number,
+  wait = 0,
+) => pitches.forEach((pitch, i) => tone(ctx, pitch, wait + i * gap, 0.4, volume));
 
 const SOUNDS = {
-  deal: (ctx: AudioContext) => paper(ctx, 0, 0.07, 0.3),
-  card: (ctx: AudioContext) => {
-    paper(ctx, 0, 0.12, 0.5);
-    tone(ctx, 170, 0, 0.09, 0.16);
+  shuffle: cards.shuffle,
+  deal: cards.dealCard,
+  card: cards.putCard,
+  reveal: cards.flipCard,
+  predicted: cards.tapCard,
+  turn: cards.knockTwice,
+  trick: cards.collect,
+  myTrick: (ctx: AudioContext) => {
+    cards.collect(ctx);
+    melody(ctx, [659, 880], 0.09, 0.07, 0.3);
   },
-  reveal: (ctx: AudioContext) => melody(ctx, [440, 659], 0.09, 0.09),
-  predicted: (ctx: AudioContext) => tone(ctx, 700, 0, 0.1, 0.07),
-  turn: (ctx: AudioContext) => melody(ctx, [587, 880], 0.1, 0.11),
-  trick: (ctx: AudioContext) => melody(ctx, [494, 587], 0.09, 0.07),
-  myTrick: (ctx: AudioContext) => melody(ctx, [523, 659, 784], 0.08),
-  perfect: (ctx: AudioContext) => melody(ctx, [523, 659, 784, 1047], 0.1),
-  missed: (ctx: AudioContext) => melody(ctx, [392, 330], 0.16, 0.09),
-  finale: (ctx: AudioContext) =>
-    melody(ctx, [523, 523, 659, 784, 659, 784, 1047], 0.13, 0.15),
-  pop: (ctx: AudioContext) => melody(ctx, [520, 780], 0.05, 0.09),
+  perfect: (ctx: AudioContext) => {
+    cards.shuffle(ctx);
+    melody(ctx, [523, 659, 784, 1047], 0.1, 0.09, 0.15);
+  },
+  missed: (ctx: AudioContext) => {
+    cards.collect(ctx);
+    melody(ctx, [330, 262], 0.16, 0.06, 0.3);
+  },
+  finale: (ctx: AudioContext) => {
+    cards.shuffle(ctx);
+    melody(ctx, [523, 523, 659, 784, 659, 784, 1047], 0.13, 0.13, 0.6);
+  },
+  pop: (ctx: AudioContext) => melody(ctx, [520, 780], 0.05, 0.1),
 };
 
 export type Sound = keyof typeof SOUNDS;

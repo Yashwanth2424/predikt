@@ -22,6 +22,7 @@ import { useMatchSounds } from './useMatchSounds';
 interface Props {
   match: MatchView;
   reactions: Reaction[];
+  onReact: (emoji: number) => boolean;
   endsAt: number | null;
   isHost: boolean;
   canStart: boolean;
@@ -57,6 +58,7 @@ function readyLabel({ ready, players, round, rounds }: MatchView) {
 export function MatchScreen({
   match,
   reactions,
+  onReact,
   endsAt,
   isHost,
   canStart,
@@ -87,7 +89,7 @@ export function MatchScreen({
   useScreenAwake(!isOver);
   useMatchSounds(match, { ...deal, isMyTurn, showsResult });
 
-  const reactButton = <ReactButton onReact={(emoji) => send({ type: 'react', emoji })} />;
+  const reactButton = <ReactButton onReact={onReact} />;
   const isPlaying = !showsScores && !showsResult && !isOver;
 
   const page = () => {
