@@ -5,7 +5,7 @@ import type {
   RefusedReason,
   RoomView,
   ServerMessage,
-} from './protocol';
+} from '../game/protocol';
 
 const SERVER: string = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:8787';
 const PING_EVERY = 20_000;

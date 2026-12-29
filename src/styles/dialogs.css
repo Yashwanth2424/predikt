@@ -1,0 +1,254 @@
+.confirm {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  border: 0;
+  padding: 24px 16px max(16px, env(safe-area-inset-bottom, 0px));
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 24px 24px 0 0;
+  text-align: center;
+}
+
+.confirm[open] {
+  animation: rise 0.25s ease-out;
+}
+
+/* The grid is inside, because iPhones stretch a dialog that is a grid itself. */
+
+.confirm > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.confirm::backdrop {
+  background: #0007;
+}
+
+.confirm :is(h2, p) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.confirm h2 {
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.confirm button {
+  min-height: 54px;
+  margin-top: 12px;
+}
+
+.confirm button:not(.primary) {
+  background: var(--felt);
+}
+
+.panel-sheet {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.panel-sheet[open] {
+  animation: rise 0.25s ease-out;
+}
+
+.panel-sheet::backdrop {
+  background: #0008;
+}
+
+.panel-sheet > div {
+  padding: 22px 18px 0;
+}
+
+.panel-sheet h2 {
+  margin: 0 0 12px;
+  font:
+    700 26px/1.1 var(--h),
+    sans-serif;
+}
+
+.panel-sheet footer {
+  margin: 18px -18px 0;
+  border: 0;
+}
+
+.rules p {
+  color: var(--ink);
+}
+
+.rules h3 {
+  margin: 16px 0 3px;
+  font-size: 18px;
+}
+
+.rules .with-cards {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0;
+}
+
+.rule-cards {
+  flex: none;
+}
+
+.rule-cards .card {
+  width: 46px;
+  height: 64px;
+}
+
+.rules ul {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 0;
+}
+
+.rules li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--go);
+  color: var(--on);
+  font-weight: 700;
+}
+
+.menu {
+  display: grid;
+  gap: 8px;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 18px;
+}
+
+.menu b {
+  color: var(--soft);
+}
+
+.last-trick {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 12px;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.last-trick li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 84px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.last-trick li > span:last-of-type {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.last-trick .card {
+  width: 70px;
+  height: 98px;
+  font-size: 42px;
+}
+
+.last-trick :is(.card-W, .card-J) {
+  place-content: end center;
+  padding-bottom: 9px;
+  font-size: 20px;
+}
+
+.last-trick .best .card {
+  box-shadow: 0 0 0 4px #ffc53d;
+}
+
+.last-trick .crown {
+  position: absolute;
+  top: -22px;
+  width: 30px;
+  height: 30px;
+  fill: #ffc53d;
+  stroke: #1a1238;
+  stroke-width: 1;
+}
+
+dialog:focus {
+  outline: 0;
+}
+
+.learn-button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  background: var(--felt);
+  text-align: left;
+}
+
+.learn-button span {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}

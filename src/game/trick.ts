@@ -1,4 +1,4 @@
-import { MIST, rankOf, suitIndex, ORACLE } from './cards';
+import { MIST, ORACLE, rankOf, suitIndex } from './cards';
 
 export interface Trick {
   led: number;

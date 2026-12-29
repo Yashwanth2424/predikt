@@ -10,11 +10,16 @@ export const SUIT_NAMES: Record<Suit, string> = {
   b: 'Blue',
 };
 export const RANKS = Array.from({ length: 13 }, (_, i) => i + 1);
-export const DECK_SIZE = 60;
+// The five groups of cards to choose from: one per colour, and the special cards.
+export type Tab = Suit | 'special';
+const DECK_SIZE = 60;
+export const roundsFor = (players: number) => DECK_SIZE / players;
 export const COPIES_OF_SPECIAL = 4;
 
 export const isSpecial = (card: Card): card is Special => card === 'W' || card === 'J';
 export const colourOf = (card: Card) => card[0] as Suit | Special;
+export const tabOf = (card: Card): Tab =>
+  isSpecial(card) ? 'special' : (card[0] as Suit);
 export const cardOf = (suit: Suit, rank: number): Card => `${suit}${rank}`;
 
 export const faceOf = (card: Card) => (isSpecial(card) ? card : card.slice(1));
@@ -24,6 +29,11 @@ export function cardName(card: Card) {
   if (card === 'J') return 'Mist';
   return `${SUIT_NAMES[card[0] as Suit]} ${card.slice(1)}`;
 }
+
+export const withArticle = (card: Card) => {
+  if (card === 'W') return 'an Oracle';
+  return card === 'J' ? 'a Mist' : cardName(card);
+};
 
 const SORT_ORDER = 'WrygbJ';
 

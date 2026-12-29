@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import {
   explainPoints,
-  joinNames,
   plainScore,
   points,
   rankPlayers,
@@ -10,6 +9,7 @@ import {
   type RoundScore,
 } from '../game/scores';
 import { useScoreChange } from '../hooks/useScoreChange';
+import { joinNames } from '../utils/text';
 import { Avatar } from './Avatar';
 import { Confetti } from './Confetti';
 import { CrownIcon } from './Icons';

@@ -39,6 +39,7 @@
   border-radius: 10px;
   background: var(--art-back) center/cover;
   box-shadow: 0 3px 8px #0006;
+  animation: riffle-left 0.62s ease-in-out;
 }
 
 .deck i:nth-child(1) {
@@ -47,13 +48,6 @@
 
 .deck i:nth-child(2) {
   transform: translate(-2px, 2px);
-}
-
-.deck i {
-  animation: riffle-left 0.62s ease-in-out;
-}
-
-.deck i:nth-child(2) {
   animation-name: riffle-right;
 }
 
@@ -67,11 +61,6 @@
   gap: 8px;
 }
 
-.playing {
-  flex: 1;
-  justify-content: center;
-}
-
 .bidders {
   --rim: var(--go);
   list-style: none;
@@ -83,7 +72,7 @@
   padding: 10px 0 0;
 }
 
-[data-look='white'] .bidders {
+[data-theme='light'] .bidders {
   --rim: #2ddcab;
 }
 
@@ -264,14 +253,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.toolbar .react {
-  flex: none;
-}
-
-.chat-button {
-  flex: none;
 }
 
 .meter {
@@ -459,6 +440,12 @@
   height: 20px;
 }
 
+.bidders[data-players='6'] .avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 21px;
+}
+
 @keyframes riffle-left {
   25%,
   60% {
@@ -548,6 +535,12 @@
   .predict .primary {
     min-height: 44px;
   }
+
+  .bidders[data-players='6'] .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
 }
 
 @media (max-width: 370px) {
@@ -559,23 +552,5 @@
   :is(.trump-chip, .round-title) small,
   .round-title span {
     display: none;
-  }
-
-  .small-button:not(.look-button, .menu-button) {
-    padding-inline: 10px;
-  }
-}
-
-.bidders[data-players='6'] .avatar {
-  width: 44px;
-  height: 44px;
-  font-size: 21px;
-}
-
-@media (max-height: 620px) {
-  .bidders[data-players='6'] .avatar {
-    width: 32px;
-    height: 32px;
-    font-size: 16px;
   }
 }

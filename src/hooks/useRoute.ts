@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import { cleanCode, isCode } from '../online/protocol';
+import { cleanCode, isCode } from '../game/protocol';
 
-export type Route =
+type Route =
   | { page: 'home' }
   | { page: 'helper' }
   | { page: 'friends' }

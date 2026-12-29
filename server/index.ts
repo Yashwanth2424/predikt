@@ -1,5 +1,14 @@
 import { DurableObject } from 'cloudflare:workers';
 import {
+  continueIfReady,
+  isWaitingForMove,
+  move,
+  timeUp,
+  withDeadline,
+  withTimeToLook,
+  type Match,
+} from '../src/game/match';
+import {
   isCode,
   MAX_PLAYERS,
   MIN_PLAYERS,
@@ -9,16 +18,7 @@ import {
   type RefusedReason,
   type RoomView,
   type ServerMessage,
-} from '../src/online/protocol';
-import {
-  continueIfReady,
-  isWaitingForMove,
-  move,
-  timeUp,
-  withDeadline,
-  withTimeToLook,
-  type Match,
-} from './match';
+} from '../src/game/protocol';
 import {
   addToChat,
   hostOf,
@@ -34,7 +34,7 @@ import {
   withLook,
   withoutPlayer,
   type Room,
-} from './room';
+} from '../src/game/room';
 
 interface Env {
   ROOMS: DurableObjectNamespace<GameRoom>;

@@ -1,3 +1,21 @@
+.cards-screen h1 {
+  font-size: 27px;
+  margin: 0 0 4px;
+}
+
+.cards-screen h1 + p {
+  min-height: 23px;
+  line-height: 23px;
+}
+
+.cards-screen .links {
+  margin: 2px 0 0;
+}
+
+.cards-screen .tabs {
+  margin-top: 2px;
+}
+
 .tray {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -24,47 +42,6 @@
 .tray small {
   font-size: 14px;
   font-weight: 500;
-}
-
-.peek {
-  height: 84px;
-  overflow: hidden;
-  opacity: 0.6;
-  margin: 8px -16px -18px;
-}
-
-.peek .fan {
-  background: none;
-  margin: 0;
-  padding: 6px 16px 0;
-  pointer-events: none;
-}
-
-.advice {
-  background: var(--go);
-  color: var(--on);
-  border-radius: var(--rad);
-  padding: 10px 12px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 12px;
-  align-items: center;
-  min-height: 98px;
-  margin-top: 8px;
-}
-
-.advice p {
-  color: var(--on);
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.advice b {
-  display: block;
-  font-size: 22px;
-  line-height: 1.1;
-  margin-bottom: 3px;
-  font-weight: 700;
 }
 
 .card {
@@ -160,19 +137,6 @@
   min-height: 128px;
   gap: 8px;
   font-size: 28px;
-}
-
-.advice .card {
-  width: 68px;
-  height: 95px;
-  font-size: 44px;
-}
-
-.advice .card-W,
-.advice .card-J {
-  font-size: 20px;
-  place-content: end center;
-  padding-bottom: 6px;
 }
 
 .fan {
@@ -272,11 +236,6 @@
   filter: brightness(0.42) saturate(0.5);
 }
 
-.play-screen .fan {
-  margin-top: 10px;
-  padding: 18px 16px 4px;
-}
-
 .ghost.ghost {
   display: block;
   position: fixed;
@@ -317,4 +276,39 @@
 
 .fan-row .special-icon {
   display: block;
+}
+
+.fanned {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 24px;
+}
+
+.fanned > span {
+  width: min(68px, 17vw);
+  margin-inline: -11px;
+  transform-origin: 50% 130%;
+  rotate: var(--turn);
+}
+
+.fanned .card {
+  width: 100%;
+  aspect-ratio: 5 / 7.4;
+}
+
+.has-lifted .card {
+  transition:
+    translate 0.18s ease-out,
+    filter 0.18s;
+}
+
+.has-lifted .fan-card:not(.lifted) .card:not(.blocked) {
+  filter: brightness(0.66) saturate(0.8);
+}
+
+.fan-row .lifted .card {
+  translate: 0 -24px;
+  box-shadow:
+    0 0 0 4px #2ddcab,
+    0 8px 18px #0007;
 }

@@ -1,0 +1,133 @@
+.avatar {
+  --k: var(--go);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff9, #fff0 52%), var(--k);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px #0005;
+  color: #1a1238;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 16px;
+  flex: none;
+}
+
+.avatar.player-1 {
+  --k: #ff8d78;
+}
+
+.avatar.player-2 {
+  --k: #6fbcff;
+}
+
+.avatar.player-3 {
+  --k: #b9a0ff;
+}
+
+.avatar.player-4 {
+  --k: #ff97c6;
+}
+
+.avatar.player-5 {
+  --k: #9bdc5c;
+}
+
+.avatar svg {
+  width: 18px;
+  height: 18px;
+  fill: #1a1238;
+}
+
+[data-theme='light'] .avatar.player-0 svg {
+  fill: #fff;
+}
+
+.looks {
+  display: contents;
+}
+
+.looks .player-0.player-0 {
+  --k: var(--c0);
+}
+
+.looks .player-1.player-1 {
+  --k: var(--c1);
+}
+
+.looks .player-2.player-2 {
+  --k: var(--c2);
+}
+
+.looks .player-3.player-3 {
+  --k: var(--c3);
+}
+
+.looks .player-4.player-4 {
+  --k: var(--c4);
+}
+
+.looks .player-5.player-5 {
+  --k: var(--c5);
+}
+
+.picture {
+  font-size: 1.2em;
+  line-height: 1;
+}
+
+.look-editor > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 9px;
+  justify-items: center;
+}
+
+.look-editor button {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  min-height: 54px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  font-size: 29px;
+}
+
+.look-editor .colours {
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.look-editor .colours button {
+  width: 42px;
+  min-height: 42px;
+  background: var(--k);
+}
+
+.look-editor [aria-pressed='true'] {
+  background: var(--k);
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6px var(--ink);
+}
+
+.look-editor button:disabled {
+  opacity: 0.22;
+}
+
+.look-editor h3 {
+  margin: 20px 0 9px;
+  font-size: 18px;
+}
+
+.look-editor p {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.podium .avatar .picture {
+  overflow: visible;
+  font-size: 1.25em;
+}

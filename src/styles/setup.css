@@ -1,0 +1,279 @@
+.player-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  margin: 16px 0 20px;
+}
+
+.player-counts button {
+  min-height: 60px;
+  font-size: 25px;
+}
+
+.friends,
+.friends label {
+  display: grid;
+  gap: 8px;
+}
+
+.friends {
+  margin-top: 20px;
+  gap: 14px;
+}
+
+.field {
+  width: 100%;
+  height: 54px;
+  border: 0;
+  border-radius: calc(var(--rad) * 0.8);
+  background: #fff;
+  color: #1b1d28;
+  font:
+    500 20px var(--f),
+    system-ui,
+    sans-serif;
+  padding: 0 16px;
+}
+
+[data-theme='light'] .field {
+  background: var(--panel);
+}
+
+.field:focus {
+  outline: 3px solid var(--go);
+  outline-offset: 2px;
+}
+
+.friends button {
+  min-height: 56px;
+}
+
+.friends .or {
+  text-align: center;
+  margin-top: 8px;
+}
+
+.join {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 10px;
+}
+
+.join button:disabled {
+  opacity: 0.55;
+}
+
+.code-field {
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 0.25em;
+  text-indent: 0.25em;
+  font-weight: 700;
+}
+
+.code-field::placeholder {
+  color: #9a9eb0;
+}
+
+.room-code {
+  display: grid;
+  justify-items: center;
+  background: var(--felt);
+  border-radius: calc(var(--rad) * 1.6);
+  padding: 20px 18px 18px;
+}
+
+.room-code small {
+  font-size: 16px;
+}
+
+.room-code strong {
+  font:
+    700 54px/1.1 var(--h),
+    sans-serif;
+  letter-spacing: 0.12em;
+  margin-right: -0.12em;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.room-code button {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 14px;
+}
+
+.room-status {
+  text-align: center;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+
+.seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.seats li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 56px;
+  padding: 6px 8px 6px 13px;
+  border-radius: 14px;
+  background: var(--panel);
+  font-size: 18px;
+  font-weight: 700;
+  animation: sit 0.35s ease-out;
+}
+
+.seats span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seats small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.seats .small-button {
+  margin-left: auto;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.seats .away > :is(i, span) {
+  opacity: 0.5;
+}
+
+.seats .free {
+  background: none;
+  color: var(--soft);
+  font-weight: 500;
+}
+
+.seats .free i {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--panel);
+}
+
+.seats .add-computer {
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.length {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.length button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 50px;
+  padding: 4px;
+  border-radius: 14px;
+  background: none;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.length small {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.length [aria-pressed='true'] {
+  background: var(--go);
+  color: var(--on);
+}
+
+.length-text {
+  margin-bottom: 12px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.setup-label {
+  margin: 22px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.continue {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 18px;
+  text-align: left;
+}
+
+.continue strong {
+  font-size: 19px;
+}
+
+.continue span {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.friends-page .fanned {
+  margin: 34px 0 30px;
+}
+
+/* Bigger parts instead of an empty area at the bottom. */
+
+.roomy .setup-label {
+  margin-top: clamp(18px, 4.6dvh, 44px);
+}
+
+.roomy .player-counts button {
+  min-height: clamp(56px, 11dvh, 92px);
+}
+
+.roomy .length button {
+  min-height: clamp(50px, 10dvh, 84px);
+}
+
+.roomy .seats li {
+  min-height: clamp(56px, 11dvh, 84px);
+}
+
+.roomy .seats .avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 21px;
+}
+
+@keyframes sit {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (max-height: 640px) {
+  .friends-page .fanned {
+    display: none;
+  }
+}

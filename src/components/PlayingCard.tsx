@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cardName, colourOf, faceOf, isSpecial, type Card } from '../game/cards';
-import { OracleIcon, MistIcon } from './Icons';
+import { MistIcon, OracleIcon } from './Icons';
 
 interface Props {
   card: Card;

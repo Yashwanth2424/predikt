@@ -1,6 +1,5 @@
-import type { Look } from './protocol';
-
-const KEY = 'trick-helper-online';
+import type { Look } from '../game/protocol';
+import { createStore } from '../utils/storage';
 
 interface Saved {
   name: string;
@@ -8,34 +7,17 @@ interface Saved {
   look: Look | null;
 }
 
-const nothing: Saved = { name: '', seat: null, look: null };
+const store = createStore<Saved>('trick-helper-online', {
+  name: '',
+  seat: null,
+  look: null,
+});
 
-// Kept in memory too, for browsers that don't allow saving.
-let saved: Saved | null = null;
+export const loadOnline = store.get;
 
-export function loadOnline(): Saved {
-  if (saved) return saved;
-  try {
-    saved = { ...nothing, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } as Saved;
-  } catch {
-    saved = nothing;
-  }
-  return saved;
-}
+export const takeSeat = (code: string, name: string) =>
+  store.set({ name, seat: { code, key: crypto.randomUUID() } });
 
-function save(change: Partial<Saved>) {
-  saved = { ...loadOnline(), ...change };
-  try {
-    localStorage.setItem(KEY, JSON.stringify(saved));
-  } catch {
-    // The seat is still remembered until the page is closed.
-  }
-}
+export const leaveSeat = () => store.set({ seat: null });
 
-export function takeSeat(code: string, name: string) {
-  save({ name, seat: { code, key: crypto.randomUUID() } });
-}
-
-export const leaveSeat = () => save({ seat: null });
-
-export const saveLook = (look: Look) => save({ look });
+export const saveLook = (look: Look) => store.set({ look });

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { rememberTable } from '../hooks/cardMotion';
+import type { ChatLine, ClientMessage, RefusedReason, RoomView } from '../game/protocol';
+import type { Reaction } from '../match/Reactions';
+import { play } from '../sounds/sounds';
+import { rememberTable } from '../utils/cardMotion';
+import { chatSwitch } from '../utils/settings';
 import { connect } from './connection';
-import type { ChatLine, ClientMessage, RefusedReason, RoomView } from './protocol';
-import type { Reaction } from './reactions';
 import { loadOnline } from './seat';
-import { chatSwitch } from './settings';
-import { play } from './sounds';
 
 const REACTION_TIME = 2800;
 const BUBBLE_TIME = 4500;

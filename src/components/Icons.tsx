@@ -1,4 +1,4 @@
-import type { Tab } from '../game/reducer';
+import type { Tab } from '../game/cards';
 
 export function SuitIcon({ suit }: { suit: Tab }) {
   return (

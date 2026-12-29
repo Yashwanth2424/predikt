@@ -1,3 +1,5 @@
+import { joinNames, plural } from '../utils/text';
+
 export interface RoundScore {
   round: number;
   said: number[];
@@ -11,8 +13,7 @@ export const points = (said: number, won: number) =>
 
 export function explainPoints(said: number, won: number) {
   if (said === won) return won ? `20 bonus + ${won} × 10 for tricks` : '20 bonus';
-  const off = Math.abs(said - won);
-  return `${off} ${off === 1 ? 'trick' : 'tricks'} off × −10`;
+  return `${plural(Math.abs(said - won), 'trick')} off × −10`;
 }
 
 export const totals = (scores: RoundScore[], players: number) =>
@@ -41,14 +42,9 @@ export const plainScore = (value: number) => (value < 0 ? signed(value) : String
 export const rankPlayers = (scores: number[]) =>
   scores.map((_, p) => p).sort((a, b) => scores[b] - scores[a] || a - b);
 
-export const joinNames = (names: string[]) =>
-  names.length > 1
-    ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
-    : (names[0] ?? '');
-
 export function winnerTitle(names: string[], scores: number[]) {
   const best = Math.max(...scores);
-  const leaders = names.filter((_, p) => scores[p] === best);
-  if (leaders.length > 1) return `${joinNames(leaders)} share the win!`;
-  return scores[0] === best ? 'You win the game!' : `${leaders[0]} wins the game!`;
+  const winners = names.filter((_, p) => scores[p] === best);
+  if (winners.length > 1) return `${joinNames(winners)} share the win!`;
+  return winners[0] === 'You' ? 'You win the game!' : `${winners[0]} wins the game!`;
 }

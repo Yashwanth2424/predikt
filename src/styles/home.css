@@ -1,0 +1,254 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding-bottom: 20px;
+}
+
+.brand {
+  text-align: center;
+  margin: -34px 0 6px;
+}
+
+.brand h1 {
+  margin: 6px 0 8px;
+}
+
+.mark {
+  width: 68px;
+  margin: auto;
+  fill: var(--go);
+  stroke: var(--go);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.mark :is(.hole, .star) {
+  stroke: none;
+}
+
+.mark .hole {
+  fill: var(--bg);
+}
+
+.wordmark {
+  width: 210px;
+  margin: auto;
+  fill: var(--ink);
+}
+
+.wordmark .dot {
+  fill: var(--go);
+}
+
+[data-theme='light'] .wordmark {
+  fill: var(--go);
+}
+
+.brand p {
+  font-size: 18px;
+}
+
+.choice {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px 20px;
+  border-radius: calc(var(--rad) * 1.6);
+}
+
+.choice strong {
+  font-size: 22px;
+}
+
+.choice > span:last-child {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--soft);
+  text-wrap: balance;
+}
+
+.choice.featured {
+  background: var(--felt);
+  padding-block: 30px 26px;
+}
+
+.choice.featured strong {
+  font-size: 28px;
+}
+
+.choice.featured > span:last-child {
+  color: var(--ink);
+}
+
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.home-links button {
+  padding: 0 8px;
+  white-space: nowrap;
+  background: none;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.choices .choice {
+  align-content: start;
+  padding: 20px 10px;
+}
+
+.choices strong {
+  font-size: 19px;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.choices .choice > span:last-child {
+  font-size: 15px;
+}
+
+.history {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history > li {
+  padding: 14px 16px;
+  border-radius: var(--rad);
+  background: var(--panel);
+}
+
+.history h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.history small {
+  flex: none;
+  color: var(--soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.history p {
+  font-size: 14px;
+}
+
+.history ol {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history ol li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+}
+
+.history ol .best {
+  font-weight: 700;
+}
+
+.history ol span:not(.picture) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history .crown {
+  width: 20px;
+  height: 20px;
+}
+
+.history b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-links .learn {
+  color: var(--go);
+  font-weight: 700;
+}
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  gap: 14px;
+  background: var(--bg);
+  pointer-events: none;
+  animation: splash-out 0.35s 1.1s ease-in forwards;
+}
+
+.splash .mark {
+  width: 132px;
+  overflow: visible;
+}
+
+.splash .wordmark {
+  width: 250px;
+  animation: splash-name 0.45s 0.4s ease-out backwards;
+}
+
+.splash .mark-eye {
+  transform-origin: 50px 66px;
+  animation: splash-eye 0.45s ease-out backwards;
+}
+
+.splash .mark-crown {
+  animation: splash-crown 0.5s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+@keyframes splash-eye {
+  from {
+    transform: scaleY(0.04);
+  }
+}
+
+@keyframes splash-crown {
+  from {
+    opacity: 0;
+    transform: translateY(-40px);
+  }
+}
+
+@keyframes splash-name {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

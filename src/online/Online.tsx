@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Heading, Screen } from '../components/Layout';
+import { Looks } from '../components/Looks';
 import { TopBar } from '../components/TopBar';
+import { MIN_PLAYERS, type RefusedReason } from '../game/protocol';
 import { goTo } from '../hooks/useRoute';
-import { MatchScreen } from './match/MatchScreen';
-import { MIN_PLAYERS, type RefusedReason } from './protocol';
-import { FriendsScreen } from './screens/FriendsScreen';
-import { LobbyScreen } from './screens/LobbyScreen';
+import { MatchScreen } from '../match/MatchScreen';
+import { isMyMove } from '../match/texts';
+import { allowSound } from '../sounds/sounds';
+import { chatSwitch } from '../utils/settings';
+import { Bubbles, ChatButton, ChatWindow } from './Chat';
+import { FriendsScreen } from './FriendsScreen';
+import { LobbyScreen } from './LobbyScreen';
 import { leaveSeat, loadOnline, saveLook } from './seat';
-import { allowSound } from './sounds';
-import { Bubbles, ChatButton, ChatWindow } from './chat';
-import { isMyMove } from './match/texts';
-import { chatSwitch } from './settings';
-import { Looks } from './Looks';
 import { useRoom } from './useRoom';
 
 const PROBLEMS: Record<RefusedReason, string> = {

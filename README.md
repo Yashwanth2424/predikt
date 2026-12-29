@@ -1,94 +1,101 @@
 # Predikt
 
-A browser card game with Oracles and Mists. Predict your tricks, then win exactly that many.
-No download and no sign-up. It has three sections:
-
-- **Play with friends** – an online game for 3 to 6 people, each on their own phone. Computer
-  players can fill empty seats, the host can choose a shorter game, and everyone can pick a
-  picture, chat and send emoji reactions
-- **Play with computer** – the same game against 2 to 5 computer players. It runs completely in
-  the browser, so it works without internet and has no time limit
-- **Trick helper** – used next to a real game with real cards, also with Wizard cards. It tracks every card, suggests
-  a prediction and a card to play, and keeps the score
-
-New players can learn the rules in a short guided game, and results can be shared as a picture.
-The app remembers the last 10 finished online and computer games on your own phone.
-
 [![Check and publish](https://github.com/Yashwanth2424/predikt/actions/workflows/publish.yml/badge.svg)](https://github.com/Yashwanth2424/predikt/actions/workflows/publish.yml)
 
-**Live:** https://yashwanth2424.github.io/predikt/
+An online card game for 3 to 6 players. In every round you say how many tricks you will win,
+and then you try to win exactly that many.
 
-## What the helper does
+**Play it here:** https://yashwanth2424.github.io/predikt/
 
-- Works for 3 to 6 players
-- Enter your hand, everyone's predictions and each card that is played
-- Suggests how many tricks to predict and which card to play, with a short reason
-- Blocks things the rules don't allow, such as a fifth Oracle
-- Adds up the points after every round, shows who moved up and lets you fix mistakes
-- Works without internet after the first visit, and keeps the screen on during a round
-- Saves the game in the browser, without an account
+![Predikt](public/preview.jpg)
 
-## How the online game works
+## Why I made it
 
-Each room is a Cloudflare Durable Object that keeps the list of players and talks to their
-phones over WebSockets. A player's browser keeps a secret key for its seat, so they get the
-same seat back after losing internet. Rooms that nobody uses are deleted after 12 hours.
+My friends and I like to play trick-taking card games like Wizard. It started as a small app
+that counts our points and gives tips. Then I wanted to play when we are not in the same
+place, so it became an online game.
 
-The server is the referee. It shuffles with a secure random source, checks every move and
-only sends each player their own cards. A turn takes at most 45 seconds. After that, or when
-someone is away, the server plays an allowed card for them so the others can go on. A new
-version of the app loads by itself, but never in the middle of a game.
+## What you can do
 
-## How the suggestions work
+- **Play with friends:** create a room, share the link and play. There is a chat, emoji
+  reactions, and computer players for empty seats.
+- **Play with computer:** the same game alone, also without internet.
+- **Trick helper:** for a game with real cards on the table. You enter the cards, and the app
+  suggests what to predict and what to play. It also keeps the score.
+- **Learn by playing:** three short rounds with tips for people who don't know the rules.
 
-The app deals the unseen cards to the other players at random, many times. It respects what
-is already known: who has run out of a colour and how many tricks each person predicted. For
-every possible card it plays the round to the end and picks the card with the best average
-points. This runs in a web worker, so the page stays responsive.
+## Rules
 
-It is an estimate, not a guarantee. The simulated players follow simple rules, so real people
-will surprise it.
+- In round 1 everyone gets 1 card, in round 2 everyone gets 2 cards, and so on.
+- The next card of the deck shows the trump colour. The last round has no trump.
+- You have to follow the first colour if you can.
+- An Oracle always wins and a Mist always loses. You can play them at any time.
+- After an Oracle, everyone can play any card (our house rule).
+- All predictions together may not be equal to the number of tricks.
+- Right prediction: 20 points, plus 10 for each trick. Wrong: minus 10 for each trick off.
 
-## Rules it uses
+## Tech
 
-- Follow the led colour if you can. Oracles and Mists are always allowed
-- House rule: after an Oracle, any card may be played
-- The last round has no trump
-- Predictions may not add up to the number of tricks
-- Exact prediction: 20 points plus 10 per trick. Otherwise minus 10 for each trick off
+- React, TypeScript and Vite
+- Cloudflare Workers with Durable Objects and WebSockets for the online rooms
+- Vitest for the tests
+- GitHub Actions and GitHub Pages for publishing
 
-## Built with
+## How it works
 
-React, TypeScript and Vite. Tests with Vitest.
+**Online rooms:** every room is one Durable Object. It shuffles, checks every move and sends
+each player only their own cards, so nobody can cheat by looking into the browser. Each phone
+keeps a secret key for its seat, so you get your seat back after losing internet.
+
+**Game with computer:** the game rules don't depend on the server, so the same code also runs
+in the browser.
+
+**Tips in the helper:** the app deals the unknown cards at random many times and plays the
+round to the end. The card with the best average result is the suggestion. This runs in a web
+worker, so the page doesn't freeze. It is only an estimate and can be wrong.
+
+## Folders
+
+```
+src/
+  game/        rules of the game, used by the app and the server
+  home/        first screen
+  online/      rooms, waiting room, chat and connection to the server
+  computer/    game against computer players and the lesson
+  match/       the table: predict, play, results
+  helper/      helper for games with real cards
+  components/  parts used in several places
+  hooks/       React hooks used in several places
+  sounds/      all sounds, made with the Web Audio API
+  art/         logo and card pictures as SVG
+  utils/       small helper functions
+  styles/      one CSS file for each part
+server/        Cloudflare Worker for the online rooms
+```
+
+## Run it on your computer
 
 ```bash
 npm install
-npm run dev      # start locally
-npm run server   # start the room server locally
-npm test         # run the tests
-npm run build    # build the site into dist
+npm run server   # room server on port 8787
+npm run dev      # app on port 5173
 ```
 
-## Publishing
+Other commands:
 
-Every push to `main` runs the format check, lint, tests and build on GitHub Actions. Only if all
-of them pass, the server goes to Cloudflare and then the site to GitHub Pages. This needs one
-repository secret, `CLOUDFLARE_API_TOKEN`.
+```bash
+npm test         # run the tests
+npm run lint     # check the code
+npm run build    # build the app
+```
 
-## Project structure
-
-- `src/game` – rules, app state, scores and the suggestions, without any React
-- `src/online` – the room screens and the connection to the server
-- `server` – the room server and its rules
-- `src/screens` – one file per screen of the helper
-- `src/components` – shared parts such as the cards, the fan and the table
-- `src/hooks` – suggestions in the background and card movement
-- `src/art` – the card pictures, drawn as SVG
+Every push to `main` runs all checks and then publishes the server and the app. For this, the
+repository needs the secret `CLOUDFLARE_API_TOKEN`.
 
 ## Known limits
 
-- The helper only saves the game on one device
-- The suggestions don't learn how your friends play
+- The tips in the helper don't learn how your friends play.
+- The list of last games is only saved on your own phone.
 
-This is a private student project. It is not connected to the makers of any card game, and
-all card pictures are original.
+This is a private project and has nothing to do with the makers of any card game. The card
+pictures and the logo were made only for this game.
