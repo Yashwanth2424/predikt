@@ -19,7 +19,8 @@ place, so it became an online game.
 
 - **Play with friends:** create a room, share the link and play. There is a chat, emoji
   reactions, and computer players for empty seats.
-- **Play with computer:** the same game alone, also without internet.
+- **Play with computer:** the same game alone, also without internet. The computer players have
+  three levels.
 - **Trick helper:** for a game with real cards on the table. You enter the cards, and the app
   suggests what to predict and what to play. It also keeps the score.
 - **Learn by playing:** three short rounds with tips for people who don't know the rules.
@@ -49,6 +50,9 @@ keeps a secret key for its seat, so you get your seat back after losing internet
 
 **Game with computer:** the game rules don't depend on the server, so the same code also runs
 in the browser.
+
+**Levels:** an easy player makes mistakes on purpose. A hard player tries every choice in many
+random games and takes the best one. It only uses what it can see, never the cards of the others.
 
 **Tips in the helper:** the app deals the unknown cards at random many times and plays the
 round to the end. The card with the best average result is the suggestion. This runs in a web

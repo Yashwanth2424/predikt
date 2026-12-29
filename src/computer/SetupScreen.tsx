@@ -9,6 +9,7 @@ import type { Look } from '../game/protocol';
 import { goTo } from '../hooks/useRoute';
 import { loadOnline, saveLook } from '../online/seat';
 import { newComputerGame, viewOf } from './game';
+import { LevelChoice } from './LevelChoice';
 import { loadComputerGame, saveComputerGame } from './storage';
 
 const COMPUTERS = [2, 3, 4, 5];
@@ -18,6 +19,7 @@ export function SetupScreen() {
   const saved = loadComputerGame();
   const [computers, setComputers] = useState(saved.computers);
   const [length, setLength] = useState(saved.length);
+  const [level, setLevel] = useState(saved.level);
   const [look, setLook] = useState<Look>(
     () => loadOnline().look ?? { picture: 0, colour: 0 },
   );
@@ -27,7 +29,7 @@ export function SetupScreen() {
 
   const start = () => {
     const room = newComputerGame(loadOnline().name, look, computers, length);
-    saveComputerGame({ computers, length, room });
+    saveComputerGame({ computers, length, level, room });
     toGame();
   };
 
@@ -36,7 +38,7 @@ export function SetupScreen() {
       <div className="app">
         <TopBar />
         <Screen
-          className={canContinue ? undefined : 'roomy'}
+          className={canContinue ? 'snug' : 'roomy'}
           back={{ label: 'Home', onClick: () => goTo({ page: 'home' }) }}
           next={{ label: canContinue ? 'Start new game' : 'Start game', onClick: start }}
         >
@@ -65,6 +67,8 @@ export function SetupScreen() {
               </button>
             ))}
           </div>
+          <h2 className="setup-label">Level</h2>
+          <LevelChoice level={level} onChange={setLevel} />
           <h2 className="setup-label">Game length</h2>
           <GameLength length={length} players={computers + 1} onChange={setLength} />
           <h2 className="setup-label">Your picture</h2>

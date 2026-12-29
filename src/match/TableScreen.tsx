@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { Fan } from '../components/Fan';
 import { CardsIcon, CrownIcon } from '../components/Icons';
 import { PlayingCard } from '../components/PlayingCard';
-import { cardName, type Card } from '../game/cards';
+import { cardName } from '../game/cards';
 import type { MatchView, Move } from '../game/protocol';
-import { useTallScreen } from '../hooks/useTallScreen';
+import { useBigScreen, useTallScreen } from '../hooks/useMedia';
 import { Bidding } from './Bidding';
 import { Board } from './Board';
 import { Clock } from './Clock';
@@ -28,7 +28,9 @@ interface Props {
 type PlayingProps = Pick<
   Props,
   'match' | 'endsAt' | 'chatButton' | 'reactButton' | 'onLastTrick'
-> & { lifted: Card | null };
+> & {
+  lifted: ReturnType<typeof useLiftedCard>['lifted'];
+};
 
 function Playing({
   match,
@@ -64,7 +66,11 @@ function Playing({
       <h1 key={winner === null ? 'turn' : 'won'} className={`question ${look}`}>
         {winner !== null && <CrownIcon label="" />}
         <span role="status">
-          {lifted ? `Tap ${cardName(lifted)} again to play` : statusText(match)}
+          {!lifted
+            ? statusText(match)
+            : lifted.byKey
+              ? `Press Enter to play ${cardName(lifted.card)}`
+              : `Tap ${cardName(lifted.card)} again to play`}
         </span>
       </h1>
       {endsAt !== null && phase === 'play' ? (
@@ -81,6 +87,7 @@ export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
   const { hand, playable } = match;
   const { lifted, tap } = useLiftedCard(match, (card) => onMove({ type: 'play', card }));
   const isTall = useTallScreen();
+  const isBig = useBigScreen();
   const isLong = hand.length > TWO_ROWS;
 
   return (
@@ -97,12 +104,13 @@ export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
           onMove={onMove}
         />
       ) : (
-        <Playing {...rest} lifted={lifted?.card ?? null} />
+        <Playing {...rest} lifted={lifted} />
       )}
       <Fan
         cards={hand}
         small={isLong}
         tall={isTall}
+        wide={isBig}
         lifted={lifted?.id}
         renderCard={(card, id) => (
           <PlayingCard

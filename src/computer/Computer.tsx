@@ -30,6 +30,7 @@ function ComputerGame({ start, lesson }: GameProps) {
   );
 
   const isLesson = lesson !== undefined;
+  const [level] = useState(() => (isLesson ? 'normal' : loadComputerGame().level));
   const tip = isLesson && match ? tipFor(match, seen) : null;
   const isReading = tip?.waits ?? false;
 
@@ -45,10 +46,10 @@ function ComputerGame({ start, lesson }: GameProps) {
     if (time === null || isReading) return;
     const timer = window.setTimeout(() => {
       rememberTable();
-      setRoom(goOn(room));
+      setRoom(goOn(room, level));
     }, time);
     return () => window.clearTimeout(timer);
-  }, [room, isReading]);
+  }, [room, isReading, level]);
 
   if (!match) return null;
 

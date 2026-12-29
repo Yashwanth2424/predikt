@@ -9,6 +9,7 @@ import {
   withComputer,
   type Room,
 } from '../game/room';
+import { moveOf, type Level } from './levels';
 
 // The online game's referee also runs here in the browser. The first player is the person.
 const presence = (room: Room) => presenceOf(room, new Set([room.players[0].id]));
@@ -42,10 +43,12 @@ export function waitTime(room: Room) {
   return withDeadline(match, presence(room), 0).deadline;
 }
 
-export function goOn(room: Room): Room {
-  return room.match
-    ? { ...room, match: { ...timeUp(room.match), deadline: null } }
-    : room;
+export function goOn(room: Room, level: Level = 'normal'): Room {
+  const { match } = room;
+  if (!match) return room;
+  const action = moveOf(match, level, presence(room));
+  const next = action && move(match, match.turn, action, presence(room));
+  return { ...room, match: { ...(next ?? timeUp(match)), deadline: null } };
 }
 
 export function viewOf(room: Room) {

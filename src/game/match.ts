@@ -49,6 +49,8 @@ export interface Match {
   wins: number[];
   winner: number | null;
   lastTrick?: { table: PlayedCard[]; winner: number } | null;
+  // All cards of the earlier tricks in this round.
+  gone?: Card[];
   ready: boolean[];
   scores: RoundScore[];
   deadline: number | null;
@@ -99,6 +101,7 @@ function deal(match: Match, random: Random): Match {
     wins: hands.map(() => 0),
     winner: null,
     lastTrick: null,
+    gone: [],
     ready: hands.map(() => false),
   };
 }
@@ -189,6 +192,7 @@ function finishTrick(match: Match): Match {
     table: [],
     winner: null,
     lastTrick: winner === null ? null : { table, winner },
+    gone: [...(match.gone ?? []), ...table.map(({ card }) => card)],
     phase: 'play',
   };
   if (match.hands.some((hand) => hand.length)) return cleared;

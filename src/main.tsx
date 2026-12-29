@@ -18,6 +18,7 @@ import './styles/table.css';
 import './styles/bidding.css';
 import './styles/dialogs.css';
 import './styles/chat.css';
+import './styles/desktop.css';
 
 applyCardArt();
 document.fonts?.load("700 30px 'Grenze Gotisch'", '7').catch(() => {});

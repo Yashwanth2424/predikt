@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { flushSync } from 'react-dom';
+import { fade } from '../utils/fade';
 
 type Theme = 'dark' | 'light';
 
@@ -30,14 +30,7 @@ export function useTheme() {
     } catch {
       // The choice then only lasts until the page is closed.
     }
-    const canFade =
-      'startViewTransition' in document &&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (canFade) {
-      document.startViewTransition(() => flushSync(change)).ready.catch(() => {});
-    } else {
-      change();
-    }
+    fade(change);
   };
 
   return { theme, switchTheme };

@@ -1,0 +1,215 @@
+/* The table on a computer: more space for the game, and the scores beside it. */
+
+.wide {
+  --side: 300px;
+  --space: 24px;
+  max-width: 1240px;
+}
+
+.beside {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  gap: var(--space);
+  padding-right: 16px;
+}
+
+.beside > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.wide .board-area {
+  align-self: center;
+  width: min(100%, 780px);
+  max-height: 660px;
+}
+
+.wide .board {
+  --card-h: min(34cqh, 180px);
+  --person: 92px;
+  --avatar: 64px;
+}
+
+.wide .board.has-top {
+  --card-h: min(27cqh, 160px);
+}
+
+.wide .board[data-players='5'] {
+  --card-h: min(27cqh, 150px);
+}
+
+.wide .board[data-players='6'] {
+  --card-h: min(23cqh, 128px);
+}
+
+.wide .place .avatar {
+  font-size: 30px;
+}
+
+.wide .place b {
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.wide .me b {
+  font-size: 18px;
+}
+
+.wide .question {
+  font-size: 23px;
+}
+
+.wide .clock {
+  align-self: center;
+  width: min(100% - 60px, 620px);
+}
+
+.wide :is(.bidding, .deal) {
+  align-self: center;
+  width: min(100%, 720px);
+}
+
+.wide .bidding .picks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.wide .bidding .picks button {
+  flex: 0 0 62px;
+  min-height: clamp(42px, 7dvh, 62px);
+}
+
+.wide .bidding.compact .picks button {
+  flex-basis: 48px;
+}
+
+.wide .predict-wait {
+  min-height: 150px;
+}
+
+.wide .trump-card {
+  left: calc(50% - 100px - (var(--side) + var(--space)) / 2);
+}
+
+.fan-huge .card {
+  font-size: 46px;
+}
+
+.side-scores {
+  align-self: start;
+  margin-top: 12px;
+  padding: 18px 16px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--panel) 55%, var(--bg));
+}
+
+.side-scores h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.side-scores .ranking {
+  margin-top: 12px;
+}
+
+.side-scores .ranking li {
+  min-height: clamp(38px, (100dvh - 340px) / var(--rows), 54px);
+  padding: 4px 12px 4px 10px;
+}
+
+.side-scores .ranking .leader b {
+  font-size: 26px;
+}
+
+.side-scores table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  color: var(--soft);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.side-scores th {
+  padding: 0 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.side-scores th .avatar {
+  width: 26px;
+  height: 26px;
+  margin: auto;
+  font-size: 13px;
+}
+
+.side-scores td {
+  padding: 5px 0;
+  border-top: 1px solid color-mix(in srgb, var(--line) 45%, #0000);
+}
+
+.side-scores .right {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.with-keyboard {
+  display: none;
+}
+
+/* Only for a mouse. On a phone the effect would stay after a tap. */
+@media (hover: hover) {
+  .with-keyboard {
+    display: block;
+  }
+
+  button {
+    transition:
+      scale 0.22s ease-out,
+      filter 0.15s;
+  }
+
+  button:not(.card, :disabled):hover {
+    filter: brightness(1.18);
+  }
+
+  [data-theme='light'] button:not(.card, :disabled):hover {
+    filter: brightness(0.95);
+  }
+
+  .fan-row button.card {
+    transition:
+      translate 0.16s ease-out,
+      filter 0.18s;
+  }
+
+  .fan-card:not(.lifted):hover button.card:not(.blocked) {
+    translate: 0 -14px;
+  }
+
+  .tray button.card:hover {
+    translate: 0 -4px;
+  }
+}
+
+/* Changing the page: the old one fades away and shows the new one below it. */
+::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: fade-away 0.26s ease-out both;
+}
+
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+@keyframes fade-away {
+  to {
+    opacity: 0;
+  }
+}

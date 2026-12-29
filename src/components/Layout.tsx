@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useKeys } from '../hooks/useKeys';
 
 interface HeadingProps {
   title: string;
@@ -20,24 +21,32 @@ interface ScreenProps {
   next: { label: string; onClick?: () => void; disabled?: boolean };
 }
 
-export const Screen = ({ className, children, extra, back, next }: ScreenProps) => (
-  <>
-    <main className={className}>{children}</main>
-    <footer>
-      {extra}
-      {back && (
-        <button type="button" onClick={back.onClick}>
-          {back.label}
+export function Screen({ className, children, extra, back, next }: ScreenProps) {
+  const isReady = Boolean(next.onClick) && !next.disabled;
+  useKeys((key) => {
+    if (key !== 'Enter' || !isReady) return false;
+    next.onClick?.();
+    return true;
+  });
+  return (
+    <>
+      <main className={className}>{children}</main>
+      <footer>
+        {extra}
+        {back && (
+          <button type="button" onClick={back.onClick}>
+            {back.label}
+          </button>
+        )}
+        <button
+          type="button"
+          className="primary"
+          onClick={next.onClick}
+          disabled={!isReady}
+        >
+          {next.label}
         </button>
-      )}
-      <button
-        type="button"
-        className="primary"
-        onClick={next.onClick}
-        disabled={next.disabled ?? !next.onClick}
-      >
-        {next.label}
-      </button>
-    </footer>
-  </>
-);
+      </footer>
+    </>
+  );
+}

@@ -154,7 +154,7 @@ it('gives 45 seconds, and less when someone is away', () => {
 it('gives extra time while the cards are dealt', () => {
   const predictions = [null, null, null];
   const dealt = playing({ phase: 'predict', turnedUp: 'b12', predictions });
-  expect(withDeadline(dealt, here, 0).deadline).toBe(TURN_TIME + 5000);
+  expect(withDeadline(dealt, here, 0).deadline).toBe(TURN_TIME + 6500);
   const next = move(dealt, 0, { type: 'predict', tricks: 1 }, here)!;
   expect(withDeadline(next, here, 0).deadline).toBe(TURN_TIME);
 });

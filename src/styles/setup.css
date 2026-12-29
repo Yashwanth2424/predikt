@@ -241,22 +241,44 @@
   margin: 34px 0 30px;
 }
 
+/* Everything fits on one page, also with the button for a saved game. */
+
+.snug .setup-label {
+  margin-top: clamp(8px, 2.6dvh - 6px, 22px);
+}
+
+.snug .player-counts {
+  margin-block: 0 clamp(8px, 2dvh, 20px);
+}
+
+.snug .player-counts button {
+  min-height: clamp(46px, 7.6dvh, 60px);
+}
+
+.snug .length {
+  margin-bottom: 0;
+}
+
+.snug .length button {
+  min-height: 46px;
+}
+
 /* Bigger parts instead of an empty area at the bottom. */
 
 .roomy .setup-label {
-  margin-top: clamp(18px, 4.6dvh, 44px);
+  margin-top: clamp(12px, 5.4dvh - 20px, 40px);
 }
 
 .roomy .player-counts button {
-  min-height: clamp(56px, 11dvh, 92px);
+  min-height: clamp(48px, 14dvh - 36px, 92px);
 }
 
 .roomy .length button {
-  min-height: clamp(50px, 10dvh, 84px);
+  min-height: clamp(46px, 13dvh - 38px, 84px);
 }
 
 .roomy .seats li {
-  min-height: clamp(56px, 11dvh, 84px);
+  min-height: clamp(52px, 14dvh - 38px, 84px);
 }
 
 .roomy .seats .avatar {

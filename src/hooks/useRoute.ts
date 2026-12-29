@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { cleanCode, isCode } from '../game/protocol';
+import { fade } from '../utils/fade';
 
 type Route =
   | { page: 'home' }
@@ -35,8 +36,9 @@ export const linkTo = (route: Route) =>
   window.location.origin + window.location.pathname + hashOf(route);
 
 function subscribe(onChange: () => void) {
-  window.addEventListener('hashchange', onChange);
-  return () => window.removeEventListener('hashchange', onChange);
+  const changePage = () => fade(onChange);
+  window.addEventListener('hashchange', changePage);
+  return () => window.removeEventListener('hashchange', changePage);
 }
 
 export function useRoute() {

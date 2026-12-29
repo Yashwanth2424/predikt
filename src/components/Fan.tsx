@@ -1,34 +1,33 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { Card } from '../game/cards';
 import { useWindowWidth } from '../hooks/useWindowWidth';
+import { withIds } from '../utils/hand';
 
 const SIZES = {
+  huge: { width: 118, height: 165 },
   large: { width: 98, height: 137 },
   medium: { width: 84, height: 118 },
   small: { width: 64, height: 89 },
 };
 // The same values as the negative margins in cards.css.
-const ROW_OVERLAP = { large: 52, medium: 52, small: 40 };
+const ROW_OVERLAP = { huge: 52, large: 52, medium: 52, small: 40 };
 const CARDS_PER_ROW = 9;
+const CARDS_PER_WIDE_ROW = 15;
 const MAX_WIDTH = 520;
 const SIDE_SPACE = 66;
+// On a big screen the scores stand beside the cards. The same values as .beside.
+const WIDE = 1240;
+const SCORES_WIDTH = 324;
+const HUGE_UP_TO = 11;
 
 interface Props {
   cards: Card[];
   emptySlots?: number;
   small?: boolean;
   tall?: boolean;
+  wide?: boolean;
   lifted?: string | null;
   renderCard: (card: Card, id: string) => ReactNode;
-}
-
-function withIds(cards: Card[]) {
-  const seen = new Map<Card, number>();
-  return cards.map((card) => {
-    const copy = (seen.get(card) ?? 0) + 1;
-    seen.set(card, copy);
-    return { id: `hand-${card}-${copy}`, card };
-  });
 }
 
 function layout(index: number, count: number, cardWidth: number, available: number) {
@@ -49,19 +48,31 @@ export function Fan({
   emptySlots = 0,
   small = false,
   tall = false,
+  wide = false,
   lifted = null,
   renderCard,
 }: Props) {
-  const available = Math.min(useWindowWidth(), MAX_WIDTH) - SIDE_SPACE;
+  const windowWidth = useWindowWidth();
+  const available = wide
+    ? Math.min(windowWidth, WIDE) - SCORES_WIDTH - SIDE_SPACE
+    : Math.min(windowWidth, MAX_WIDTH) - SIDE_SPACE;
   const items: { id: string; card: Card | null }[] = [
     ...withIds(cards),
     ...Array.from({ length: emptySlots }, (_, i) => ({ id: `slot-${i}`, card: null })),
   ];
-  const rowCount = Math.ceil(items.length / CARDS_PER_ROW) || 1;
+  const rowCount =
+    Math.ceil(items.length / (wide ? CARDS_PER_WIDE_ROW : CARDS_PER_ROW)) || 1;
   const perRow = Math.ceil(items.length / rowCount);
   const isBig = items.length < 5 || (tall && rowCount === 1);
   const isSmall = small && !(tall && perRow < 9 && rowCount < 3);
-  const size = isSmall ? 'small' : isBig ? 'large' : 'medium';
+  const isHuge = wide && tall && items.length <= HUGE_UP_TO;
+  const size = isHuge
+    ? 'huge'
+    : isSmall && !wide
+      ? 'small'
+      : isBig || (wide && rowCount === 1)
+        ? 'large'
+        : 'medium';
   const { width, height } = SIZES[size];
 
   const rows = Array.from({ length: rowCount }, (_, r) => {

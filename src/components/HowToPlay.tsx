@@ -74,6 +74,13 @@ export const HowToPlay = ({ onClose, onLearn }: Props) => (
         </li>
       </ul>
       <p>Predicted 2 and won 2: +40. Predicted 5 and won 1: −40.</p>
+      <div className="with-keyboard">
+        <h3>With a keyboard</h3>
+        <p>
+          Choose a card with the arrow keys and play it with Enter. Type a number to
+          predict.
+        </p>
+      </div>
     </div>
   </Sheet>
 );

@@ -7,6 +7,7 @@ import { Ranking } from '../components/Ranking';
 import { RoundResult } from '../components/RoundResult';
 import { MIN_PLAYERS, type ClientMessage, type MatchView } from '../game/protocol';
 import { totals, winnerTitle } from '../game/scores';
+import { useBigScreen } from '../hooks/useMedia';
 import { useScreenAwake } from '../hooks/useScreenAwake';
 import { animateTable, COLLECT_TIME } from '../utils/cardMotion';
 import { plural } from '../utils/text';
@@ -16,6 +17,7 @@ import { LastTrick } from './LastTrick';
 import { Menu } from './Menu';
 import { ReactButton, Reactions, type Reaction } from './Reactions';
 import { ShareButton } from './ShareButton';
+import { SideScores } from './SideScores';
 import { TableScreen } from './TableScreen';
 import { isMyMove, namesOf } from './texts';
 import { TrumpCard, TrumpChip } from './Trump';
@@ -109,6 +111,7 @@ export function MatchScreen({
     </div>
   );
   const isPlaying = !showsScores && !showsResult && !isOver;
+  const isWide = useBigScreen() && isPlaying;
   const isBetween = match.phase === 'result' && !showsResult;
   const showsGuide =
     guide && !showsScores && !isBetween && !deal.isDealing && !deal.showsTrump;
@@ -198,7 +201,7 @@ export function MatchScreen({
   };
 
   return (
-    <div className="app">
+    <div className={isWide ? 'app wide' : 'app'}>
       <header>
         <p className="round-title" role="status">
           {isConnected ? (
@@ -213,7 +216,7 @@ export function MatchScreen({
         {isPlaying && (
           <TrumpChip match={match} isHidden={deal.isDealing} onClick={deal.showTrump} />
         )}
-        {!isOver && (
+        {!isOver && !isWide && (
           <button
             type="button"
             className="small-button"
@@ -231,8 +234,23 @@ export function MatchScreen({
           <MenuIcon />
         </button>
       </header>
-      {showsGuide && guide}
-      {page()}
+      {isWide ? (
+        <div className="beside">
+          <div>
+            {showsGuide && guide}
+            {page()}
+          </div>
+          <SideScores
+            match={match}
+            onEndGame={isHost && !isAlone ? () => setQuestion('end') : undefined}
+          />
+        </div>
+      ) : (
+        <>
+          {showsGuide && guide}
+          {page()}
+        </>
+      )}
       {isPlaying && deal.showsTrump && (
         <TrumpCard match={match} isNew={deal.isDealing} onClose={deal.hideTrump} />
       )}
