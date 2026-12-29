@@ -65,6 +65,7 @@ src/
   game/        rules of the game, used by the app and the server
   home/        first screen
   online/      rooms, waiting room, chat and connection to the server
+  profile/     name, picture and colour of the player
   computer/    game against computer players and the lesson
   match/       the table: predict, play, results
   helper/      helper for games with real cards

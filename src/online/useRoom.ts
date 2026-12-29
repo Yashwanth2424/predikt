@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChatLine, ClientMessage, RefusedReason, RoomView } from '../game/protocol';
 import type { Reaction } from '../match/Reactions';
+import { loadProfile } from '../profile/profile';
 import { play } from '../sounds/sounds';
 import { rememberTable } from '../utils/cardMotion';
 import { chatSwitch } from '../utils/settings';
@@ -31,7 +32,8 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
   }, []);
 
   useEffect(() => {
-    const { name, seat, look } = loadOnline();
+    const { name, look } = loadProfile();
+    const { seat } = loadOnline();
     if (seat?.code !== code) return;
     const current = connect(code, name, seat.key, look, {
       onRoom: (next) => {

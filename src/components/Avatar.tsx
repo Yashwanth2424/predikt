@@ -1,4 +1,5 @@
 import { use } from 'react';
+import { loadProfile } from '../profile/profile';
 import { PersonIcon } from './Icons';
 import { Pictures } from './pictures';
 
@@ -10,11 +11,10 @@ interface Props {
 export function Initial({ player, name }: Props) {
   const pictures = use(Pictures);
   if (pictures[player]) return <span className="picture">{pictures[player]}</span>;
-  return player === 0 && !pictures.length ? (
-    <PersonIcon />
-  ) : (
-    <>{[...name][0]?.toUpperCase()}</>
-  );
+  if (player === 0 && !pictures.length) return <PersonIcon />;
+  // My name is always shown as "You", but the letter comes from my real name.
+  const realName = (name === 'You' && pictures.length && loadProfile().name) || name;
+  return <>{[...realName][0]?.toUpperCase()}</>;
 }
 
 // Reactions of a player show up on an avatar that has a seat.

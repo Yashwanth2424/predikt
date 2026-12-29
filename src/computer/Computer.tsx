@@ -4,7 +4,7 @@ import type { ClientMessage } from '../game/protocol';
 import type { Room } from '../game/room';
 import { goTo } from '../hooks/useRoute';
 import { MatchScreen } from '../match/MatchScreen';
-import { loadOnline } from '../online/seat';
+import { loadProfile } from '../profile/profile';
 import { allowSound } from '../sounds/sounds';
 import { rememberTable } from '../utils/cardMotion';
 import { goOn, newComputerGame, playAgain, viewOf, waitTime, withMove } from './game';
@@ -91,7 +91,7 @@ function ComputerGame({ start, lesson }: GameProps) {
 }
 
 function startLesson() {
-  const { name, look } = loadOnline();
+  const { name, look } = loadProfile();
   const lesson = { room: newComputerGame(name, look, 2, LESSON_ROUNDS), seen: [] };
   saveComputerGame({ lesson });
   return lesson;

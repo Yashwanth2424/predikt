@@ -6,12 +6,13 @@ import { MIN_PLAYERS, type RefusedReason } from '../game/protocol';
 import { goTo } from '../hooks/useRoute';
 import { MatchScreen } from '../match/MatchScreen';
 import { isMyMove } from '../match/texts';
+import { saveProfile } from '../profile/profile';
 import { allowSound } from '../sounds/sounds';
 import { chatSwitch } from '../utils/settings';
 import { Bubbles, ChatButton, ChatWindow } from './Chat';
 import { FriendsScreen } from './FriendsScreen';
 import { LobbyScreen } from './LobbyScreen';
-import { leaveSeat, loadOnline, saveLook } from './seat';
+import { leaveSeat, loadOnline } from './seat';
 import { useRoom } from './useRoom';
 
 const PROBLEMS: Record<RefusedReason, string> = {
@@ -95,7 +96,7 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
       onStart={() => send({ type: 'start' })}
       onLength={(length) => send({ type: 'length', length })}
       onLook={(look) => {
-        saveLook(look);
+        saveProfile({ look });
         send({ type: 'look', look });
       }}
       onAddComputer={() => send({ type: 'addComputer' })}

@@ -6,6 +6,7 @@ import { TopBar } from '../components/TopBar';
 import { loadComputerGame } from '../computer/storage';
 import { goTo } from '../hooks/useRoute';
 import { loadHistory } from '../match/history';
+import { ProfileButton } from '../profile/ProfileButton';
 import { FullScreenHelp } from './FullScreenHelp';
 import { LastGames } from './LastGames';
 import { useInstall } from './useInstall';
@@ -20,7 +21,15 @@ export function HomeScreen() {
   const close = () => setSheet(null);
   return (
     <div className="app">
-      <TopBar start={<nav />} />
+      <TopBar
+        start={
+          <nav>
+            <ProfileButton className="profile-chip">
+              {({ name }) => <span>{name || 'Profile'}</span>}
+            </ProfileButton>
+          </nav>
+        }
+      />
       <main className="home">
         <div className="brand">
           <Mark />

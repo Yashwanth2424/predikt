@@ -1,23 +1,47 @@
 import type { CSSProperties } from 'react';
-import { COLOURS, PICTURES, ROBOT_PICTURE, type Look } from '../game/protocol';
-import { Sheet } from './Sheet';
+import {
+  COLOURS,
+  NAME_LENGTH,
+  PICTURES,
+  ROBOT_PICTURE,
+  type Look,
+} from '../game/protocol';
+import { Sheet } from '../components/Sheet';
 
 interface Props {
   look: Look;
   name: string;
   taken: number[];
-  onChange: (look: Look) => void;
+  onLook: (look: Look) => void;
+  // The name can't change while someone sits in a room.
+  onName?: (name: string) => void;
   onClose: () => void;
 }
 
-export function LookEditor({ look, name, taken, onChange, onClose }: Props) {
-  const letter = [...name][0]?.toUpperCase();
+export function ProfileEditor({ look, name, taken, onLook, onName, onClose }: Props) {
+  const letter = [...(name || 'You')][0].toUpperCase();
   return (
-    <Sheet title="Your picture" onClose={onClose}>
+    <Sheet title="Your profile" onClose={onClose}>
       <div
         className="look-editor"
         style={{ '--k': COLOURS[look.colour] } as CSSProperties}
       >
+        {onName && (
+          <label>
+            Name
+            <input
+              className="field"
+              defaultValue={name}
+              maxLength={NAME_LENGTH}
+              autoComplete="off"
+              autoCapitalize="words"
+              enterKeyHint="done"
+              onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+              onChange={(event) => onName(event.target.value.trim())}
+            />
+          </label>
+        )}
+        <h3>Picture</h3>
         <div role="group" aria-label="Picture">
           {PICTURES.slice(0, ROBOT_PICTURE).map((picture, i) => (
             <button
@@ -25,7 +49,7 @@ export function LookEditor({ look, name, taken, onChange, onClose }: Props) {
               type="button"
               aria-label={picture || `Letter ${letter}`}
               aria-pressed={i === look.picture}
-              onClick={() => onChange({ ...look, picture: i })}
+              onClick={() => onLook({ ...look, picture: i })}
             >
               {picture || letter}
             </button>
@@ -41,7 +65,7 @@ export function LookEditor({ look, name, taken, onChange, onClose }: Props) {
               aria-pressed={i === look.colour}
               disabled={taken.includes(i)}
               style={{ '--k': colour } as CSSProperties}
-              onClick={() => onChange({ ...look, colour: i })}
+              onClick={() => onLook({ ...look, colour: i })}
             />
           ))}
         </div>

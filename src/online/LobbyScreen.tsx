@@ -4,10 +4,10 @@ import { Confirm } from '../components/Confirm';
 import { GameLength } from '../components/GameLength';
 import { CrownIcon } from '../components/Icons';
 import { Screen } from '../components/Layout';
-import { LookEditor } from '../components/LookEditor';
 import { TopBar } from '../components/TopBar';
 import { MAX_PLAYERS, MIN_PLAYERS, type Look, type RoomView } from '../game/protocol';
 import { linkTo } from '../hooks/useRoute';
+import { ProfileEditor } from '../profile/ProfileEditor';
 import { plural } from '../utils/text';
 
 interface Props {
@@ -124,7 +124,7 @@ export function LobbyScreen({
                 <button
                   type="button"
                   className="small-button"
-                  aria-label="Change picture"
+                  aria-label="Change your profile"
                   onClick={() => setIsEditing(true)}
                 >
                   Change
@@ -161,11 +161,11 @@ export function LobbyScreen({
           )}
         </ol>
         {isEditing && me && (
-          <LookEditor
+          <ProfileEditor
             look={me.look}
             name={me.name}
             taken={players.filter((p) => p !== me).map((p) => p.look.colour)}
-            onChange={onLook}
+            onLook={onLook}
             onClose={() => setIsEditing(false)}
           />
         )}

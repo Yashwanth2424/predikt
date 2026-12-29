@@ -4,6 +4,8 @@ import { Heading } from '../components/Layout';
 import { TopBar } from '../components/TopBar';
 import { cleanCode, CODE_LENGTH, isCode, NAME_LENGTH } from '../game/protocol';
 import { goTo } from '../hooks/useRoute';
+import { loadProfile, saveProfile } from '../profile/profile';
+import { ProfileButton } from '../profile/ProfileButton';
 import { createRoom } from './connection';
 import { loadOnline, takeSeat } from './seat';
 
@@ -15,7 +17,7 @@ interface Props {
 
 export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
   const saved = loadOnline();
-  const [name, setName] = useState(saved.name);
+  const [name, setName] = useState(() => loadProfile().name);
   const [typedCode, setTypedCode] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState('');
@@ -23,7 +25,7 @@ export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
   const code = invitedTo ?? typedCode;
 
   const enter = (roomCode: string) => {
-    takeSeat(roomCode, name.trim());
+    takeSeat(roomCode);
     onSeat();
     goTo({ page: 'room', code: roomCode });
   };
@@ -56,18 +58,26 @@ export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
             if (hasName && isCode(code)) enter(code);
           }}
         >
-          <label>
-            Your name
+          <label htmlFor="name">Your name</label>
+          <div className="name-row">
+            <ProfileButton
+              className="picture-button"
+              onChange={(profile) => setName(profile.name)}
+            />
             <input
+              id="name"
               className="field"
               value={name}
               maxLength={NAME_LENGTH}
               autoComplete="off"
               autoCapitalize="words"
               enterKeyHint="done"
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => {
+                setName(event.target.value);
+                saveProfile({ name: event.target.value.trim() });
+              }}
             />
-          </label>
+          </div>
           {invitedTo ? (
             <button type="submit" className="primary" disabled={!hasName}>
               Join room
