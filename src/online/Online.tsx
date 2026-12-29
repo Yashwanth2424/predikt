@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Confirm } from '../components/Confirm';
 import { Heading, Screen } from '../components/Layout';
 import { Looks } from '../components/Looks';
 import { TopBar } from '../components/TopBar';
-import { MIN_PLAYERS, type RefusedReason } from '../game/protocol';
+import { MIN_PLAYERS, type RefusedReason, type Seat } from '../game/protocol';
 import { goTo } from '../hooks/useRoute';
 import { MatchScreen } from '../match/MatchScreen';
 import { isMyMove } from '../match/texts';
@@ -20,19 +21,20 @@ const PROBLEMS: Record<RefusedReason, string> = {
   full: 'This room is full.',
   started: 'A game is in progress. You can join when it ends.',
   removed: 'The host removed you from this room.',
+  denied: 'The host said no.',
+  nobody: 'Nobody is in this room.',
+  lost: 'No connection. Try again.',
 };
 
 interface RoomProps {
   code: string;
-  onRefused: (reason: RefusedReason) => void;
+  onRefused: (reason: RefusedReason, seats: Seat[]) => void;
   onLeave: () => void;
 }
 
 function Room({ code, onRefused, onLeave }: RoomProps) {
-  const { room, react, chat, bubbles, reactions, endsAt, isConnected, send } = useRoom(
-    code,
-    onRefused,
-  );
+  const { room, claims, react, chat, bubbles, reactions, endsAt, isConnected, send } =
+    useRoom(code, onRefused);
 
   const [wasInLobby, setWasInLobby] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
@@ -107,6 +109,17 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
   return (
     <Looks looks={(match ?? room).players.map((p) => p.look)}>
       {screen}
+      {claims.slice(0, 1).map(({ id, name }) => (
+        <Confirm
+          key={id}
+          question={`Let ${name} back in?`}
+          detail={`Someone on another device asks for this seat. Say yes only if it's really ${name}.`}
+          answer="Let in"
+          cancel="No"
+          onYes={() => send({ type: 'answer', id, isOk: true })}
+          onNo={() => send({ type: 'answer', id, isOk: false })}
+        />
+      ))}
       {hasChat && !isChatOpen && <Bubbles lines={bubbles} playerOf={playerOf} />}
       {isChatOpen && (
         <ChatWindow
@@ -125,6 +138,7 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
 export function Online({ code }: { code?: string }) {
   const [problem, setProblem] = useState('');
   const [seat, setSeat] = useState(() => loadOnline().seat);
+  const [emptySeats, setEmptySeats] = useState<Seat[]>([]);
 
   useEffect(allowSound, []);
 
@@ -139,8 +153,9 @@ export function Online({ code }: { code?: string }) {
   }, [giveUpSeat]);
 
   const onRefused = useCallback(
-    (reason: RefusedReason) => {
+    (reason: RefusedReason, seats: Seat[]) => {
       setProblem(PROBLEMS[reason]);
+      setEmptySeats(seats);
       // A full or busy room can have space later, so stay on the page to try again.
       if (reason === 'full' || reason === 'started') giveUpSeat();
       else leave();
@@ -156,8 +171,10 @@ export function Online({ code }: { code?: string }) {
       key={code}
       invitedTo={code}
       problem={problem}
+      emptySeats={emptySeats}
       onSeat={() => {
         setProblem('');
+        setEmptySeats([]);
         setSeat(loadOnline().seat);
       }}
     />

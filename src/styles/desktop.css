@@ -182,9 +182,7 @@
   }
 
   .fan-row button.card {
-    transition:
-      translate 0.16s ease-out,
-      filter 0.18s;
+    transition: translate 0.16s ease-out;
   }
 
   .fan-card:not(.lifted):hover button.card:not(.blocked) {

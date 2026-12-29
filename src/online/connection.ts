@@ -4,10 +4,14 @@ import type {
   Look,
   RefusedReason,
   RoomView,
+  Seat,
   ServerMessage,
 } from '../game/protocol';
 
 const SERVER: string = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:8787';
+export const openSocket = (code: string) =>
+  new WebSocket(`${SERVER.replace(/^http/, 'ws')}/rooms/${code}`);
+
 const PING_EVERY = 20_000;
 const PONG_WITHIN = 8_000;
 const MAX_WAIT = 10_000;
@@ -22,11 +26,11 @@ export async function createRoom(): Promise<string> {
 }
 
 interface Listener {
-  onRoom: (room: RoomView) => void;
+  onRoom: (room: RoomView, claims: Seat[]) => void;
   onChat: (lines: ChatLine[], isNew: boolean) => void;
   onReaction: (player: number, emoji: number) => void;
   onLost: () => void;
-  onRefused: (reason: RefusedReason) => void;
+  onRefused: (reason: RefusedReason, seats: Seat[]) => void;
 }
 
 // Stays connected to a room and comes back by itself after losing internet.
@@ -75,7 +79,7 @@ export function connect(
 
   function open() {
     drop();
-    const current = new WebSocket(`${SERVER.replace(/^http/, 'ws')}/rooms/${code}`);
+    const current = openSocket(code);
     socket = current;
     pongTimer = window.setTimeout(retry, PONG_WITHIN);
     current.onopen = () => {
@@ -90,14 +94,15 @@ export function connect(
       const message = JSON.parse(data) as ServerMessage;
       if (message.type === 'refused') {
         stop();
-        onRefused(message.reason);
+        onRefused(message.reason, message.seats ?? []);
         return;
       }
+      if (message.type !== 'room') return;
       failures = 0;
       if (message.chat) onChat(message.chat.lines, message.chat.isNew);
       else if (message.reaction)
         onReaction(message.reaction.player, message.reaction.emoji);
-      else onRoom(message.room);
+      else onRoom(message.room, message.claims ?? []);
     };
     current.onclose = () => {
       if (current === socket) retry();

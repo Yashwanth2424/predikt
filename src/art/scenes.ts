@@ -194,12 +194,40 @@ ${wisp(108, 0.6, 11)}${wisp(119, 0.6, 30)}${puff(-10, 118, 1, '#dfe9e8', 0.9)}${
   )}<rect x="6" y="6" width="88" height="128" rx="5" fill="none" stroke="#4df0c0" stroke-width="1.500" opacity=".7"/><circle cx="50" cy="70" r="29" fill="#1b1144"/><g transform="translate(29 50) scale(.42)"><path d="${SIGN}" fill="#4df0c0" stroke="#4df0c0" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="66" r="15.500" fill="#1b1144"/>${sparkle(50, 66, 11, '#4df0c0')}</g>`,
 };
 
+const WIDTH = 100;
+const HEIGHT = 140;
+// The biggest card is 118 pixels wide.
+const BIGGEST = 1.2;
+
+const setArt = (name: string, url: string) =>
+  document.documentElement.style.setProperty(`--art-${name}`, `url("${url}")`);
+
+// Phones draw an SVG again and again while its card moves. A photo of it moves smoothly.
+async function photoOf(drawing: string) {
+  const image = new Image();
+  image.src = drawing;
+  await image.decode();
+  const scale = Math.min(devicePixelRatio, 3) * BIGGEST;
+  const canvas = document.createElement('canvas');
+  canvas.width = WIDTH * scale;
+  canvas.height = HEIGHT * scale;
+  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done));
+  if (!blob) throw new Error('No picture');
+  const url = URL.createObjectURL(blob);
+  const photo = new Image();
+  photo.src = url;
+  await photo.decode();
+  return url;
+}
+
 export function applyCardArt() {
   for (const [name, scene] of Object.entries(SCENES)) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140">${scene}</svg>`;
-    document.documentElement.style.setProperty(
-      `--art-${name}`,
-      `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
-    );
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">${scene}</svg>`;
+    const drawing = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    setArt(name, drawing);
+    photoOf(drawing)
+      .then((photo) => setArt(name, photo))
+      .catch(() => {});
   }
 }

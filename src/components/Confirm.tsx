@@ -4,11 +4,19 @@ interface Props {
   question: string;
   detail?: string;
   answer: string;
+  cancel?: string;
   onYes: () => void;
   onNo: () => void;
 }
 
-export function Confirm({ question, detail, answer, onYes, onNo }: Props) {
+export function Confirm({
+  question,
+  detail,
+  answer,
+  cancel = 'Cancel',
+  onYes,
+  onNo,
+}: Props) {
   const dialog = useDialog();
   return (
     <dialog
@@ -22,7 +30,7 @@ export function Confirm({ question, detail, answer, onYes, onNo }: Props) {
         <h2>{question}</h2>
         {detail && <p>{detail}</p>}
         <button type="button" onClick={onNo}>
-          Cancel
+          {cancel}
         </button>
         <button type="button" className="primary" onClick={onYes}>
           {answer}

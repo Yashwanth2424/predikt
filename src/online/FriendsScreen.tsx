@@ -2,20 +2,22 @@ import { useState } from 'react';
 import { FannedCards } from '../components/FannedCards';
 import { Heading } from '../components/Layout';
 import { TopBar } from '../components/TopBar';
-import { cleanCode, CODE_LENGTH, isCode, NAME_LENGTH } from '../game/protocol';
+import { cleanCode, CODE_LENGTH, isCode, NAME_LENGTH, type Seat } from '../game/protocol';
 import { goTo } from '../hooks/useRoute';
 import { loadProfile, saveProfile } from '../profile/profile';
 import { ProfileButton } from '../profile/ProfileButton';
 import { createRoom } from './connection';
 import { loadOnline, takeSeat } from './seat';
+import { SeatBack } from './SeatBack';
 
 interface Props {
   invitedTo?: string;
   problem: string;
+  emptySeats: Seat[];
   onSeat: () => void;
 }
 
-export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
+export function FriendsScreen({ invitedTo, problem, emptySeats, onSeat }: Props) {
   const saved = loadOnline();
   const [name, setName] = useState(() => loadProfile().name);
   const [typedCode, setTypedCode] = useState('');
@@ -116,6 +118,9 @@ export function FriendsScreen({ invitedTo, problem, onSeat }: Props) {
         <p className="note" role="status">
           {error || problem}
         </p>
+        {invitedTo && emptySeats.length > 0 && (
+          <SeatBack code={invitedTo} seats={emptySeats} onAccepted={onSeat} />
+        )}
         {!invitedTo && saved.seat && (
           <button
             type="button"

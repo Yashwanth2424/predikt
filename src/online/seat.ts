@@ -14,4 +14,6 @@ export function takeSeat(code: string) {
   store.set({ seat: { code, key: crypto.randomUUID() } });
 }
 
+export const saveSeat = (seat: { code: string; key: string }) => store.set({ seat });
+
 export const leaveSeat = () => store.set({ seat: null });

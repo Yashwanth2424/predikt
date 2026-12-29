@@ -7,7 +7,15 @@ import { MatchScreen } from '../match/MatchScreen';
 import { loadProfile } from '../profile/profile';
 import { allowSound } from '../sounds/sounds';
 import { rememberTable } from '../utils/cardMotion';
-import { goOn, newComputerGame, playAgain, viewOf, waitTime, withMove } from './game';
+import {
+  goOn,
+  newComputerGame,
+  nextMove,
+  playAgain,
+  viewOf,
+  waitTime,
+  withMove,
+} from './game';
 import { Guide } from './Guide';
 import { SetupScreen } from './SetupScreen';
 import { loadComputerGame, saveComputerGame } from './storage';
@@ -44,11 +52,18 @@ function ComputerGame({ start, lesson }: GameProps) {
   useEffect(() => {
     const time = waitTime(room);
     if (time === null || isReading) return;
-    const timer = window.setTimeout(() => {
+    let isOutdated = false;
+    const thinking = nextMove(room, level);
+    const timer = window.setTimeout(async () => {
+      const action = await thinking;
+      if (isOutdated) return;
       rememberTable();
-      setRoom(goOn(room, level));
+      setRoom(goOn(room, action));
     }, time);
-    return () => window.clearTimeout(timer);
+    return () => {
+      isOutdated = true;
+      window.clearTimeout(timer);
+    };
   }, [room, isReading, level]);
 
   if (!match) return null;

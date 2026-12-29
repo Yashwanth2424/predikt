@@ -4,7 +4,8 @@ import { points } from '../game/scores';
 import { play } from '../sounds/sounds';
 import { dealGap, SHUFFLE_TIME } from '../utils/dealing';
 
-const LANDING = 560;
+const LANDING = 420;
+const MY_LANDING = 250;
 const MOST_DEAL_SOUNDS = 20;
 const WINNER_SHOWS = 850;
 
@@ -21,6 +22,7 @@ export function useMatchSounds(
 ) {
   const { phase, round, table, winner, predictions, scores } = match;
   const played = table.length;
+  const isMine = table.at(-1)?.player === 0;
   const dealt = round * match.players.length;
   const predicted = predictions.filter((p) => p !== null).length;
   const before = useRef({ played, predicted });
@@ -32,11 +34,11 @@ export function useMatchSounds(
     const old = before.current;
     before.current = { played, predicted };
     if (played > old.played) {
-      const timer = window.setTimeout(() => play('card'), LANDING);
+      const timer = window.setTimeout(() => play('card'), isMine ? MY_LANDING : LANDING);
       return () => window.clearTimeout(timer);
     }
     if (predicted > old.predicted) play('predicted');
-  }, [played, predicted]);
+  }, [played, predicted, isMine]);
 
   useEffect(() => {
     if (winner === null) return;

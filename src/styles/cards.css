@@ -234,7 +234,21 @@
 
 .fan-row .card.blocked {
   opacity: 1;
-  filter: brightness(0.42) saturate(0.5);
+  border-color: #6d6873;
+}
+
+/* A dark layer instead of a filter, because filters make moving cards slow. */
+.fan-row .card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #0b0720;
+  opacity: 0;
+}
+
+.fan-row .card.blocked::before {
+  opacity: 0.58;
 }
 
 .ghost.ghost {
@@ -298,13 +312,15 @@
 }
 
 .has-lifted .card {
-  transition:
-    translate 0.18s ease-out,
-    filter 0.18s;
+  transition: translate 0.18s ease-out;
 }
 
 .has-lifted .fan-card:not(.lifted) .card:not(.blocked) {
-  filter: brightness(0.66) saturate(0.8);
+  border-color: #aaa399;
+}
+
+.has-lifted .fan-card:not(.lifted) .card:not(.blocked)::before {
+  opacity: 0.34;
 }
 
 .fan-row .lifted .card {

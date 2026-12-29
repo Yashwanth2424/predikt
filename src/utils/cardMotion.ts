@@ -23,13 +23,24 @@ interface Point {
 
 const EASING = 'cubic-bezier(0.45, 0.05, 0.25, 1)';
 const TRAVEL = 850;
-const SHIFT = 600;
+const SHIFT = 450;
+// My own card starts at once, so the game feels quick.
+const QUICK = { duration: 430, easing: 'cubic-bezier(0.2, 0.75, 0.3, 1)' };
+const OTHERS = { duration: 620, easing: 'cubic-bezier(0.3, 0.6, 0.3, 1)' };
 export const COLLECT_TIME = 750;
 // The same distance as .lifted in cards.css.
 const LIFT = 24;
 
 let before = new Map<string, Snapshot>();
 let origin: Point | null = null;
+
+// Movements of the table and where they end.
+interface Travel {
+  animation: Animation;
+  end: Point;
+  time: CSSNumberish | null;
+}
+const travels = new WeakMap<HTMLElement, Travel>();
 
 export const movingCards = () => document.querySelectorAll<HTMLElement>('[data-motion]');
 const idOf = (element: HTMLElement) => element.dataset.motion ?? '';
@@ -142,11 +153,15 @@ export function collectTrick() {
   slideToWinner([...movingCards()].filter((e) => !isInHand(idOf(e))).map(snapshot));
 }
 
-function flyIn(element: HTMLElement, from: Point) {
+function flyIn(
+  element: HTMLElement,
+  from: Point,
+  speed = { duration: TRAVEL, easing: EASING },
+) {
   const to = centre(element);
   const { transform } = getComputedStyle(element);
   const end = transform === 'none' ? '' : transform;
-  element.animate(
+  const animation = element.animate(
     [
       {
         transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(0.6) ${end}`,
@@ -155,8 +170,9 @@ function flyIn(element: HTMLElement, from: Point) {
       },
       { transform: `translate(0, 0) scale(1) ${end}`, zIndex: 9, opacity: 1 },
     ],
-    { duration: TRAVEL, easing: EASING, fill: 'backwards' },
+    { ...speed, fill: 'backwards' },
   );
+  travels.set(element, { animation, end: to, time: null });
 }
 
 // Cards turn around the middle of their bottom edge, which also moves their centre.
@@ -191,10 +207,26 @@ function cardsAtRest() {
   const current = new Map([...movingCards()].map((element) => [idOf(element), element]));
   current.forEach((element) =>
     element.getAnimations().forEach((animation) => {
-      if (!(animation instanceof CSSAnimation)) animation.cancel();
+      if (animation instanceof CSSAnimation) return;
+      const travel = travels.get(element);
+      if (travel?.animation === animation) travel.time = animation.currentTime;
+      animation.cancel();
     }),
   );
   return current;
+}
+
+// A card that is still on its way to the same place just goes on.
+function keepsFlying(element: HTMLElement) {
+  const travel = travels.get(element);
+  if (!travel || travel.time === null) return false;
+  const { x, y } = centre(element);
+  const { animation, end, time } = travel;
+  travel.time = null;
+  if (Math.hypot(end.x - x, end.y - y) > 1) return false;
+  animation.play();
+  animation.currentTime = time;
+  return true;
 }
 
 const goneFromTable = (current: Map<string, HTMLElement>) =>
@@ -259,7 +291,7 @@ export function animateTable() {
   current.forEach((element, id) => {
     const old = before.get(id);
     if (old) {
-      slideOver(element, old);
+      if (!keepsFlying(element)) slideOver(element, old);
       return;
     }
     if (isInHand(id)) {
@@ -272,8 +304,8 @@ export function animateTable() {
     const label = seat?.querySelector('b');
     if (isMine && fromHand) {
       const lift = fromHand.element.classList.contains('lifted') ? LIFT : 0;
-      flyIn(element, { x: fromHand.x, y: fromHand.y - lift });
-    } else if (label) flyIn(element, centre(label));
+      flyIn(element, { x: fromHand.x, y: fromHand.y - lift }, QUICK);
+    } else if (label) flyIn(element, centre(label), OTHERS);
   });
   if (isNewHand) dealCards();
   before = new Map();

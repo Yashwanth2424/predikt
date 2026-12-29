@@ -17,11 +17,14 @@ import {
   type Move,
   type RefusedReason,
   type RoomView,
+  type Seat,
   type ServerMessage,
 } from '../src/game/protocol';
 import {
   addToChat,
+  emptySeats,
   hostOf,
+  isOnlyPerson,
   join,
   newCode,
   newRoom,
@@ -31,6 +34,7 @@ import {
   startIn,
   viewFor,
   withComputer,
+  withKey,
   withLook,
   withoutPlayer,
   type Room,
@@ -48,6 +52,13 @@ const MAX_SOCKETS = 24;
 const MAX_MESSAGE = 1000;
 const REACTION_PAUSE = 600;
 const CHAT_PAUSE = 500;
+const CLAIM_PAUSE = 500;
+
+// A socket belongs to a player, or to someone who asks for the seat of a player.
+interface Claim {
+  claims: string;
+  key: string;
+}
 
 const send = (socket: WebSocket, message: ServerMessage) => {
   try {
@@ -57,7 +68,18 @@ const send = (socket: WebSocket, message: ServerMessage) => {
   }
 };
 
-const playerIdOf = (socket: WebSocket) => socket.deserializeAttachment() as string | null;
+const attachmentOf = (socket: WebSocket) =>
+  socket.deserializeAttachment() as string | Claim | null;
+
+const playerIdOf = (socket: WebSocket) => {
+  const attachment = attachmentOf(socket);
+  return typeof attachment === 'string' ? attachment : null;
+};
+
+const claimOf = (socket: WebSocket) => {
+  const attachment = attachmentOf(socket);
+  return typeof attachment === 'string' ? null : attachment;
+};
 
 export class GameRoom extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
@@ -122,6 +144,9 @@ export class GameRoom extends DurableObject<Env> {
 
     if (message.type === 'join') return this.join(socket, room, message);
     const playerId = playerIdOf(socket);
+    if (message.type === 'claim') {
+      return playerId ? undefined : this.claim(socket, room, message);
+    }
     if (!playerId) return;
     const isHost = hostOf(room, this.online()) === playerId;
 
@@ -147,6 +172,9 @@ export class GameRoom extends DurableObject<Env> {
         return this.updateMatch(room, startIn(room));
       case 'endGame':
         if (isHost) await this.update({ ...room, match: null });
+        return;
+      case 'answer':
+        if (isHost) await this.answer(room, message.id, message.isOk);
         return;
       case 'react':
         return this.react(room, playerId, message.emoji);
@@ -232,7 +260,9 @@ export class GameRoom extends DurableObject<Env> {
   ) {
     const wasEmpty = this.online().size === 0;
     const result = join(room, name, key, look);
-    if ('refused' in result) return this.refuse(socket, result.refused);
+    if ('refused' in result) {
+      return this.refuse(socket, result.refused, emptySeats(room, this.online()));
+    }
     socket.serializeAttachment(result.player.id);
 
     const next = { ...result.room, expiresAt: Date.now() + KEEP_FOR };
@@ -266,8 +296,53 @@ export class GameRoom extends DurableObject<Env> {
     else await this.update(next);
   }
 
-  private refuse(socket: WebSocket, reason: RefusedReason) {
-    send(socket, { type: 'refused', reason });
+  // Someone lost their key, for example because they changed the browser.
+  private async claim(
+    socket: WebSocket,
+    room: Room,
+    { id, key }: { id: string; key: string },
+  ) {
+    const online = this.online();
+    if (!emptySeats(room, online).some((seat) => seat.id === id)) {
+      return this.refuse(socket, 'started');
+    }
+    if (this.isTooFast('claim', CLAIM_PAUSE) || this.claimsFor(id).length) {
+      return this.refuse(socket, 'denied');
+    }
+    socket.serializeAttachment({ claims: id, key } satisfies Claim);
+    // Alone with computer players there is nobody to ask, and nobody to cheat.
+    if (isOnlyPerson(room, id)) return this.answer(room, id, true);
+    if (!hostOf(room, online)) return this.refuse(socket, 'nobody');
+    this.tellEveryone();
+  }
+
+  private claimsFor(id: string, leaving?: WebSocket) {
+    return this.ctx
+      .getWebSockets()
+      .filter(
+        (s) =>
+          s !== leaving && s.readyState === WebSocket.OPEN && claimOf(s)?.claims === id,
+      );
+  }
+
+  private async answer(room: Room, id: string, isOk: boolean) {
+    const socket = this.claimsFor(id).at(0);
+    const claim = socket && claimOf(socket);
+    if (!socket || !claim) return;
+    const isFree = emptySeats(room, this.online()).some((seat) => seat.id === id);
+    if (!isOk || !isFree) {
+      this.refuse(socket, 'denied');
+      return this.tellEveryone();
+    }
+    socket.serializeAttachment(null);
+    await this.update(withKey(room, id, claim.key));
+    send(socket, { type: 'accepted' });
+    socket.close(1000);
+  }
+
+  private refuse(socket: WebSocket, reason: RefusedReason, seats?: Seat[]) {
+    socket.serializeAttachment(null);
+    send(socket, { type: 'refused', reason, seats });
     socket.close(1000);
   }
 
@@ -290,12 +365,17 @@ export class GameRoom extends DurableObject<Env> {
     leaving?: WebSocket,
   ) {
     const online = this.online(leaving);
+    const host = hostOf(room, online);
+    const claims = emptySeats(room, online).filter(
+      ({ id }) => this.claimsFor(id, leaving).length,
+    );
     for (const socket of this.ctx.getWebSockets()) {
       const id = playerIdOf(socket);
       if (socket === leaving || !id) continue;
       const view = viewFor(room, id, online, Date.now());
       const extra = extraFor(view, id);
-      if (extra) send(socket, { type: 'room', room: view, ...extra });
+      const forHost = id === host && claims.length ? { claims } : {};
+      if (extra) send(socket, { type: 'room', room: view, ...forHost, ...extra });
     }
   }
 }

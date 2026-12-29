@@ -15,6 +15,7 @@ import {
   type ClientMessage,
   type Look,
   type RoomView,
+  type Seat,
 } from './protocol';
 
 interface Player {
@@ -123,6 +124,27 @@ export function join(
   return { room: { ...room, players: [...room.players, player] }, player };
 }
 
+const isKey = (value: unknown): value is string =>
+  isText(value, 64) && value.length >= 16;
+
+const people = (room: Room) => room.players.filter((p) => !p.isComputer);
+
+// Seats that someone can ask for from another device.
+export const emptySeats = (room: Room, online: Set<string>): Seat[] =>
+  room.match && room.match.phase !== 'over'
+    ? people(room)
+        .filter((p) => !online.has(p.id))
+        .map(({ id, name }) => ({ id, name }))
+    : [];
+
+export const isOnlyPerson = (room: Room, id: string) =>
+  people(room).every((p) => p.id === id);
+
+export const withKey = (room: Room, id: string, key: string): Room => ({
+  ...room,
+  players: room.players.map((p) => (p.id === id ? { ...p, key } : p)),
+});
+
 const COMPUTER_NAMES = ['Nova', 'Pixel', 'Byte', 'Chip', 'Luna'];
 
 export function withComputer(room: Room): Room {
@@ -204,9 +226,17 @@ export function readMessage(text: string): ClientMessage | null {
     switch (message?.type) {
       case 'join': {
         const { name, key } = message;
-        const isValid = isText(name, 100) && isText(key, 64) && key.length >= 16;
+        const isValid = isText(name, 100) && isKey(key);
         return isValid ? { type: 'join', name, key, look: readLook(message.look) } : null;
       }
+      case 'claim': {
+        const { id, key } = message;
+        return isText(id, 64) && isKey(key) ? { type: 'claim', id, key } : null;
+      }
+      case 'answer':
+        return isText(message.id, 64)
+          ? { type: 'answer', id: message.id, isOk: message.isOk === true }
+          : null;
       case 'look': {
         const look = readLook(message.look);
         return look && { type: 'look', look };

@@ -114,13 +114,22 @@ export interface ChatLine {
 
 export const REACTIONS = ['😂', '👏', '😱', '😭', '🔥', '🎉'];
 
-export type RefusedReason = 'missing' | 'full' | 'started' | 'removed';
+export type RefusedReason =
+  'missing' | 'full' | 'started' | 'removed' | 'denied' | 'nobody' | 'lost';
+
+// The seat of someone who lost the connection.
+export interface Seat {
+  id: string;
+  name: string;
+}
 
 export type ClientMessage =
   | { type: 'join'; name: string; key: string; look?: Look | null }
   | { type: 'look'; look: Look }
   | { type: 'length'; length: number | null }
   | { type: 'leave' }
+  | { type: 'claim'; id: string; key: string }
+  | { type: 'answer'; id: string; isOk: boolean }
   | { type: 'remove'; id: string }
   | { type: 'start' }
   | { type: 'addComputer' }
@@ -135,9 +144,14 @@ interface RoomMessage {
   room: RoomView;
   reaction?: { player: number; emoji: number };
   chat?: { lines: ChatLine[]; isNew: boolean };
+  // Only for the host: who wants to have a seat back.
+  claims?: Seat[];
 }
 
-export type ServerMessage = RoomMessage | { type: 'refused'; reason: RefusedReason };
+export type ServerMessage =
+  | RoomMessage
+  | { type: 'accepted' }
+  | { type: 'refused'; reason: RefusedReason; seats?: Seat[] };
 
 export const cleanCode = (text: string) =>
   [...text.toUpperCase()]

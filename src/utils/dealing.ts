@@ -26,16 +26,10 @@ const centre = (element: Element) => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
 
-function newBack(layer: Element, deck: HTMLElement) {
-  const at = centre(deck);
-  const corner = layer.getBoundingClientRect();
+function newBack(place: { left: string; top: string }) {
   const back = document.createElement('i');
   back.className = 'card-back';
-  Object.assign(back.style, {
-    left: `${at.x - corner.x - deck.offsetWidth / 2}px`,
-    top: `${at.y - corner.y - deck.offsetHeight / 2}px`,
-  });
-  layer.append(back);
+  Object.assign(back.style, place);
   return back;
 }
 
@@ -56,18 +50,34 @@ export function dealCards() {
   if (!deck || !layer || isCalm()) return;
   layer.replaceChildren();
 
+  // Measures everything first. Measuring between the changes would be slow.
   const from = centre(deck);
+  const corner = layer.getBoundingClientRect();
+  const deckWidth = deck.offsetWidth;
+  const place = {
+    left: `${from.x - corner.x - deckWidth / 2}px`,
+    top: `${from.y - corner.y - deck.offsetHeight / 2}px`,
+  };
   const hand = [...movingCards()].filter((e) => e.dataset.motion?.startsWith('hand'));
   const seats = [...document.querySelectorAll<HTMLElement>('.deal [data-pile]')];
   const gap = dealGap(hand.length * seats.length);
   const turning = allDealt(hand.length, seats.length);
+  const seatPlaces = seats.map(centre);
+  const cardPlaces = hand.map((card) => ({
+    to: centre(card),
+    rest: getComputedStyle(card).transform,
+    scale: card.offsetWidth / deckWidth,
+  }));
+  const backs: HTMLElement[] = [];
 
   hand.forEach((card, i) => {
+    const { rest, scale } = cardPlaces[i];
     seats.forEach((seat, s) => {
       const isMine = seat.dataset.pile === '0';
-      const to = centre(isMine ? card : seat);
+      const to = isMine ? cardPlaces[i].to : seatPlaces[s];
       const delay = SHUFFLE_TIME + (i * seats.length + s) * gap;
-      const back = newBack(layer, deck);
+      const back = newBack(place);
+      backs.push(back);
       const move = `translate(${to.x - from.x}px, ${to.y - from.y}px)`;
       if (!isMine) {
         const tilt = 180 + ((i * 37) % 30) - 15;
@@ -75,10 +85,8 @@ export function dealCards() {
         return;
       }
 
-      const rest = getComputedStyle(card).transform;
       const { a, b } = new DOMMatrix(rest);
       const angle = (Math.atan2(b, a) * 180) / Math.PI;
-      const scale = card.offsetWidth / deck.offsetWidth;
       const end = `${move} rotate(${angle}deg) scale(${scale})`;
       const turn = turning + i * waveGap(hand.length);
       fly(back, end, delay);
@@ -98,6 +106,7 @@ export function dealCards() {
       );
     });
   });
+  layer.append(...backs);
 }
 
 export const isBeingDealt = (element: Element) =>

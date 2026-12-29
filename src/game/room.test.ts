@@ -3,15 +3,19 @@ import { startMatch } from './match';
 import { cleanCode, isCode } from './protocol';
 import {
   addToChat,
+  emptySeats,
   hostOf,
+  isOnlyPerson,
   join,
   newCode,
   newRoom,
   readMessage,
+  startIn,
+  type Room,
   viewFor,
   withComputer,
+  withKey,
   withLook,
-  type Room,
 } from './room';
 
 const keyOf = (name: string) => `secret-key-of-${name}`.padEnd(16, '-');
@@ -135,4 +139,22 @@ it('only accepts known looks and lengths', () => {
     type: 'length',
     length: null,
   });
+});
+
+it('only the empty seats of people can be taken back, with a new key', () => {
+  const first = join(newRoom('ABCDE'), 'Yash', 'a'.repeat(20));
+  if ('refused' in first) throw new Error(first.refused);
+  const second = join(first.room, 'Anna', 'b'.repeat(20));
+  if ('refused' in second) throw new Error(second.refused);
+  const lobby = withComputer(second.room);
+  const online = new Set([first.player.id]);
+  expect(emptySeats(lobby, online)).toEqual([]);
+
+  const room = { ...lobby, match: startIn(lobby) };
+  const { id } = second.player;
+  expect(emptySeats(room, online)).toEqual([{ id, name: 'Anna' }]);
+  expect(isOnlyPerson(room, id)).toBe(false);
+  const next = withKey(room, id, 'c'.repeat(20));
+  expect(join(next, '', 'c'.repeat(20))).toMatchObject({ player: { id, name: 'Anna' } });
+  expect(join(next, 'Anna', 'b'.repeat(20))).toEqual({ refused: 'started' });
 });

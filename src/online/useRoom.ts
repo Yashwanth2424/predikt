@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChatLine, ClientMessage, RefusedReason, RoomView } from '../game/protocol';
+import type {
+  ChatLine,
+  ClientMessage,
+  MatchView,
+  Move,
+  RefusedReason,
+  RoomView,
+  Seat,
+} from '../game/protocol';
+import { expected } from '../match/expected';
 import type { Reaction } from '../match/Reactions';
 import { loadProfile } from '../profile/profile';
 import { play } from '../sounds/sounds';
@@ -10,15 +19,29 @@ import { loadOnline } from './seat';
 
 const REACTION_TIME = 2800;
 const BUBBLE_TIME = 4500;
+// How long my own move is shown before the server has answered.
+const TRUST_TIME = 1500;
 let reactionId = 0;
 
-export function useRoom(code: string, onRefused: (reason: RefusedReason) => void) {
+const isMove = (message: ClientMessage): message is Move =>
+  message.type === 'play' || message.type === 'predict' || message.type === 'ready';
+
+const momentOf = ({ round, phase, hand }: MatchView) =>
+  `${round} ${phase} ${hand.length}`;
+
+export function useRoom(
+  code: string,
+  onRefused: (reason: RefusedReason, seats: Seat[]) => void,
+) {
   const [room, setRoom] = useState<RoomView | null>(null);
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [chat, setChat] = useState<ChatLine[] | null>(null);
   const [bubbles, setBubbles] = useState<ChatLine[]>([]);
+  const [claims, setClaims] = useState<Seat[]>([]);
+  const sent = useRef<{ move: Move; moment: string; until: number } | null>(null);
+  const latest = useRef<RoomView | null>(null);
   const connection = useRef<ReturnType<typeof connect>>(null);
 
   const show = useCallback((player: number, emoji: number) => {
@@ -36,8 +59,18 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
     const { seat } = loadOnline();
     if (seat?.code !== code) return;
     const current = connect(code, name, seat.key, look, {
-      onRoom: (next) => {
+      onRoom: (answer, seats) => {
         rememberTable();
+        // A message from just before my move must not take my card back.
+        const { match } = answer;
+        const mine = sent.current;
+        const isOld =
+          match && mine && mine.until > Date.now() && mine.moment === momentOf(match);
+        const shown = isOld ? expected(match, mine.move) : null;
+        if (!shown) sent.current = null;
+        const next = shown ? { ...answer, match: shown } : answer;
+        latest.current = next;
+        setClaims(seats);
         const timeLeft = next.match?.timeLeft ?? null;
         setEndsAt(timeLeft === null ? null : performance.now() + timeLeft);
         setRoom(next);
@@ -68,10 +101,19 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
     return () => current.stop();
   }, [code, onRefused, show]);
 
-  const send = useCallback(
-    (message: ClientMessage) => connection.current?.send(message) ?? false,
-    [],
-  );
+  const send = useCallback((message: ClientMessage) => {
+    const isSent = connection.current?.send(message) ?? false;
+    const old = latest.current;
+    if (!isSent || !old?.match || !isMove(message)) return isSent;
+    const match = expected(old.match, message);
+    if (!match) return isSent;
+    const until = Date.now() + TRUST_TIME;
+    sent.current = { move: message, moment: momentOf(old.match), until };
+    latest.current = { ...old, match };
+    rememberTable();
+    setRoom(latest.current);
+    return isSent;
+  }, []);
 
   const react = useCallback(
     (emoji: number) => {
@@ -82,5 +124,5 @@ export function useRoom(code: string, onRefused: (reason: RefusedReason) => void
     [send],
   );
 
-  return { room, react, chat, bubbles, reactions, endsAt, isConnected, send };
+  return { room, claims, react, chat, bubbles, reactions, endsAt, isConnected, send };
 }
