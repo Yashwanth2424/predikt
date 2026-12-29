@@ -181,19 +181,20 @@
 
 .predict {
   display: grid;
-  gap: 10px;
+  gap: 18px;
   justify-items: center;
 }
 
 .picks {
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(var(--columns), minmax(0, 110px));
+  justify-content: center;
+  gap: 10px;
   width: 100%;
 }
 
 .picks button {
-  min-height: 48px;
+  min-height: 50px;
   padding: 0;
   border-radius: 15px;
   font:
@@ -205,7 +206,6 @@
 }
 
 .picks [aria-pressed='true'] {
-  scale: 1.08;
   background: var(--go);
   color: var(--on);
 }
@@ -330,8 +330,13 @@
   font-size: 25px;
 }
 
+.compact .predict {
+  gap: 10px;
+}
+
 .compact .picks {
   display: flex;
+  justify-content: flex-start;
   box-sizing: border-box;
   width: calc(100% + 32px);
   margin: -5px -16px;
@@ -514,6 +519,7 @@
 
   .bidding .picks {
     display: flex;
+    justify-content: flex-start;
     gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
@@ -552,5 +558,24 @@
   :is(.trump-chip, .round-title) small,
   .round-title span {
     display: none;
+  }
+}
+
+/* A sliding row is hard to use with a mouse, so wide screens show two short rows. */
+@media (min-width: 520px) {
+  .bidding.compact .picks {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    mask: none;
+  }
+
+  .bidding.compact .picks button {
+    flex: 0 0 38px;
+    min-height: 42px;
+    font-size: 19px;
   }
 }
