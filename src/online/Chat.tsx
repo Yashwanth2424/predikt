@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Avatar } from '../components/Avatar';
 import { ChatIcon } from '../components/Icons';
 import { CHAT_LENGTH, type ChatLine } from '../game/protocol';
 import { useBubblePlace } from '../match/useBubblePlace';
@@ -24,7 +25,7 @@ function Bubble({ line, player }: { line: ChatLine; player: number }) {
   );
   return (
     <div ref={box} className={`speech player-${player} place-${place}`}>
-      {place === 'none' && <b>{line.name}: </b>}
+      <b>{player === 0 ? 'You, to everyone' : line.name}</b>
       {line.text}
     </div>
   );
@@ -87,12 +88,20 @@ function useKeyboardSpace(dialog: RefObject<HTMLDialogElement | null>) {
 interface WindowProps {
   lines: ChatLine[];
   you: string;
+  playerOf: (id: string) => number;
   isMyTurn: boolean;
   onSend: (text: string) => boolean;
   onClose: () => void;
 }
 
-export function ChatWindow({ lines, you, isMyTurn, onSend, onClose }: WindowProps) {
+export function ChatWindow({
+  lines,
+  you,
+  playerOf,
+  isMyTurn,
+  onSend,
+  onClose,
+}: WindowProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const [text, setText] = useState('');
@@ -130,7 +139,10 @@ export function ChatWindow({ lines, you, isMyTurn, onSend, onClose }: WindowProp
     >
       <div>
         <header>
-          <h2>Chat</h2>
+          <div>
+            <h2>Chat</h2>
+            <p>Everyone in the room can read this</p>
+          </div>
           <button
             type="button"
             className={isMyTurn ? 'small-button primary' : 'small-button'}
@@ -141,14 +153,22 @@ export function ChatWindow({ lines, you, isMyTurn, onSend, onClose }: WindowProp
         </header>
         <ol ref={list}>
           {lines.length === 0 && <li className="empty">No messages yet</li>}
-          {lines.map((line, i) => (
-            <li key={line.id} className={line.from === you ? 'mine' : undefined}>
-              {line.from !== you && lines[i - 1]?.from !== line.from && (
-                <small>{line.name}</small>
-              )}
-              <span>{line.text}</span>
-            </li>
-          ))}
+          {lines.map((line, i) => {
+            const isMine = line.from === you;
+            const player = playerOf(line.from);
+            const isFirst = lines[i - 1]?.from !== line.from;
+            return (
+              <li key={line.id} className={isMine ? 'mine' : undefined}>
+                {isFirst && (
+                  <small>
+                    {player >= 0 && <Avatar player={player} name={line.name} />}
+                    {isMine ? 'You' : line.name}
+                  </small>
+                )}
+                <span>{line.text}</span>
+              </li>
+            );
+          })}
         </ol>
         <div className="quick">
           {QUICK.map((message) => (
@@ -173,7 +193,7 @@ export function ChatWindow({ lines, you, isMyTurn, onSend, onClose }: WindowProp
             className="field"
             value={text}
             maxLength={CHAT_LENGTH}
-            placeholder="Write a message"
+            placeholder="Message to everyone"
             aria-label="Message"
             autoComplete="off"
             enterKeyHint="send"

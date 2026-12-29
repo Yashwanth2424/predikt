@@ -23,11 +23,22 @@ export function useBubblePlace(selector: string, isText = false) {
     const wanted = isText ? 'beside' : ((seat.dataset.bubble ?? 'beside') as Place);
     setPlace(wanted);
     const target = seat.getBoundingClientRect();
-    if (wanted === 'over' || wanted === 'after') {
-      const x = wanted === 'over' ? target.x + target.width / 2 : target.right + 26;
-      element.style.left = `${x}px`;
+    if (wanted === 'over') {
+      element.style.left = `${target.x + target.width / 2}px`;
       element.style.top = `${target.y + target.height / 2}px`;
       return;
+    }
+    if (wanted === 'after') {
+      // The row grows and can change its place meanwhile, so the emoji follows it.
+      let frame = 0;
+      const follow = () => {
+        const now = seat.getBoundingClientRect();
+        element.style.left = `${now.right + 28}px`;
+        element.style.top = `${now.y + now.height / 2}px`;
+        frame = requestAnimationFrame(follow);
+      };
+      follow();
+      return () => cancelAnimationFrame(frame);
     }
     const half = element.offsetWidth / 2 + GAP;
     const x = target.x + target.width / 2;

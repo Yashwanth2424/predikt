@@ -18,16 +18,19 @@ export const loadHistory = () => load<PastGame[]>(KEY, []);
 
 export const deleteHistory = () => save(KEY, []);
 
+// Every prediction and trick of a game, so the same game is never counted twice.
+export const gameId = (match: MatchView) =>
+  [
+    namesOf(match).join(),
+    ...match.scores.map(({ said, won }) => [...said, ...won].join('')),
+  ].join(' ');
+
 export function addToHistory(match: MatchView, isAlone: boolean, date = Date.now()) {
   const { players, scores, rounds } = match;
   if (scores.length !== rounds) return;
   const names = namesOf(match);
   const points = totals(scores, players.length);
-  // Every prediction and trick of a game, so opening the final scores again adds nothing.
-  const id = [
-    names.join(),
-    ...scores.map(({ said, won }) => [...said, ...won].join('')),
-  ].join(' ');
+  const id = gameId(match);
   const games = loadHistory();
   if (games.some((game) => game.id === id)) return;
   const result = players.map(({ look }, p) => ({

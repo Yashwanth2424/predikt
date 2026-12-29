@@ -19,9 +19,11 @@ interface Props {
   names: string[];
   scores: RoundScore[];
   round: number;
+  // Their rows grow a little to make space for the emoji.
+  reacting?: number[];
 }
 
-export function RoundResult({ names, scores, round }: Props) {
+export function RoundResult({ names, scores, round, reacting = [] }: Props) {
   const players = names.length;
   const result = scores.find((s) => s.round === round);
   const earlier = scores.filter((s) => s !== result);
@@ -83,7 +85,13 @@ export function RoundResult({ names, scores, round }: Props) {
             <tr
               key={p}
               data-player={p}
-              className={`player-${p}${winners.includes(p) ? ' best' : ''}`}
+              className={[
+                `player-${p}`,
+                winners.includes(p) && 'best',
+                reacting.includes(p) && 'reacting',
+              ]
+                .filter(Boolean)
+                .join(' ')}
             >
               <td>
                 <i />

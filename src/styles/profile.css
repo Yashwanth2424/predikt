@@ -1,0 +1,257 @@
+.profile-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: auto;
+  max-width: min(190px, 50vw - 48px);
+  min-height: 44px;
+  padding: 0 16px 0 6px;
+  border-radius: 99px;
+  background: var(--panel);
+  font-size: 16px;
+}
+
+.profile-chip span,
+.profile-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 22px 6px 13px;
+  border-radius: 14px;
+}
+
+.profile-row u {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+
+.name-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.friends .picture-button {
+  width: 54px;
+  min-height: 54px;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+.picture-button .avatar {
+  width: 54px;
+  height: 54px;
+  font-size: 27px;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.profile-head .avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 32px;
+}
+
+.profile-head strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 24px;
+}
+
+.panel-sheet .length {
+  margin: 18px 0 8px;
+}
+
+.panel-sheet .length button {
+  min-height: 46px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+
+.stats div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 6px;
+  border-radius: 16px;
+  background: var(--panel);
+  text-align: center;
+}
+
+.stats dt {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.stats dd {
+  order: -1;
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.badges-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 24px 0 10px;
+  font-size: 21px;
+}
+
+.badges-title small {
+  color: var(--soft);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.badges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badges li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  background: var(--felt);
+}
+
+.badges i,
+.new-badges i {
+  font-size: 34px;
+  font-style: normal;
+  line-height: 1.15;
+}
+
+.badges b {
+  font-size: 17px;
+}
+
+.badges small {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.badges em {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: var(--soft);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.badges .locked {
+  background: var(--panel);
+}
+
+.locked i {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.locked :is(b, small) {
+  color: var(--soft);
+}
+
+.new-badges {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.new-badges li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--felt);
+  animation: pop-in 0.5s 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+.new-badges li:nth-child(n + 2) {
+  animation-delay: 0.9s;
+}
+
+.new-badges i {
+  font-size: 46px;
+  animation: badge 0.9s 0.9s ease-out backwards;
+}
+
+.new-badges span {
+  display: grid;
+  line-height: 1.3;
+}
+
+.new-badges b {
+  font-size: 20px;
+}
+
+.new-badges small {
+  font-size: 14px;
+}
+
+.new-badges.several {
+  grid-template-columns: 1fr 1fr;
+}
+
+.several li {
+  gap: 9px;
+  padding: 8px 10px;
+}
+
+.several i {
+  font-size: 32px;
+}
+
+.several b {
+  font-size: 16px;
+}
+
+.several small {
+  font-size: 13px;
+}
+
+@keyframes badge {
+  from {
+    transform: rotate(-200deg) scale(0.2);
+  }
+  60% {
+    transform: rotate(14deg) scale(1.25);
+  }
+}

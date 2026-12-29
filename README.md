@@ -19,6 +19,7 @@ place, so it became an online game.
 
 - **Play with friends:** create a room, share the link and play. There is a chat, emoji
   reactions, and computer players for empty seats.
+- **Profile:** name and picture, statistics and 10 badges. Saved on the device, without sign-up.
 - **Play with computer:** the same game alone, also without internet. The computer players have
   three levels.
 - **Trick helper:** for a game with real cards on the table. You enter the cards, and the app
@@ -65,7 +66,7 @@ src/
   game/        rules of the game, used by the app and the server
   home/        first screen
   online/      rooms, waiting room, chat and connection to the server
-  profile/     name, picture and colour of the player
+  profile/     name, picture and colour, statistics and badges
   computer/    game against computer players and the lesson
   match/       the table: predict, play, results
   helper/      helper for games with real cards

@@ -83,6 +83,7 @@ function ComputerGame({ start, lesson }: GameProps) {
         isConnected
         send={send}
         isLesson={isLesson}
+        level={level}
         guide={tip && <Guide tip={tip} onClose={closeTip} />}
         onLeave={match.phase === 'over' || isLesson ? toHome : toSetup}
       />

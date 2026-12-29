@@ -24,7 +24,7 @@ export function HomeScreen() {
       <TopBar
         start={
           <nav>
-            <ProfileButton className="profile-chip">
+            <ProfileButton className="profile-chip" hasDetails>
               {({ name }) => <span>{name || 'Profile'}</span>}
             </ProfileButton>
           </nav>
@@ -48,7 +48,6 @@ export function HomeScreen() {
           <span>3–6 players · No sign-up</span>
         </button>
         <div className="choices">
-          {' '}
           <button
             type="button"
             className="choice"
@@ -65,7 +64,7 @@ export function HomeScreen() {
             <strong>Trick helper</strong>
             <span>Tips and scores for real cards</span>
           </button>
-        </div>{' '}
+        </div>
         <div className="home-links">
           {isNew && (
             <button type="button" className="learn" onClick={toLesson}>

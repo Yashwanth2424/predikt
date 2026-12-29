@@ -7,6 +7,8 @@
 }
 
 .brand {
+  /* It reaches over the top bar, where the profile button is. */
+  pointer-events: none;
   text-align: center;
   margin: -34px 0 6px;
 }

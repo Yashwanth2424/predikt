@@ -170,6 +170,16 @@ footer .round-button {
   animation: speech 4.5s ease-out both;
 }
 
+.speech:not(.reaction) {
+  border: 3px solid var(--k);
+}
+
+.speech:not(.reaction) b {
+  display: block;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
 .speech::after {
   content: '';
   position: absolute;
@@ -182,6 +192,18 @@ footer .round-button {
   background: #fff;
   rotate: 45deg;
   z-index: -1;
+}
+
+.speech:not(.reaction)::after {
+  bottom: -8px;
+  border: solid var(--k);
+  border-width: 0 3px 3px 0;
+  z-index: 0;
+}
+
+.speech.below:not(.reaction)::after {
+  top: -8px;
+  border-width: 3px 0 0 3px;
 }
 
 .speech.below::after {
@@ -292,12 +314,27 @@ footer .round-button {
 }
 
 .chat li small {
-  margin: 6px 0 2px 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0 3px;
   color: var(--soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chat small .avatar {
+  width: 26px;
+  height: 26px;
   font-size: 13px;
 }
 
-.chat li span {
+.chat header p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+.chat li > span {
   max-width: 82%;
   padding: 8px 13px;
   border-radius: 17px 17px 17px 5px;
@@ -309,7 +346,7 @@ footer .round-button {
   justify-items: end;
 }
 
-.chat .mine span {
+.chat .mine > span {
   border-radius: 17px 17px 5px;
   background: var(--go);
   color: var(--on);

@@ -112,6 +112,7 @@ function Room({ code, onRefused, onLeave }: RoomProps) {
         <ChatWindow
           lines={lines}
           you={room.you}
+          playerOf={playerOf}
           isMyTurn={match !== null && isMyMove(match)}
           onSend={(text) => send({ type: 'chat', text })}
           onClose={() => setIsChatOpen(false)}

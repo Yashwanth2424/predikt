@@ -5,10 +5,12 @@ import { MenuIcon } from '../components/Icons';
 import { Heading, Screen } from '../components/Layout';
 import { Ranking } from '../components/Ranking';
 import { RoundResult } from '../components/RoundResult';
+import type { Level } from '../computer/levels';
 import { MIN_PLAYERS, type ClientMessage, type MatchView } from '../game/protocol';
 import { totals, winnerTitle } from '../game/scores';
 import { useBigScreen } from '../hooks/useMedia';
 import { useScreenAwake } from '../hooks/useScreenAwake';
+import { NewBadges } from '../profile/NewBadges';
 import { animateTable, COLLECT_TIME } from '../utils/cardMotion';
 import { plural } from '../utils/text';
 import { Awards } from './Awards';
@@ -28,6 +30,7 @@ interface Props {
   match: MatchView;
   isAlone?: boolean;
   isLesson?: boolean;
+  level?: Level;
   guide?: ReactNode;
   hasJustStarted: boolean;
   reactions?: Reaction[];
@@ -66,6 +69,7 @@ export function MatchScreen({
   match,
   isAlone = false,
   isLesson = false,
+  level,
   guide,
   hasJustStarted,
   reactions = [],
@@ -148,6 +152,7 @@ export function MatchScreen({
               {!isLesson && <ShareButton match={match} />}
             </div>
           )}
+          {isOver && !isLesson && <NewBadges match={match} level={level} />}
           <Ranking
             names={names}
             totals={scores}
@@ -182,7 +187,12 @@ export function MatchScreen({
             onClick: match.ready[0] ? undefined : () => send({ type: 'ready' }),
           }}
         >
-          <RoundResult names={names} scores={match.scores} round={match.round} />
+          <RoundResult
+            names={names}
+            scores={match.scores}
+            round={match.round}
+            reacting={reactions.map(({ player }) => player)}
+          />
         </Screen>
       );
     }
