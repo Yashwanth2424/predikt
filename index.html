@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -28,15 +28,18 @@
     <meta name="theme-color" content="#1b1144" />
     <script>
       try {
-        const { look } = JSON.parse(localStorage.getItem('trick-helper'));
-        if (look === 'white') document.documentElement.dataset.look = look;
+        const saved = localStorage.getItem('predikt-theme');
+        const old = JSON.parse(localStorage.getItem('trick-helper'))?.look;
+        if (saved === 'light' || (!saved && old === 'white')) {
+          document.documentElement.dataset.theme = 'light';
+        }
       } catch {}
     </script>
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <script type="module" crossorigin src="./assets/index-wv21LpeD.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DC3KJ7Nd.css">
+    <script type="module" crossorigin src="./assets/index-CmAuCOmu.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bb7L1rnX.css">
   </head>
   <body>
     <div id="root"></div>
