@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTheme } from '../hooks/useTheme';
 import { LookIcon } from './Icons';
+import { TopLogo } from './Logo';
 
 interface Props {
   start?: ReactNode;
@@ -11,7 +12,7 @@ export function TopBar({ start, children }: Props) {
   const { theme, switchTheme } = useTheme();
   return (
     <header>
-      {start ?? <nav />}
+      {start ?? <TopLogo />}
       <button
         type="button"
         className="small-button look-button"

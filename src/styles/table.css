@@ -12,7 +12,6 @@
 }
 
 .table-screen {
-  overflow-x: clip;
   display: flex;
   flex-direction: column;
 }
@@ -39,12 +38,6 @@
   height: calc(var(--fan-h) + 18px + var(--below));
   margin-top: 6px;
   padding-block: 0 var(--below);
-  background: radial-gradient(
-    ellipse 62% 50% at 50% 50%,
-    color-mix(in srgb, var(--go) 40%, var(--felt)),
-    var(--felt) 45%,
-    #0000 100%
-  );
   transition: height 0.45s cubic-bezier(0.45, 0.05, 0.25, 1);
 }
 

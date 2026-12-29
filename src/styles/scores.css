@@ -1,7 +1,7 @@
 .results {
   width: 100%;
-  border-collapse: collapse;
-  margin-top: 18px;
+  border-spacing: 0 4px;
+  margin-top: 14px;
   font-size: 17px;
 }
 
@@ -10,7 +10,7 @@
   font-weight: 500;
   color: var(--soft);
   text-align: right;
-  padding: 0 4px 6px;
+  padding: 0 6px 2px;
 }
 
 .results td:nth-child(4) {
@@ -19,20 +19,36 @@
 
 .results td {
   font-variant-numeric: tabular-nums;
-  border-top: 1px solid var(--line);
-  height: clamp(37px, (100dvh - 500px) / var(--rows, 4), 60px);
-  padding: 3px 4px;
+  height: clamp(32px, (100dvh - 520px) / var(--rows, 4), 56px);
+  padding: 2px 6px;
+  background: var(--panel);
   text-align: right;
   font-weight: 700;
 }
 
 .round-winner + .results td {
-  height: clamp(37px, (100dvh - 580px) / var(--rows, 4), 60px);
+  height: clamp(32px, (100dvh - 600px) / var(--rows, 4), 56px);
 }
 
 .results th:first-child,
 .results td:first-child {
   text-align: left;
+}
+
+.results :is(th, td):first-child {
+  padding-left: 14px;
+}
+
+.results :is(th, td):last-child {
+  padding-right: 14px;
+}
+
+.results td:first-child {
+  border-radius: 14px 0 0 14px;
+}
+
+.results td:last-child {
+  border-radius: 0 14px 14px 0;
 }
 
 .results i {
@@ -135,6 +151,14 @@
 .results .best td {
   color: var(--ink);
   background: color-mix(in srgb, #ffc53d 26%, #0000);
+}
+
+[data-theme='dark'] .results .best td {
+  background: var(--felt);
+}
+
+[data-theme='dark'] .results .best td:nth-child(4) {
+  color: #ffc53d;
 }
 
 .confetti {

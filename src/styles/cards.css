@@ -146,10 +146,11 @@
   position: relative;
   z-index: 1;
   background: radial-gradient(
-    ellipse 60% 62% at 50% 50%,
-    color-mix(in srgb, var(--go) 45%, var(--felt)),
-    var(--felt) 45%,
-    #0000 100%
+    closest-side,
+    var(--felt),
+    color-mix(in srgb, var(--felt) 78%, #0000) 30%,
+    color-mix(in srgb, var(--felt) 32%, #0000) 65%,
+    #0000
   );
 }
 

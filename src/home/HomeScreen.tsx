@@ -20,7 +20,7 @@ export function HomeScreen() {
   const close = () => setSheet(null);
   return (
     <div className="app">
-      <TopBar />
+      <TopBar start={<nav />} />
       <main className="home">
         <div className="brand">
           <Mark />

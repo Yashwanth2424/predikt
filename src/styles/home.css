@@ -46,6 +46,23 @@
   fill: var(--go);
 }
 
+.top-logo {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+}
+
+.top-logo .mark {
+  width: 32px;
+  margin: 0;
+}
+
+.top-logo .wordmark {
+  width: 94px;
+  margin: 0;
+}
+
 .brand p {
   font-size: 18px;
 }

@@ -17,3 +17,10 @@ export const Wordmark = () => (
     <path className="dot" d={NAME_DOT} />
   </svg>
 );
+
+export const TopLogo = () => (
+  <div className="top-logo">
+    <Mark />
+    <Wordmark />
+  </div>
+);
