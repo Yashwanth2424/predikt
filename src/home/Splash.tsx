@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Mark, Wordmark } from '../components/Logo';
 
 const KEY = 'predikt-opened';
-const TIME = 1500;
+const TIME = 2800;
 
 function isFirstOpening() {
   try {
@@ -19,7 +19,7 @@ const isWanted =
   !matchMedia('(prefers-reduced-motion: reduce)').matches &&
   isFirstOpening();
 
-// Taps go through it, so nobody has to wait for the logo.
+// A tap closes it, so nobody has to wait for the logo.
 export function Splash() {
   const [isShown, setIsShown] = useState(isWanted);
   useEffect(() => {
@@ -27,7 +27,7 @@ export function Splash() {
     return () => window.clearTimeout(timer);
   }, []);
   return isShown ? (
-    <div className="splash" aria-hidden="true">
+    <div className="splash" aria-hidden="true" onClick={() => setIsShown(false)}>
       <Mark />
       <Wordmark />
     </div>
