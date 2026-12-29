@@ -78,7 +78,7 @@ function Playing({
 
 export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
   const { match, endsAt, chatButton, reactButton } = rest;
-  const { hand, playable, round } = match;
+  const { hand, playable } = match;
   const { lifted, tap } = useLiftedCard(match, (card) => onMove({ type: 'play', card }));
   const isTall = useTallScreen();
   const isLong = hand.length > TWO_ROWS;
@@ -86,7 +86,7 @@ export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
   return (
     <main className="play-screen table-screen">
       {isDealing ? (
-        <Deal round={round} isDone={showsTrump} />
+        <Deal match={match} isDone={showsTrump} />
       ) : isBidding(match) ? (
         <Bidding
           match={match}

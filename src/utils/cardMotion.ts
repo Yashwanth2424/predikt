@@ -1,4 +1,5 @@
 import { tabOf, type Card } from '../game/cards';
+import { dealCards, isBeingDealt } from './dealing';
 
 // Cards that can move carry data-motion (a stable id) and data-card.
 // Before a tap we remember where they are, after the update we animate the difference.
@@ -30,9 +31,9 @@ const LIFT = 24;
 let before = new Map<string, Snapshot>();
 let origin: Point | null = null;
 
-const movingCards = () => document.querySelectorAll<HTMLElement>('[data-motion]');
+export const movingCards = () => document.querySelectorAll<HTMLElement>('[data-motion]');
 const idOf = (element: HTMLElement) => element.dataset.motion ?? '';
-const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isInHand = (id: string) => id.startsWith('hand');
 
 // Positions are measured from the top of the page, so scrolling doesn't change them.
@@ -141,7 +142,7 @@ export function collectTrick() {
   slideToWinner([...movingCards()].filter((e) => !isInHand(idOf(e))).map(snapshot));
 }
 
-function flyIn(element: HTMLElement, from: Point, delay = 0, isHidden = false) {
+function flyIn(element: HTMLElement, from: Point) {
   const to = centre(element);
   const { transform } = getComputedStyle(element);
   const end = transform === 'none' ? '' : transform;
@@ -150,12 +151,11 @@ function flyIn(element: HTMLElement, from: Point, delay = 0, isHidden = false) {
       {
         transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(0.6) ${end}`,
         zIndex: 9,
-        opacity: isHidden ? 0 : 1,
+        opacity: 1,
       },
-      { opacity: 1, offset: 0.12 },
       { transform: `translate(0, 0) scale(1) ${end}`, zIndex: 9, opacity: 1 },
     ],
-    { duration: TRAVEL, delay, easing: EASING, fill: 'backwards' },
+    { duration: TRAVEL, easing: EASING, fill: 'backwards' },
   );
 }
 
@@ -242,13 +242,6 @@ export function animateCards({
   });
 }
 
-export const dealGap = (cards: number) => Math.min(70, 900 / cards);
-
-export const SHUFFLE_TIME = 700;
-
-export const dealTime = (cards: number) =>
-  SHUFFLE_TIME + 250 + TRAVEL + dealGap(cards) * (cards - 1);
-
 // For online games: cards move because a message arrived, not because of a tap.
 export function rememberTable() {
   before = new Map();
@@ -256,14 +249,13 @@ export function rememberTable() {
 }
 
 export function animateTable() {
-  if (isCalm()) return;
+  // A message can arrive in the middle of the dealing. That must not stop it.
+  if (isCalm() || [...movingCards()].some(isBeingDealt)) return;
   const current = cardsAtRest();
   slideToWinner(goneFromTable(current));
 
   const played = [...before].filter(([id]) => isInHand(id) && !current.has(id));
-  const deck = document.querySelector('.deck');
-  const gap = dealGap([...current.keys()].filter(isInHand).length);
-  let dealt = 0;
+  let isNewHand = false;
   current.forEach((element, id) => {
     const old = before.get(id);
     if (old) {
@@ -271,7 +263,7 @@ export function animateTable() {
       return;
     }
     if (isInHand(id)) {
-      if (deck) flyIn(element, centre(deck), SHUFFLE_TIME + dealt++ * gap, true);
+      isNewHand = true;
       return;
     }
     const seat = element.closest('.seat, .place');
@@ -283,5 +275,6 @@ export function animateTable() {
       flyIn(element, { x: fromHand.x, y: fromHand.y - lift });
     } else if (label) flyIn(element, centre(label));
   });
+  if (isNewHand) dealCards();
   before = new Map();
 }

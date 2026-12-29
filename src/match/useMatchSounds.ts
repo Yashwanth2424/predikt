@@ -2,9 +2,10 @@ import { useEffect, useRef } from 'react';
 import type { MatchView } from '../game/protocol';
 import { points } from '../game/scores';
 import { play } from '../sounds/sounds';
-import { dealGap, SHUFFLE_TIME } from '../utils/cardMotion';
+import { dealGap, SHUFFLE_TIME } from '../utils/dealing';
 
 const LANDING = 560;
+const MOST_DEAL_SOUNDS = 20;
 const WINNER_SHOWS = 850;
 
 interface State {
@@ -20,6 +21,7 @@ export function useMatchSounds(
 ) {
   const { phase, round, table, winner, predictions, scores } = match;
   const played = table.length;
+  const dealt = round * match.players.length;
   const predicted = predictions.filter((p) => p !== null).length;
   const before = useRef({ played, predicted });
   const last = scores.at(-1);
@@ -46,11 +48,12 @@ export function useMatchSounds(
   useEffect(() => {
     if (!isDealing) return;
     play('shuffle');
-    const timers = Array.from({ length: round }, (_, i) =>
-      window.setTimeout(() => play('deal'), SHUFFLE_TIME + 100 + i * dealGap(round)),
+    const step = Math.ceil(dealt / MOST_DEAL_SOUNDS);
+    const timers = Array.from({ length: Math.ceil(dealt / step) }, (_, i) =>
+      window.setTimeout(() => play('deal'), SHUFFLE_TIME + i * step * dealGap(dealt)),
     );
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [isDealing, round]);
+  }, [isDealing, dealt]);
 
   useEffect(() => {
     if (showsTrump) play('reveal');

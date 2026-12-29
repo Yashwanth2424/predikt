@@ -1,9 +1,9 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { Avatar } from '../components/Avatar';
 import { SUIT_NAMES, SUITS } from '../game/cards';
 import type { MatchView, Move } from '../game/protocol';
+import { biddingOrder, Bidders } from './Bidders';
 import { Clock } from './Clock';
-import { namesOf, predictedText, statusText } from './texts';
+import { predictedText, statusText } from './texts';
 
 const THREE_ROWS = 18;
 
@@ -14,38 +14,6 @@ interface Props {
   chatButton: ReactNode;
   reactButton: ReactNode;
   onMove: (move: Move) => void;
-}
-
-function Bidder({ match, player }: { match: MatchView; player: number }) {
-  const { players, predictions, dealer, turn } = match;
-  const said = predictions[player];
-  const isTurn = player === turn;
-  const name = namesOf(match)[player];
-  const className = [
-    `player-${player}`,
-    isTurn && 'current',
-    players[player].status !== 'here' && 'away',
-  ];
-  return (
-    <li className={className.filter(Boolean).join(' ')}>
-      <div>
-        <Avatar player={player} name={name} isSeat />
-        {player === dealer && <em>Dealer</em>}
-      </div>
-      <b>{name}</b>
-      {said !== null ? (
-        <strong>{said}</strong>
-      ) : isTurn ? (
-        <span className="thinking" role="img" aria-label="Thinking">
-          <i />
-          <i />
-          <i />
-        </span>
-      ) : (
-        <span aria-label="Not yet">–</span>
-      )}
-    </li>
-  );
 }
 
 const ChooseTrump = ({ onMove }: Pick<Props, 'onMove'>) => (
@@ -144,20 +112,16 @@ export function Bidding({
   reactButton,
   onMove,
 }: Props) {
-  const { players, dealer, turn, phase, round } = match;
+  const { turn, phase, round } = match;
   const isMyTurn = turn === 0;
-  const order = players.map((_, i) => (dealer + 1 + i) % players.length);
+  const order = biddingOrder(match);
   const size =
     round > THREE_ROWS ? 'compact tight' : isCompact || round > 15 ? 'compact' : '';
   const columns = round < 6 ? round + 1 : round < 10 ? 5 : round < 14 ? 7 : 8;
   const grid = { '--columns': columns, '--rows': Math.ceil((round + 1) / columns) };
   return (
     <section className={`bidding ${size}`} style={grid as CSSProperties}>
-      <ol className="bidders" data-players={players.length}>
-        {order.map((p) => (
-          <Bidder key={p} match={match} player={p} />
-        ))}
-      </ol>
+      <Bidders match={match} />
       <div>
         <h1 className={isMyTurn ? 'question my-turn' : 'question'}>
           <span role="status">{statusText(match)}</span>

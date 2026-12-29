@@ -1,18 +1,25 @@
+import type { MatchView } from '../game/protocol';
 import { plural } from '../utils/text';
+import { Bidders } from './Bidders';
 
 interface Props {
-  round: number;
+  match: MatchView;
   isDone: boolean;
 }
 
-export const Deal = ({ round, isDone }: Props) => (
+// The cards that fly to the players are added to .flying in dealing.ts.
+export const Deal = ({ match, isDone }: Props) => (
   <section className={isDone ? 'deal done' : 'deal'}>
-    <h1>Round {round}</h1>
-    <p>{plural(round, 'card')} each</p>
-    <div className="deck" aria-hidden="true">
-      <i />
-      <i />
-      <i />
+    <Bidders match={match} isDealing />
+    <div>
+      <h1>Round {match.round}</h1>
+      <p>{plural(match.round, 'card')} each</p>
+      <div className="deck" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
     </div>
+    <div className="flying" aria-hidden="true" />
   </section>
 );

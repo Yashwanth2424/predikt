@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { MatchView } from '../game/protocol';
-import { dealTime } from '../utils/cardMotion';
+import { dealTime } from '../utils/dealing';
 import { isBidding } from './texts';
 
 // First the cards are dealt, then the trump card is shown, then the predictions start.
 export function useDeal(match: MatchView, hasJustStarted: boolean) {
   const { round, trump } = match;
+  const players = match.players.length;
   const [dealtRound, setDealtRound] = useState(() => (hasJustStarted ? 0 : round));
   const [seen, setSeen] = useState({ round, trump });
   const [showsTrump, setShowsTrump] = useState(false);
@@ -18,9 +19,9 @@ export function useDeal(match: MatchView, hasJustStarted: boolean) {
 
   useEffect(() => {
     if (!isDealing) return;
-    const timer = window.setTimeout(() => setShowsTrump(true), dealTime(round));
+    const timer = window.setTimeout(() => setShowsTrump(true), dealTime(round, players));
     return () => window.clearTimeout(timer);
-  }, [isDealing, round]);
+  }, [isDealing, round, players]);
 
   return {
     isDealing,
