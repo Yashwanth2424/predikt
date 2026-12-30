@@ -103,5 +103,5 @@ repository needs the secret `CLOUDFLARE_API_TOKEN`.
 - The tips in the helper don't learn how your friends play.
 - The list of last games is only saved on your own phone.
 
-This is a private project and has nothing to do with the makers of any card game. The card
+This is a personal project and has nothing to do with the makers of any card game. The card
 pictures and the logo were made only for this game.
