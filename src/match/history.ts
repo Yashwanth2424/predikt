@@ -14,7 +14,10 @@ export interface PastGame {
   players: { name: string; look: Look; total: number }[];
 }
 
-export const loadHistory = () => load<PastGame[]>(KEY, []);
+export function loadHistory() {
+  const games = load<PastGame[]>(KEY, []);
+  return Array.isArray(games) ? games : [];
+}
 
 export const deleteHistory = () => save(KEY, []);
 

@@ -214,7 +214,7 @@ const isText = (value: unknown, limit: number): value is string =>
 const isIndexOf = (list: unknown[], value: unknown): value is number =>
   Number.isInteger(value) && list[value as number] !== undefined;
 
-function readLook(value: unknown): Look | null {
+export function readLook(value: unknown): Look | null {
   const { picture, colour } = (value ?? {}) as Partial<Look>;
   const isValid = isIndexOf(PICTURES, picture) && isIndexOf(COLOURS, colour);
   return isValid ? { picture, colour } : null;

@@ -2,7 +2,7 @@
 export function load<T>(key: string, fallback: T): T {
   try {
     const text = localStorage.getItem(key);
-    return text ? (JSON.parse(text) as T) : fallback;
+    return ((text && JSON.parse(text)) || fallback) as T;
   } catch {
     return fallback;
   }
@@ -17,9 +17,14 @@ export function save(key: string, value: unknown) {
 }
 
 // Settings with several parts. Also kept in memory for browsers that don't allow saving.
-export function createStore<T extends object>(key: string, empty: T) {
+// The repair function replaces parts that are damaged or come from an old version.
+export function createStore<T extends object>(
+  key: string,
+  empty: T,
+  repair = (saved: T) => saved,
+) {
   let current: T | null = null;
-  const get = (): T => (current ??= { ...empty, ...load<Partial<T>>(key, {}) });
+  const get = (): T => (current ??= repair({ ...empty, ...load<Partial<T>>(key, {}) }));
   const set = (change: Partial<T>) => {
     current = { ...get(), ...change };
     save(key, current);

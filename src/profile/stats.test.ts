@@ -122,3 +122,28 @@ test('games from before the statistics are counted too', async () => {
   expect(loadStats().friends.exact).toBe(1);
   expect(Object.keys(loadStats().badges)).toEqual(['first', 'comeback']);
 });
+
+test('damaged statistics are repaired and good values stay', async () => {
+  const computer = { games: 7, won: 3, points: 640, best: 180, rounds: 60, exact: 34 };
+  const saved = { friends: { games: 2 }, computer, streak: 4, counted: 5, badges: null };
+  localStorage.setItem('predikt-stats', JSON.stringify({ ...saved, hasOldGames: true }));
+  const { loadStats } = await import('./stats');
+  expect(loadStats()).toEqual({
+    friends: { games: 2, won: 0, points: 0, best: null, rounds: 0, exact: 0 },
+    computer,
+    streak: 4,
+    badges: {},
+    counted: [],
+    hasOldGames: true,
+  });
+});
+
+test('missing statistics do not remove the badges', async () => {
+  const badges = { first: { date: 1, game: 'x' } };
+  localStorage.setItem(
+    'predikt-stats',
+    JSON.stringify({ friends: null, badges, counted: ['x'], hasOldGames: true }),
+  );
+  const { loadStats } = await import('./stats');
+  expect(loadStats()).toMatchObject({ friends: { games: 0 }, badges, counted: ['x'] });
+});

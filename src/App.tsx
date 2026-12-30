@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Computer } from './computer/Computer';
 import { Helper } from './helper/Helper';
 import { HomeScreen } from './home/HomeScreen';
@@ -30,7 +31,9 @@ function CurrentPage() {
 
 export const App = () => (
   <>
-    <CurrentPage />
+    <ErrorBoundary>
+      <CurrentPage />
+    </ErrorBoundary>
     <Splash />
   </>
 );

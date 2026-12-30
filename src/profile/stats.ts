@@ -27,14 +27,26 @@ interface Stats {
 const KEEP_IDS = 30;
 const EMPTY: Tally = { games: 0, won: 0, points: 0, best: null, rounds: 0, exact: 0 };
 
-const store = createStore<Stats>('predikt-stats', {
-  friends: EMPTY,
-  computer: EMPTY,
-  streak: 0,
-  badges: {},
-  counted: [],
-  hasOldGames: false,
+const repair = (stats: Stats): Stats => ({
+  ...stats,
+  friends: { ...EMPTY, ...stats.friends },
+  computer: { ...EMPTY, ...stats.computer },
+  badges: stats.badges ?? {},
+  counted: Array.isArray(stats.counted) ? stats.counted : [],
 });
+
+const store = createStore<Stats>(
+  'predikt-stats',
+  {
+    friends: EMPTY,
+    computer: EMPTY,
+    streak: 0,
+    badges: {},
+    counted: [],
+    hasOldGames: false,
+  },
+  repair,
+);
 
 function addTo(tally: Tally, game: PlayedGame, exact: number): Tally {
   const points = game.totals[0];
