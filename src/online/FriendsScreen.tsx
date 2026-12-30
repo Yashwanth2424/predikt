@@ -6,7 +6,7 @@ import { cleanCode, CODE_LENGTH, isCode, NAME_LENGTH, type Seat } from '../game/
 import { goTo } from '../hooks/useRoute';
 import { loadProfile, saveProfile } from '../profile/profile';
 import { ProfileButton } from '../profile/ProfileButton';
-import { createRoom } from './connection';
+import { createRoom, TooManyRoomsError } from './connection';
 import { loadOnline, takeSeat } from './seat';
 import { SeatBack } from './SeatBack';
 
@@ -37,8 +37,12 @@ export function FriendsScreen({ invitedTo, problem, emptySeats, onSeat }: Props)
     setError('');
     try {
       enter(await createRoom());
-    } catch {
-      setError("Couldn't create a room. Check your connection and try again.");
+    } catch (reason) {
+      setError(
+        reason instanceof TooManyRoomsError
+          ? 'Too many new rooms from your network. Wait a minute and try again.'
+          : "Couldn't create a room. Check your connection and try again.",
+      );
       setIsCreating(false);
     }
   };

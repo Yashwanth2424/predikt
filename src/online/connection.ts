@@ -16,11 +16,14 @@ const PING_EVERY = 20_000;
 const PONG_WITHIN = 8_000;
 const MAX_WAIT = 10_000;
 
+export class TooManyRoomsError extends Error {}
+
 export async function createRoom(): Promise<string> {
   const response = await fetch(`${SERVER}/rooms`, {
     method: 'POST',
     signal: AbortSignal.timeout(10_000),
   });
+  if (response.status === 429) throw new TooManyRoomsError();
   if (!response.ok) throw new Error(`The server answered ${response.status}`);
   return ((await response.json()) as { code: string }).code;
 }

@@ -43,6 +43,7 @@ import {
 interface Env {
   ROOMS: DurableObjectNamespace<GameRoom>;
   ALLOWED_ORIGINS: string;
+  NEW_ROOMS: RateLimit;
 }
 
 type Extra = Omit<Extract<ServerMessage, { type: 'room' }>, 'type' | 'room'>;
@@ -380,7 +381,13 @@ export class GameRoom extends DurableObject<Env> {
   }
 }
 
-async function createRoom(env: Env) {
+// One home has many IPv6 addresses. Their first four parts are the same.
+const networkOf = (ip: string) =>
+  ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+
+async function createRoom(env: Env, ip: string) {
+  const { success } = await env.NEW_ROOMS.limit({ key: networkOf(ip) });
+  if (!success) return new Response('Too many new rooms', { status: 429 });
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = newCode();
     if (await env.ROOMS.getByName(code).create(code)) return Response.json({ code });
@@ -399,7 +406,10 @@ export default {
 
     if (!code) {
       if (request.method !== 'POST') return new Response('Use POST', { status: 405 });
-      const response = await createRoom(env);
+      const response = await createRoom(
+        env,
+        request.headers.get('CF-Connecting-IP') ?? '',
+      );
       const headers = new Headers(response.headers);
       headers.set('Access-Control-Allow-Origin', origin);
       return new Response(response.body, { status: response.status, headers });
