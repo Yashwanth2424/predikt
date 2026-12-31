@@ -27,6 +27,7 @@ interface Props {
   tall?: boolean;
   wide?: boolean;
   lifted?: string | null;
+  cover?: ReactNode;
   renderCard: (card: Card, id: string) => ReactNode;
 }
 
@@ -50,6 +51,7 @@ export function Fan({
   tall = false,
   wide = false,
   lifted = null,
+  cover,
   renderCard,
 }: Props) {
   const windowWidth = useWindowWidth();
@@ -120,6 +122,7 @@ export function Fan({
           </div>
         );
       })}
+      {cover}
     </div>
   );
 }

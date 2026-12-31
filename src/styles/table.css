@@ -459,6 +459,7 @@
   inset: auto 0 -6px;
   display: flex;
   justify-content: space-between;
+  align-items: flex-end;
   z-index: 4;
   pointer-events: none;
 }

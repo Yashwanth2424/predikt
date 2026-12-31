@@ -31,3 +31,4 @@ function createSwitch(key: string) {
 
 export const soundSwitch = createSwitch('predikt-sound');
 export const chatSwitch = createSwitch('predikt-chat');
+export const openCardsSwitch = createSwitch('predikt-open-cards');

@@ -329,3 +329,69 @@
     0 0 0 4px #2ddcab,
     0 8px 18px #0007;
 }
+
+.fan-row .closed {
+  background: var(--art-back) center/cover;
+}
+
+.turned .fan-row .card {
+  animation: turn-over 0.2s ease-out;
+}
+
+@keyframes turn-over {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.closed-hand {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 0;
+  border-radius: 24px;
+  background: none;
+  box-shadow: none;
+}
+
+.closed-hand span {
+  padding: 10px 18px;
+  border-radius: 99px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 15px;
+  box-shadow: 0 3px 12px #0006;
+}
+
+.hand-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.corners .hand-buttons {
+  flex-direction: column;
+}
+
+/* With 6 players on a small phone there is little space under the last seat. */
+@media (max-width: 430px) {
+  .corners .hand-buttons:has(.react) {
+    gap: 4px;
+    margin: 0 -8px -4px 0;
+  }
+
+  .corners .hand-buttons:has(.react) .round-button {
+    width: 40px;
+    min-height: 40px;
+  }
+}
+
+.round-button .eye-icon {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

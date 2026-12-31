@@ -14,10 +14,14 @@ interface Lifted {
   byKey?: boolean;
 }
 
-export function useLiftedCard(match: MatchView, onPlay: (card: Card) => void) {
+export function useLiftedCard(
+  match: MatchView,
+  isOpen: boolean,
+  onPlay: (card: Card) => void,
+) {
   const { phase, turn, hand, playable, round } = match;
   const [chosen, setChosen] = useState<Lifted | null>(null);
-  const canPlay = phase === 'play' && turn === 0;
+  const canPlay = isOpen && phase === 'play' && turn === 0;
   const move = `${round}-${hand.length}`;
   const lifted = canPlay && chosen?.move === move ? chosen : null;
   const isLifted = lifted !== null;

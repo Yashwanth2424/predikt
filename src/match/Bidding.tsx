@@ -15,7 +15,7 @@ interface Props {
   endsAt: number | null;
   isCompact: boolean;
   chatButton: ReactNode;
-  reactButton: ReactNode;
+  buttons: ReactNode;
   onMove: (move: Move) => void;
 }
 
@@ -136,7 +136,7 @@ export function Bidding({
   endsAt,
   isCompact,
   chatButton,
-  reactButton,
+  buttons,
   onMove,
 }: Props) {
   const { turn, phase, round } = match;
@@ -161,7 +161,7 @@ export function Bidding({
       <div className="toolbar">
         {chatButton}
         <Meter match={match} order={order} />
-        {reactButton}
+        {buttons}
       </div>
     </section>
   );

@@ -91,3 +91,11 @@ export const CrownIcon = ({ label = 'Leader' }: { label?: string }) => (
     <path d="M2 6l5.5 5L12 3l4.5 8L22 6l-2 13H4z" />
   </svg>
 );
+
+export const EyeIcon = ({ isCrossed }: { isCrossed: boolean }) => (
+  <svg className="eye-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M1.8 12S5.5 5 12 5s10.2 7 10.2 7-3.7 7-10.2 7S1.8 12 1.8 12z" />
+    <circle cx="12" cy="12" r="3" />
+    {isCrossed && <path d="M4 20.5L20 3.5" />}
+  </svg>
+);

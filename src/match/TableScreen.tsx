@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Fan } from '../components/Fan';
-import { CardsIcon, CrownIcon } from '../components/Icons';
+import { CardsIcon, CrownIcon, EyeIcon } from '../components/Icons';
 import { PlayingCard } from '../components/PlayingCard';
 import { cardName } from '../game/cards';
 import type { MatchView, Move } from '../game/protocol';
 import { useBigScreen, useTallScreen } from '../hooks/useMedia';
+import { openCardsSwitch } from '../utils/settings';
 import { Bidding } from './Bidding';
 import { Board } from './Board';
 import { Clock } from './Clock';
@@ -25,10 +26,8 @@ interface Props {
   onMove: (move: Move) => void;
 }
 
-type PlayingProps = Pick<
-  Props,
-  'match' | 'endsAt' | 'chatButton' | 'reactButton' | 'onLastTrick'
-> & {
+type PlayingProps = Pick<Props, 'match' | 'endsAt' | 'chatButton' | 'onLastTrick'> & {
+  buttons: ReactNode;
   lifted: ReturnType<typeof useLiftedCard>['lifted'];
 };
 
@@ -37,7 +36,7 @@ function Playing({
   endsAt,
   lifted,
   chatButton,
-  reactButton,
+  buttons,
   onLastTrick,
 }: PlayingProps) {
   const { phase, turn, winner } = match;
@@ -60,7 +59,7 @@ function Playing({
               </button>
             )}
           </div>
-          {reactButton}
+          {buttons}
         </div>
       </div>
       <h1 key={winner === null ? 'turn' : 'won'} className={`question ${look}`}>
@@ -84,14 +83,36 @@ function Playing({
 
 export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
   const { match, endsAt, chatButton, reactButton } = rest;
+  const isOpen = openCardsSwitch.use();
+  const [hasTurned, setHasTurned] = useState(false);
   const { hand, playable } = match;
-  const { lifted, tap } = useLiftedCard(match, (card) => onMove({ type: 'play', card }));
+  const { lifted, tap } = useLiftedCard(match, isOpen, (card) =>
+    onMove({ type: 'play', card }),
+  );
   const isTall = useTallScreen();
   const isBig = useBigScreen();
   const isLong = hand.length > TWO_ROWS;
 
+  const turnCards = () => {
+    setHasTurned(true);
+    openCardsSwitch.set(!isOpen);
+  };
+  const buttons = (
+    <div className="hand-buttons">
+      <button
+        type="button"
+        className="round-button"
+        aria-label={isOpen ? 'Hide my cards' : 'Show my cards'}
+        onClick={turnCards}
+      >
+        <EyeIcon isCrossed={!isOpen} />
+      </button>
+      {reactButton}
+    </div>
+  );
+
   return (
-    <main className="play-screen table-screen">
+    <main className={`play-screen table-screen${hasTurned ? ' turned' : ''}`}>
       {isDealing ? (
         <Deal match={match} isDone={showsTrump} />
       ) : isBidding(match) ? (
@@ -100,25 +121,38 @@ export function TableScreen({ isDealing, showsTrump, onMove, ...rest }: Props) {
           endsAt={endsAt}
           isCompact={isLong && !isTall}
           chatButton={chatButton}
-          reactButton={reactButton}
+          buttons={buttons}
           onMove={onMove}
         />
       ) : (
-        <Playing {...rest} lifted={lifted} />
+        <Playing {...rest} buttons={buttons} lifted={lifted} />
       )}
       <Fan
         cards={hand}
+        cover={
+          !isOpen &&
+          !isDealing &&
+          hand.length > 0 && (
+            <button type="button" className="closed-hand" onClick={turnCards}>
+              <span>Tap to see your cards</span>
+            </button>
+          )
+        }
         small={isLong}
         tall={isTall}
         wide={isBig}
         lifted={lifted?.id}
-        renderCard={(card, id) => (
-          <PlayingCard
-            card={card}
-            state={tap && !playable.includes(card) ? 'blocked' : undefined}
-            onClick={tap ? () => tap(card, id) : undefined}
-          />
-        )}
+        renderCard={(card, id) =>
+          isOpen ? (
+            <PlayingCard
+              card={card}
+              state={tap && !playable.includes(card) ? 'blocked' : undefined}
+              onClick={tap ? () => tap(card, id) : undefined}
+            />
+          ) : (
+            <i className="card closed" aria-hidden="true" />
+          )
+        }
       />
     </main>
   );
