@@ -17,9 +17,15 @@ export function Initial({ player, name }: Props) {
   return <>{[...realName][0]?.toUpperCase()}</>;
 }
 
+interface AvatarProps extends Props {
+  isSeat?: boolean;
+  'aria-hidden'?: boolean;
+}
+
 // Reactions of a player show up on an avatar that has a seat.
-export const Avatar = ({ player, name, isSeat }: Props & { isSeat?: boolean }) => (
+export const Avatar = ({ player, name, isSeat, ...hidden }: AvatarProps) => (
   <i
+    {...hidden}
     className={`avatar player-${player}`}
     data-seat={isSeat ? player : undefined}
     data-bubble={isSeat ? 'over' : undefined}

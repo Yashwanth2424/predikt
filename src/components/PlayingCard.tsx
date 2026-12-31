@@ -8,6 +8,7 @@ interface Props {
   state?: 'picked' | 'blocked' | 'hint' | 'winner' | 'beaten';
   label?: string;
   motionId?: string;
+  'aria-hidden'?: boolean;
   children?: ReactNode;
   onClick?: () => void;
 }
@@ -18,6 +19,7 @@ export function PlayingCard({
   state,
   label = cardName(card),
   motionId,
+  'aria-hidden': isDecoration,
   children,
   onClick,
 }: Props) {
@@ -42,6 +44,7 @@ export function PlayingCard({
     return (
       <span
         className={className}
+        aria-hidden={isDecoration}
         {...(isSpecial(card) && text === 'face' && { role: 'img', 'aria-label': label })}
         {...data}
       >

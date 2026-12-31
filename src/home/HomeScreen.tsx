@@ -25,7 +25,12 @@ export function HomeScreen() {
         start={
           <nav>
             <ProfileButton className="profile-chip" hasDetails>
-              {({ name }) => <span>{name || 'Profile'}</span>}
+              {({ name }) => (
+                <>
+                  <span>{name || 'Profile'}</span>
+                  {name && <span className="visually-hidden">, your profile</span>}
+                </>
+              )}
             </ProfileButton>
           </nav>
         }

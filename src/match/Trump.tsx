@@ -20,14 +20,14 @@ export function TrumpChip({ match, isHidden, onClick }: ChipProps) {
     <button
       type="button"
       className="trump-chip"
-      aria-label={`${trumpText(match)}. Show the card`}
       style={isHidden ? { visibility: 'hidden' } : undefined}
       onClick={onClick}
     >
-      {turnedUp && <PlayingCard card={turnedUp} />}
+      {turnedUp && <PlayingCard card={turnedUp} aria-hidden />}
       <span>
         <small>Trump</small>
         {trump ? SUIT_NAMES[trump] : phase === 'trump' ? 'Open' : 'None'}
+        <span className="visually-hidden">. Show the card</span>
       </span>
     </button>
   );

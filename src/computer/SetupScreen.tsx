@@ -70,6 +70,7 @@ export function SetupScreen() {
             <>
               <span>{name || 'You'}</span>
               <u>Change</u>
+              <span className="visually-hidden"> your profile</span>
             </>
           )}
         </ProfileButton>

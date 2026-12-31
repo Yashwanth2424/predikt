@@ -38,10 +38,10 @@ export function ProfileButton({
       <button
         type="button"
         className={className}
-        aria-label="Your profile"
+        aria-label={children ? undefined : 'Your profile'}
         onClick={() => (hasDetails ? setIsOpen(true) : setIsEditing(true))}
       >
-        <Avatar player={0} name={profile.name || 'You'} />
+        <Avatar player={0} name={profile.name || 'You'} aria-hidden />
         {children?.(profile)}
       </button>
       {createPortal(
