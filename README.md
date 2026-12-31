@@ -108,6 +108,7 @@ src/
 server/        Cloudflare Worker for the online rooms
 e2e/           tests in a real browser
 docs/          pictures for this page
+offline.ts     makes the app work without internet (used in the build)
 ```
 
 ## Run it on your computer
