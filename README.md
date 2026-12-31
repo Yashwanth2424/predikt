@@ -51,22 +51,15 @@ place, so it became an online game.
 ## How it works
 
 ```mermaid
-flowchart LR
-  subgraph browser[Browser of each player]
-    app[React app]
-    rules1[Game rules]
-    app --- rules1
-  end
-  subgraph cloudflare[Cloudflare]
-    worker[Worker]
-    subgraph room[One Durable Object per room]
-      referee[Room and referee]
-      rules2[Game rules]
-      referee --- rules2
-    end
-    worker -->|room code| referee
-  end
+flowchart TB
+  app["React app<br>in the browser"]
+  worker["Cloudflare Worker"]
+  room["One Durable Object<br>per room"]
+  rules["Shared game rules<br>src/game"]
   app <-->|WebSocket| worker
+  worker <-->|room code| room
+  rules -.-> app
+  rules -.-> room
 ```
 
 The game rules in `src/game` are written once and used on both sides.
@@ -147,6 +140,11 @@ repository needs the secret `CLOUDFLARE_API_TOKEN`.
   always play the same way.
 - The limit for new rooms (10 in a minute from one network) is approximate. Joining a room has
   no limit.
+
+## Licence
+
+The code has the [MIT licence](LICENSE). The card pictures, the logo and the name Predikt are not
+included, see [ARTWORK.md](ARTWORK.md).
 
 This is a personal project and has nothing to do with the makers of any card game. The card
 pictures and the logo were made only for this game.
