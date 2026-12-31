@@ -9,6 +9,11 @@ and then you try to win exactly that many.
 
 ![Predikt](public/preview.jpg)
 
+<p>
+  <img src="docs/game-computer.jpg" width="620" alt="Round 9 on a computer: the table with four players, seven cards in the hand and the scores at the side">
+  <img src="docs/game-phone.jpg" width="190" alt="Round 6 on a phone: three cards are on the table, and only the blue cards in the hand can be played">
+</p>
+
 ## Why I made it
 
 My friends and I like to play trick-taking card games like Wizard. It started as a small app
@@ -40,10 +45,31 @@ place, so it became an online game.
 
 - React, TypeScript and Vite
 - Cloudflare Workers with Durable Objects and WebSockets for the online rooms
-- Vitest for the tests
+- Vitest and Playwright for the tests
 - GitHub Actions and GitHub Pages for publishing
 
 ## How it works
+
+```mermaid
+flowchart LR
+  subgraph browser[Browser of each player]
+    app[React app]
+    rules1[Game rules]
+    app --- rules1
+  end
+  subgraph cloudflare[Cloudflare]
+    worker[Worker]
+    subgraph room[One Durable Object per room]
+      referee[Room and referee]
+      rules2[Game rules]
+      referee --- rules2
+    end
+    worker -->|room code| referee
+  end
+  app <-->|WebSocket| worker
+```
+
+The game rules in `src/game` are written once and used on both sides.
 
 **Online rooms:** every room is one Durable Object. It shuffles, checks every move and sends
 each player only their own cards, so nobody can cheat by looking into the browser. Each phone
@@ -58,6 +84,16 @@ random games and takes the best one. It only uses what it can see, never the car
 **Tips in the helper:** the app deals the unknown cards at random many times and plays the
 round to the end. The card with the best average result is the suggestion. This runs in a web
 worker, so the page doesn't freeze. It is only an estimate and can be wrong.
+
+## Tests
+
+- **Rules and logic (Vitest):** dealing, following the colour, tricks, scores, computer players,
+  the helper, statistics and damaged saved games. One test plays full games with 3 to 6 players.
+- **Room server (Vitest):** runs the real Worker and connects several players. Nobody receives
+  the cards of another player, a move out of turn is refused, a seat can be taken back, and only
+  the host can start a game or remove a player.
+- **Whole app (Playwright):** opens the built app in a browser, starts a game, makes a prediction
+  and checks that pages don't scroll sideways on a small phone.
 
 ## Folders
 
@@ -77,6 +113,8 @@ src/
   utils/       small helper functions
   styles/      one CSS file for each part
 server/        Cloudflare Worker for the online rooms
+e2e/           tests in a real browser
+docs/          pictures for this page
 ```
 
 ## Run it on your computer
@@ -90,10 +128,13 @@ npm run dev      # app on port 5173
 Other commands:
 
 ```bash
-npm test         # run the tests
-npm run lint     # check the code
-npm run build    # build the app
+npm test           # test the logic and the server
+npm run lint       # check the code
+npm run build      # build the app
+npm run test:e2e   # test the built app in a browser
 ```
+
+The browser tests need `npm run build` and, once, `npx playwright install chromium`.
 
 Every push to `main` runs all checks and then publishes the server and the app. For this, the
 repository needs the secret `CLOUDFLARE_API_TOKEN`.
@@ -101,7 +142,11 @@ repository needs the secret `CLOUDFLARE_API_TOKEN`.
 ## Known limits
 
 - The tips in the helper don't learn how your friends play.
-- The list of last games is only saved on your own phone.
+- The profile, the statistics and the last games are only saved on your own device.
+- The three levels only work in the game with the computer. Computer players in online rooms
+  always play the same way.
+- The limit for new rooms (10 in a minute from one network) is approximate. Joining a room has
+  no limit.
 
 This is a personal project and has nothing to do with the makers of any card game. The card
 pictures and the logo were made only for this game.
